@@ -1,12 +1,31 @@
 # AI Threat Detection Engineering
 
-Twelve behavioral detections for Microsoft Sentinel and Defender XDR. The project follows what remains visible when an attacker uses a legitimate authorization flow, an updater or an AI service. None of these queries can identify AI authorship.
+Twelve KQL detections for Microsoft Sentinel and Defender XDR. They follow activity across sign-ins, mailboxes, Windows processes, application grants, vaults and AI services. The evidence can show what happened. It rarely establishes who used a model.
 
-[Case notes](docs/research.md) · [Word report](docs/research.docx) · [Source and ATT&CK matrix](docs/coverage.md) · [Test record](docs/QA.md)
+**v1.2.0 · Research release** · [Validation record](docs/QA.md) · [Change log](CHANGELOG.md)
+
+| Validation layer | Evidence |
+|---|---|
+| Offline Python | 96 fixture cases match the expectations. A second pass reorders inputs and applies 20 edits. |
+| Static KQL | CI checks 53 query variants and the D02 walkthrough against the relevant schema or synthetic inputs. |
+| Live Sentinel and Defender XDR | No tenant execution, alert delivery or production accuracy measurement. |
+
+## Five-minute quick start
+
+Use Git and Python 3.10+ or extract the release ZIP and start at the Python commands. No cloud credentials or Python packages are required. Substitute `python3` or `py -3` if needed.
+
+```sh
+git clone --branch v1.2.0 --depth 1 https://github.com/Ranamuneeb07/AI-Threat-Detection-Engineering.git
+cd AI-Threat-Detection-Engineering
+python -B tools/check.py
+python -B tools/lab.py D02 --variant
+```
+
+Look for `96 cases matched, 47 findings`. Findings count raw model rows. The second command writes `local/variants/D02-replay.kql` without submitting it. Follow [one mailbox investigation](docs/investigation.md) to see why two plausible sign-ins yield one alert candidate.
 
 ## Detection matrix
 
-Start with D02 to see how competing sign-ins are preserved, D12 for cross-tenant isolation or D11 for minute-level data quality. Preview means a scheduled Sentinel template is included. All rules need local validation.
+Preview includes a Sentinel scheduled template. Hunt and Research are manual. Cadence is a suggested review interval. **Read the [configuration matrix](docs/configuration.md) before using native queries.** D01 starts with alerts gated off. D03 and D12 ship with example values.
 
 | ID | Behavior | Surface | Status | Lookback / cadence |
 |---|---|---|---|---|
@@ -23,31 +42,28 @@ Start with D02 to see how competing sign-ins are preserved, D12 for cross-tenant
 | [D11](detections/D11/) | Model request volume | Sentinel | Research | 29d / 15m |
 | [D12](detections/D12/) | Downloads and AI upload | Sentinel | Research | 3h / 30m |
 
-## Reproduce the tests
+## How validation works
 
-With Python 3.10 or later, from the repository root run
-
-```sh
-python -B tools/check.py
-python -B tools/lab.py D12 --variant
+```mermaid
+flowchart LR
+    F[Fixtures] --> M[Python model]
+    F --> R[Synthetic replay]
+    Q[Native KQL] --> R
+    M --> C[Compare offline]
+    E[Reviewed expectations] --> C
+    E --> R
+    Q --> B[Static KQL checks]
+    R --> B
+    R -.-> L[Optional tenant lab]
+    Q -.-> L
 ```
 
-The first command checks 96 fixture cases against independent Python calculations, then repeats the suites with 20 targeted edits and reversed input order. The second writes a synthetic query under `local/variants/`. Neither command submits a query.
+CI stops at offline comparison and static analysis. The [lab guide](docs/implementation.md) covers synthetic execution, native telemetry checks and pilot rollback. Keep response actions disconnected during testing.
 
-CI also parses the YAML and binds 53 KQL queries with Microsoft Kusto.Language. Live service execution and production alert quality remain unverified.
+## Repository guide
 
-## Repository layout
+- [Detection packages](detections/) contain queries, fixtures, source probes, validation plans and five preview rules. See [sources and ATT&CK mappings](docs/coverage.md).
+- [Tools](tools/) generate replays, compute independent model results and compare synthetic scores.
+- [Research notes](docs/research.md) and the [Word report](docs/research.docx) distinguish AI involvement from conventional behavior.
 
-- [detections](detections/) contains the native queries, source probes, optional rule templates, input fixtures, expected outcomes and replay plans.
-- [tools](tools/) contains the generator, reference models, static checks and opt-in lab runner.
-- [docs](docs/) contains the research, telemetry contracts, implementation notes and test evidence.
-
-## Deployment
-
-1. Verify [source coverage](docs/telemetry.md). Run the package’s `preflight.kql` in its native product.
-2. Follow the [lab instructions](docs/implementation.md) to compare a synthetic replay and an authorized historical sample.
-3. Review local identities, exclusions and duplicate handling. Pilot only the reviewed scheduled variant. Keep hunts separate.
-
-## Known limits
-
-An address is not an owner. A process argument cannot prove completion. A permitted upload cannot identify its contents. See the [limitations by detection](docs/limitations.md), [change log](CHANGELOG.md) and [security policy](SECURITY.md).
+Review the [evidence limits](docs/limitations.md), [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md) before sharing results. Use synthetic examples only.

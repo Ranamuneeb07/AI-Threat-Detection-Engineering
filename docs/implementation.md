@@ -1,5 +1,7 @@
 # Running and evaluating a detection
 
+See the [configuration matrix](configuration.md) before using a native query and the [D02 example](investigation.md) for an end-to-end synthetic investigation.
+
 ## Local checks
 
 Use Python 3.10+ from the repository root. The offline models, generators and comparison tools use the standard library. No Microsoft credentials are used in CI.

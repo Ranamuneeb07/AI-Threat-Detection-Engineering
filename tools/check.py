@@ -223,6 +223,18 @@ def contracts():
             assert row["rows"] == (0 if row["value"]=="NONE" else len(row["value"].split(" / ")))
 
 
+def release_docs():
+    readme = read(ROOT / "README.md")
+    setup = read(DOCS / "configuration.md")
+    for page in (readme, setup):
+        assert re.findall(r"(?m)^\| \[(D\d\d)\]\(", page) == IDS
+    case = read(DOCS / "investigation.md")
+    expected = data(PACK / "D02/expected.json")[0]["value"]
+    assert expected in case
+    assert " ".join(FILTERS["D02"].split()[2:]) in " ".join(case.split())
+    assert "python -B tools/lab.py D02 --variant" in readme
+
+
 def main():
     contracts()
     catalog = data(DOCS / "catalog.json")
@@ -267,6 +279,7 @@ def main():
     assert compare_models() == read(DOCS/"offline-results.csv")
     challenge_checks()
     history_patterns()
+    release_docs()
     hygiene()
     print("12 packages, 14 schema contracts, 5 rules and 1 workflow checked.")
     print(f"Python fixture models: 96 cases matched, {total} findings. KQL was not executed.")

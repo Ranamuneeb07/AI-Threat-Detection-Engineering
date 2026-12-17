@@ -1,4 +1,13 @@
-# Changes since 950cc5f
+# Change log
+
+## 1.2.0 · 18 December 2026
+
+- Added a five-minute offline quick start, validation diagram and [configuration matrix](docs/configuration.md) for all 12 packages.
+- Documented [D02 case A](docs/investigation.md) with both candidate sign-ins, delayed input and the alert decision. CI binds the walkthrough against the actual replay in addition to the original 53 checks.
+- Added a full-history check for common disclosure patterns and document metadata. The workflow retains read-only repository permissions.
+- Corrected the D09 exception comment to include both client and resource. Query behavior and individual rule versions are unchanged.
+
+The 96 offline cases still yield 47 model rows. No live Microsoft service results are claimed. See the [test record](docs/QA.md).
 
 ## 1.1 · 18 December 2026
 

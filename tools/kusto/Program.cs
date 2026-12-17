@@ -28,5 +28,11 @@ foreach (var path in Directory.EnumerateFiles("detections", "rule.yaml", SearchO
 }
 foreach (var file in Directory.EnumerateFiles("local/variants", "D??-replay.kql"))
     Analyze(file, File.ReadAllText(file), true);
-Console.WriteLine($"{total} queries analyzed. {errors} errors. No queries executed.");
-return errors == 0 && total == 53 ? 0 : 1;
+// Check the exact substitution described in the D02 investigation.
+var replay = File.ReadAllText("detections/D02/replay.kql").Split("// SCORING BLOCK");
+var example = File.ReadAllText("docs/investigation.md").ReplaceLineEndings("\n").Split("```kusto\n");
+if (replay.Length != 2 || example.Length != 2 || !example[1].Contains("\n```"))
+    throw new InvalidDataException("Missing D02 walkthrough boundary");
+Analyze("D02 walkthrough", replay[0] + example[1].Split("\n```")[0], true);
+Console.WriteLine($"{total} queries analyzed including the D02 walkthrough. {errors} errors. No queries executed.");
+return errors == 0 && total == 54 ? 0 : 1;

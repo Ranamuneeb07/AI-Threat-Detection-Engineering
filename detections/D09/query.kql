@@ -1,5 +1,5 @@
 let stopAt = now();
-let approved = dynamic([]); // tenant|target ID|operation|permission, lowercase
+let approved = dynamic([]); // tenant|client-sp|resource-sp|operation|permission, lowercase
 let bindings = dynamic({});
 let roleNames = dynamic({});
 let rx = @"([a-z0-9_.-]+)";

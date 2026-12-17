@@ -8,4 +8,4 @@ Use GitHub private vulnerability reporting under Security if the maintainer has 
 
 Include the affected package ID, version, expected and observed behavior and the smallest synthetic reproduction. Do not include customer names, tenant IDs, sign-in records, production URLs, secrets or real file contents. For exposed credentials, notify the owner and arrange immediate revocation through the incident process before discussing code changes.
 
-The current release candidate is the review target. No support timeline or incident-response service is implied. Maintainers should reproduce privately, assess affected versions, review the fix and rerun all affected checks before publishing a correction.
+The current review target is v1.2.0. Include the exact commit if you used main. No support timeline or incident-response service is implied. Maintainers should reproduce privately, assess affected versions, review the fix and rerun all affected checks before publishing a correction.
