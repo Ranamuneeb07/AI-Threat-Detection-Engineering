@@ -18,7 +18,7 @@
       "AADNonInteractiveUserSignInLogs",
       "OfficeActivity"
     ],
-    "rows": 2,
+    "rows": 3,
     "priority": "P1",
     "techniques": [
       "T1078.004",
@@ -141,7 +141,7 @@
     "tables": [
       "AzureMetrics"
     ],
-    "rows": 2,
+    "rows": 3,
     "priority": "P3",
     "techniques": [
       "T1496.004"
@@ -154,7 +154,7 @@
       "OfficeActivity",
       "CommonSecurityLog"
     ],
-    "rows": 3,
+    "rows": 2,
     "priority": "P3",
     "techniques": [
       "T1530",

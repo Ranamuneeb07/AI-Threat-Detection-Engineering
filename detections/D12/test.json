@@ -25,7 +25,9 @@
       "SourceHostName": "string",
       "SourceIP": "string",
       "DeviceCustomString1Label": "string",
-      "DeviceCustomString1": "string"
+      "DeviceCustomString1": "string",
+      "DeviceCustomString2Label": "string",
+      "DeviceCustomString2": "string"
     }
   },
   "settings": {
@@ -37,5 +39,5 @@
   },
   "final": "eligible\n| distinct Org",
   "caseKey": "toupper(substring(U,0,1))",
-  "detail": "strcat(format_datetime(TimeGenerated,\"HH:mm\"),\" \",FileCount,\" \",iff(isnotempty(GatewayId) and set_has_element(Machines,GatewayId),\"linked\",\"user-only\"))"
+  "detail": "strcat(format_datetime(TimeGenerated,\"HH:mm\"),\" \",FileCount,\" \",Machine)"
 }

@@ -1,6 +1,19 @@
 {
   "AADNonInteractiveUserSignInLogs": [
     {
+      "TimeGenerated": "2026-12-10T11:03:00Z",
+      "AuthenticationProtocol": "oAuth2",
+      "ResultType": "0",
+      "UserId": "A",
+      "AppId": "client",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.10",
+      "Id": "A6",
+      "UserPrincipalName": "a@lab.invalid",
+      "AppDisplayName": "Lab",
+      "AutonomousSystemNumber": "64502"
+    },
+    {
       "TimeGenerated": "2026-12-09T12:00:00Z",
       "AuthenticationProtocol": "oAuth2",
       "ResultType": "0",
@@ -46,7 +59,7 @@
       "UserId": "A",
       "AppId": "client",
       "AADTenantId": "lab",
-      "IPAddress": "192.0.2.10",
+      "IPAddress": "192.0.2.99",
       "Id": "A4",
       "UserPrincipalName": "a@lab.invalid",
       "AppDisplayName": "Lab",
@@ -402,6 +415,19 @@
       "UserPrincipalName": "h@lab.invalid",
       "AppDisplayName": "Lab",
       "AutonomousSystemNumber": "64502"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:00:00Z",
+      "AuthenticationProtocol": "oAuth2",
+      "ResultType": "0",
+      "UserId": "A",
+      "AppId": "client",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.99",
+      "Id": "A4",
+      "UserPrincipalName": "a@lab.invalid",
+      "AppDisplayName": "Lab",
+      "AutonomousSystemNumber": "64502"
     }
   ],
   "OfficeActivity": [
@@ -413,9 +439,9 @@
       "Operation": "MailItemsAccessed",
       "ResultStatus": "Succeeded",
       "UserId": "a@lab.invalid",
-      "ClientIP": "192.0.2.10:443",
+      "ClientIP": "192.0.2.99:443",
       "Client_IPAddress": "",
-      "ClientAppId": "different",
+      "ClientAppId": "client",
       "MailboxOwnerUPN": "a@lab.invalid",
       "OfficeId": "A5",
       "Parameters": "",

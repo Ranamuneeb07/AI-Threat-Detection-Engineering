@@ -13,10 +13,11 @@ let ptAADNonInteractiveUserSignInLogs = datatable(
     AppDisplayName:string,
     AutonomousSystemNumber:string
 )[
+    datetime(2026-12-10T11:03:00Z), "oAuth2", "0", "A", "client", "lab", "192.0.2.10", "A6", "a@lab.invalid", "Lab", "64502",
     datetime(2026-12-09T12:00:00Z), "oAuth2", "0", "A", "client", "lab", "192.0.2.5", "A1", "a@lab.invalid", "Lab", "64501",
     datetime(2026-12-08T12:00:00Z), "oAuth2", "0", "A", "client", "lab", "192.0.2.5", "A2", "a@lab.invalid", "Lab", "64501",
     datetime(2026-12-07T12:00:00Z), "oAuth2", "0", "A", "client", "lab", "192.0.2.5", "A3", "a@lab.invalid", "Lab", "64501",
-    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "A", "client", "lab", "192.0.2.10", "A4", "a@lab.invalid", "Lab", "64502",
+    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "A", "client", "lab", "192.0.2.99", "A4", "a@lab.invalid", "Lab", "64502",
     datetime(2026-12-09T12:00:00Z), "oAuth2", "0", "B", "client", "lab", "192.0.2.5", "B1", "b@lab.invalid", "Lab", "64501",
     datetime(2026-12-08T12:00:00Z), "oAuth2", "0", "B", "client", "lab", "192.0.2.5", "B2", "b@lab.invalid", "Lab", "64501",
     datetime(2026-12-07T12:00:00Z), "oAuth2", "0", "B", "client", "lab", "192.0.2.5", "B3", "b@lab.invalid", "Lab", "64501",
@@ -43,7 +44,8 @@ let ptAADNonInteractiveUserSignInLogs = datatable(
     datetime(2026-12-09T12:00:00Z), "oAuth2", "0", "H", "client", "lab", "192.0.2.5", "H1", "h@lab.invalid", "Lab", "64501",
     datetime(2026-12-08T12:00:00Z), "oAuth2", "0", "H", "client", "lab", "192.0.2.5", "H2", "h@lab.invalid", "Lab", "64501",
     datetime(2026-12-07T12:00:00Z), "oAuth2", "0", "H", "client", "lab", "192.0.2.5", "H3", "h@lab.invalid", "Lab", "64501",
-    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "H", "client", "lab", "192.0.2.10", "H4", "h@lab.invalid", "Lab", "64502"
+    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "H", "client", "lab", "192.0.2.10", "H4", "h@lab.invalid", "Lab", "64502",
+    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "A", "client", "lab", "192.0.2.99", "A4", "a@lab.invalid", "Lab", "64502"
 ];
 let ptOfficeActivity = datatable(
     TimeGenerated:datetime,
@@ -61,7 +63,7 @@ let ptOfficeActivity = datatable(
     Parameters:string,
     OfficeObjectId:string
 )[
-    datetime(2026-12-10T11:10:00Z), "lab", "", "Exchange", "MailItemsAccessed", "Succeeded", "a@lab.invalid", "192.0.2.10:443", "", "different", "a@lab.invalid", "A5", "", "",
+    datetime(2026-12-10T11:10:00Z), "lab", "", "Exchange", "MailItemsAccessed", "Succeeded", "a@lab.invalid", "192.0.2.99:443", "", "client", "a@lab.invalid", "A5", "", "",
     datetime(2026-12-10T11:30:00Z), "lab", "", "Exchange", "MailItemsAccessed", "Succeeded", "b@lab.invalid", "192.0.2.11", "", "client", "b@lab.invalid", "B5", "", "",
     datetime(2026-12-10T11:31:00Z), "lab", "", "Exchange", "MailItemsAccessed", "Succeeded", "c@lab.invalid", "192.0.2.10:443", "", "different", "c@lab.invalid", "C5", "", "",
     datetime(2026-12-10T11:10:00Z), "lab", "", "Exchange", "MailItemsAccessed", "Succeeded", "d@lab.invalid", "192.0.2.10:443", "", "different", "d@lab.invalid", "D5", "", "",
@@ -73,50 +75,54 @@ let ptOfficeActivity = datatable(
 // DETECTION UNDER TEST
 let stopAt = datetime(2026-12-10T12:00:00Z);
 let cutoff = stopAt - 2h;
+let knownSharedIPs = dynamic([]); // canonical parse_ipv6 strings for VPN and NAT exits
 let signins = ptAADNonInteractiveUserSignInLogs
 | where TimeGenerated > stopAt - 14d and TimeGenerated <= stopAt
-| where ResultType == "0" and isnotempty(UserId) and isnotempty(AppId)
-| where isnotempty(AutonomousSystemNumber) and AutonomousSystemNumber != "0"
-| project Org=tolower(AADTenantId), UserId, U=tolower(UserPrincipalName),
-    Login=TimeGenerated, Client=tolower(AppId), IP=tolower(IPAddress),
-    ASN=AutonomousSystemNumber, SignInId=Id;
+| where ResultType == "0" and isnotempty(UserId) and isnotempty(AADTenantId)
+| project Org=tolower(AADTenantId), UserId, U=tolower(UserPrincipalName), Login=TimeGenerated,
+    Client=tolower(AppId), IP=tolower(IPAddress), ASN=AutonomousSystemNumber, SignInId=Id;
 let past = signins
-| where Login <= cutoff
-| summarize PriorDays=array_length(make_set(startofday(Login),3)) by Org, UserId, ASN;
-let known = past
-| summarize History=max(PriorDays) by Org, UserId
-| where History >= 3;
+| where Login <= cutoff - 30m and isnotempty(ASN) and ASN != "0"
+| summarize Days=array_length(make_set(startofday(Login),3)) by Org, UserId, ASN;
+let recent = materialize(signins
+| where Login > cutoff - 30m
+| extend IpKey=iff(IP contains "/", "", parse_ipv6(IP)));
+let exits = recent
+| where isnotempty(IpKey)
+| summarize Users=make_set(UserId,2) by Org, IpKey
+| project Org, IpKey, Shared=array_length(Users)>1 or set_has_element(knownSharedIPs,IpKey);
 let mail = ptOfficeActivity
 | where TimeGenerated > cutoff and TimeGenerated <= stopAt
 | where OfficeWorkload =~ "Exchange" and Operation =~ "MailItemsAccessed"
-| where ResultStatus in~ ("Succeeded", "Success", "True")
+| where ResultStatus in~ ("Succeeded","Success","True")
+| where isempty(OfficeTenantId) or isempty(OrganizationId) or OfficeTenantId =~ OrganizationId
 | extend RawIP=tolower(coalesce(ClientIP, Client_IPAddress))
-| extend MailIP=case(RawIP startswith "[", extract(@"^\[([^\]]+)\]",1,RawIP),
-    RawIP matches regex @"^[0-9.]+:\d+$", tostring(split(RawIP, ":")[0]),
-    RawIP)
-| project Org=tolower(coalesce(OfficeTenantId, OrganizationId)),
-    U=tolower(UserId), MailIP,
-    MailTime=TimeGenerated, MailApp=tolower(ClientAppId),
-    MailboxOwnerUPN, OfficeId;
-let ptHits = signins
-| where Login > cutoff and isnotempty(U) and isnotempty(Org)
-| join kind=inner (known) on Org, UserId
+| extend MailIP=case(RawIP startswith "[", extract(@"^\[([^\]]+)\](?::\d+)?$",1,RawIP),
+    RawIP matches regex @"^[0-9.]+:\d+$", tostring(split(RawIP, ":")[0]), RawIP)
+| project Org=tolower(coalesce(OfficeTenantId, OrganizationId)), U=tolower(UserId),
+    MailIP, MailTime=TimeGenerated, MailApp=tolower(ClientAppId), MailboxOwnerUPN, OfficeId;
+let ptHits = recent
+| where isnotempty(U) and isnotempty(ASN) and ASN != "0"
+| join kind=leftsemi (past | where Days >= 3) on Org, UserId
 | join kind=leftanti (past) on Org, UserId, ASN
+| join kind=leftouter (exits) on Org, IpKey
 | join kind=inner (mail) on Org, U
 | where MailTime between (Login .. Login + 30m)
-| extend IPMatch=isnotempty(IP) and IP == MailIP, AppMatch=Client == MailApp
+| extend IPMatch=isnotempty(IpKey) and MailIP !contains "/" and IpKey == parse_ipv6(MailIP),
+    AppMatch=isnotempty(Client) and Client == MailApp, SharedIP=coalesce(Shared,false)
 | where IPMatch or AppMatch
-| summarize arg_max(Login, *) by Org, U, MailTime, OfficeId, MailboxOwnerUPN
-| project TimeGenerated=MailTime, Login, U, UserId, Org, ASN, IP, MailIP,
-    Client, IPMatch, AppMatch, MailboxOwnerUPN, SignInId, OfficeId;
+| distinct Org, U, UserId, Login, SignInId, ASN, IP, Client, OfficeId, MailTime,
+    MailboxOwnerUPN, MailIP, MailApp, IPMatch, AppMatch, SharedIP
+| project TimeGenerated=MailTime, Login, U, UserId, Org, ASN, IP, MailIP, Client, MailApp,
+    IPMatch, AppMatch, SharedIP, MailboxOwnerUPN, SignInId, OfficeId;
 // SCORING BLOCK
 let ptExpected = datatable(
     Test:string,
     ExpectedRows:long,
     Expected:string
 )[
-    "A", 1, "A5 IP 11:10",
-    "B", 1, "B5 APP 11:30",
+    "A", 2, "A5 A4 BOTH single 11:10 / A5 A6 APP shared 11:10",
+    "B", 1, "B5 B4 APP shared 11:30",
     "C", 0, "NONE",
     "D", 0, "NONE",
     "E", 0, "NONE",
@@ -125,7 +131,7 @@ let ptExpected = datatable(
     "H", 0, "NONE"
 ];
 let ptMeasured = ptHits
-| project ActualTest=UserId, Detail=strcat(OfficeId," ",case(IPMatch and AppMatch,"BOTH",IPMatch,"IP",AppMatch,"APP","NEITHER")," ",format_datetime(TimeGenerated,"HH:mm"))
+| project ActualTest=UserId, Detail=strcat(OfficeId," ",SignInId," ",case(IPMatch and AppMatch,"BOTH",IPMatch,"IP","APP"),iff(SharedIP," shared "," single "),format_datetime(TimeGenerated,"HH:mm"))
 | summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
 | extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
 ptExpected

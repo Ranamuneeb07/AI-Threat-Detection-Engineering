@@ -32,7 +32,7 @@
     }
   },
   "settings": {},
-  "final": "signins\n| where Login >",
+  "final": "recent\n| where isnotempty(U)",
   "caseKey": "UserId",
-  "detail": "strcat(OfficeId,\" \",case(IPMatch and AppMatch,\"BOTH\",IPMatch,\"IP\",AppMatch,\"APP\",\"NEITHER\"),\" \",format_datetime(TimeGenerated,\"HH:mm\"))"
+  "detail": "strcat(OfficeId,\" \",SignInId,\" \",case(IPMatch and AppMatch,\"BOTH\",IPMatch,\"IP\",\"APP\"),iff(SharedIP,\" shared \",\" single \"),format_datetime(TimeGenerated,\"HH:mm\"))"
 }

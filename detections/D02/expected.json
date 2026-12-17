@@ -1,15 +1,15 @@
 [
   {
     "case": "A",
-    "condition": "Mail at +10 min. Same IP after port removal. Different app.",
-    "rows": 1,
-    "value": "A5 IP 11:10"
+    "condition": "A later app-only login must not hide an earlier dual match. Duplicate A4 collapses.",
+    "rows": 2,
+    "value": "A5 A4 BOTH single 11:10 / A5 A6 APP shared 11:10"
   },
   {
     "case": "B",
     "condition": "Mail at +30 min. Same app. Different IP.",
     "rows": 1,
-    "value": "B5 APP 11:30"
+    "value": "B5 B4 APP shared 11:30"
   },
   {
     "case": "C",

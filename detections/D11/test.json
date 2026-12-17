@@ -12,6 +12,6 @@
   "settings": {},
   "final": "totals\n| where Slot >=",
   "caseKey": "toupper(Rid)",
-  "detail": "strcat(tolong(FirstRequests),\" \",tolong(LastRequests),\" \",MinDays)",
-  "series": "let ptAzureMetrics = ptPlan\n| mv-expand DayBack=range(0,HistoryDays,1) to typeof(long)\n| mv-expand Quarter=dynamic([0,1]) to typeof(long)\n| mv-expand MinuteNo=range(0,iff(ScenarioID==\"F\" and DayBack==0 and Quarter==1,15,14),1) to typeof(long)\n| where not(ScenarioID==\"E\" and DayBack==0 and Quarter==1 and MinuteNo==14)\n| extend SlotSum=iff(DayBack>0,TypicalSum,iff(Quarter==0,FirstSum,SecondSum))\n| extend OffsetM=toint(15*Quarter + (MinuteNo % 15) - 1440*DayBack)\n| project TimeGenerated=datetime_add(\"minute\",OffsetM,datetime(2026-12-10T11:15:00Z)),\n    MetricName=\"AzureOpenAIRequests\", TimeGrain=\"PT1M\", _ResourceId=ScenarioID,\n    ResourceId=ScenarioID, Total=iff(MinuteNo==0,toreal(SlotSum),0.0);"
+  "detail": "strcat(tolong(FirstRequests),\" \",tolong(LastRequests),\" \",MinDays,\" \",Duplicates)",
+  "series": "let ptAzureMetrics = ptPlan\n| mv-expand DayBack=range(0,HistoryDays,1) to typeof(long)\n| mv-expand Quarter=dynamic([0,1]) to typeof(long)\n| mv-expand MinuteNo=range(0,iff(ScenarioID==\"F\" and DayBack==0 and Quarter==1,15,14),1) to typeof(long)\n| where not(ScenarioID==\"E\" and DayBack==0 and Quarter==1 and MinuteNo==14)\n| extend SlotSum=iff(DayBack>0,TypicalSum,iff(Quarter==0,FirstSum,SecondSum))\n| extend OffsetM=toint(15*Quarter + (MinuteNo % 15) - 1440*DayBack)\n| project TimeGenerated=datetime_add(\"minute\",OffsetM,datetime(2026-12-10T11:15:00Z)),\n    MetricName=\"AzureOpenAIRequests\", TimeGrain=\"PT1M\", _ResourceId=ScenarioID,\n    ResourceId=ScenarioID, Total=iff(MinuteNo % 15 == 0,toreal(SlotSum),0.0);"
 }

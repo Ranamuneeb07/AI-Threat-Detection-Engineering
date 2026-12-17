@@ -49,20 +49,22 @@ let ptCommonSecurityLog = datatable(
     SourceHostName:string,
     SourceIP:string,
     DeviceCustomString1Label:string,
-    DeviceCustomString1:string
+    DeviceCustomString1:string,
+    DeviceCustomString2Label:string,
+    DeviceCustomString2:string
 )[
-    datetime(2026-12-10T11:20:00Z), "a@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-A", "192.0.2.1", "M365MachineId", "device-A",
-    datetime(2026-12-10T11:45:00Z), "b@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-B", "192.0.2.2", "M365MachineId", "device-B",
-    datetime(2026-12-10T11:40:00Z), "c@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-C", "192.0.2.3", "M365MachineId", "device-C",
-    datetime(2026-12-10T11:25:00Z), "d@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-D", "192.0.2.4", "M365MachineId", "device-D",
-    datetime(2026-12-10T11:20:00Z), "e@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-E", "192.0.2.5", "M365MachineId", "device-E",
-    datetime(2026-12-10T11:20:00Z), "f@lab.invalid", "lab-gateway", "transfer-ok", "BLOCK", "ai.invalid", 2048, "station-F", "192.0.2.6", "M365MachineId", "device-F",
-    datetime(2026-12-10T11:20:00Z), "g@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-G", "192.0.2.7", "M365MachineId", "unrelated",
-    datetime(2026-12-10T11:20:00Z), "h@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-H", "192.0.2.8", "M365MachineId", ""
+    datetime(2026-12-10T11:20:00Z), "a@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-A", "192.0.2.1", "M365MachineId", "device-A", "M365TenantId", "lab",
+    datetime(2026-12-10T11:45:00Z), "b@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-B", "192.0.2.2", "M365MachineId", "device-B", "M365TenantId", "lab",
+    datetime(2026-12-10T11:40:00Z), "c@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-C", "192.0.2.3", "M365MachineId", "device-C", "M365TenantId", "lab",
+    datetime(2026-12-10T11:25:00Z), "d@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-D", "192.0.2.4", "M365MachineId", "device-D", "M365TenantId", "lab",
+    datetime(2026-12-10T11:20:00Z), "e@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-E", "192.0.2.5", "M365MachineId", "device-E", "M365TenantId", "lab",
+    datetime(2026-12-10T11:20:00Z), "f@lab.invalid", "lab-gateway", "transfer-ok", "BLOCK", "ai.invalid", 2048, "station-F", "192.0.2.6", "M365MachineId", "device-F", "M365TenantId", "lab",
+    datetime(2026-12-10T11:20:00Z), "g@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-G", "192.0.2.7", "M365MachineId", "unrelated", "M365TenantId", "lab",
+    datetime(2026-12-10T11:20:00Z), "h@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-H", "192.0.2.8", "M365MachineId", "", "M365TenantId", "lab"
 ];
 // DETECTION UNDER TEST
 let stopAt = datetime(2026-12-10T12:00:00Z);
-// Replace five settings. Use lowercase labels and exact destination hosts.
+// These two CEF labels are a local gateway contract. Neither is a workspace ID.
 let labels = dynamic(["lab-label"]);
 let deniedHosts = dynamic(["ai.invalid"]);
 let product = "lab-gateway";
@@ -72,62 +74,54 @@ let uploads = ptCommonSecurityLog
 | where TimeGenerated > stopAt - 2h and TimeGenerated <= stopAt
 | where DeviceProduct =~ product and DeviceEventClassID =~ uploadClass
 | where DeviceAction =~ allowedAction and SentBytes > 0
-| extend U=tolower(SourceUserName), Dest=tolower(DestinationHostName)
-| where U contains "@" and set_has_element(deniedHosts, Dest)
-| project U, Dest, Uploaded=TimeGenerated, SentBytes, SourceHostName,
-    SourceIP, GatewayId=iff(DeviceCustomString1Label =~ "M365MachineId",
-        tolower(DeviceCustomString1), "");
+| where DeviceCustomString2Label == "M365TenantId" and DeviceCustomString1Label == "M365MachineId"
+| extend Org=tolower(DeviceCustomString2), Machine=tolower(DeviceCustomString1),
+    U=tolower(SourceUserName), Dest=tolower(DestinationHostName)
+| where isnotempty(Org) and isnotempty(Machine) and U matches regex @"^[^@\s]+@[^@\s]+$"
+| where set_has_element(deniedHosts, Dest)
+| distinct Org, U, Machine, Dest, Uploaded=TimeGenerated, SentBytes, SourceIP;
 let files = ptOfficeActivity
 | where TimeGenerated > stopAt - 165m and TimeGenerated <= stopAt
-| where OfficeWorkload in~ ("SharePoint","OneDrive")
-| where Operation =~ "FileDownloaded"
+| where OfficeWorkload in~ ("SharePoint","OneDrive") and Operation =~ "FileDownloaded"
 | where ResultStatus in~ ("Succeeded","Success","True")
-| where set_has_element(labels,tolower(SensitivityLabelId))
-| extend U=tolower(UserId)
-| where U in (uploads | project U) and isnotempty(OfficeObjectId)
-| project Org=coalesce(OfficeTenantId,OrganizationId), U,
-    Download=TimeGenerated,
-    ClientIP, FileKey=OfficeObjectId, Label=SensitivityLabelId,
-    MId=tolower(MachineId);
-let eligible = files
-| join kind=inner (uploads) on U
-| where isempty(MId) or isempty(GatewayId) or MId == GatewayId
-| where Download between (Uploaded - 45m .. Uploaded);
+| where set_has_element(labels,tolower(SensitivityLabelId)) and isnotempty(OfficeObjectId)
+| where isempty(OfficeTenantId) or isempty(OrganizationId) or OfficeTenantId =~ OrganizationId
+| project Org=tolower(coalesce(OfficeTenantId,OrganizationId)), U=tolower(UserId),
+    Machine=tolower(MachineId), Download=TimeGenerated, FileKey=OfficeObjectId, Label=SensitivityLabelId
+| where isnotempty(Org) and isnotempty(Machine);
+let eligible = materialize(uploads
+| join kind=inner (files) on Org, U, Machine
+| where Download between (Uploaded - 45m .. Uploaded)
+| distinct Org, U, Machine, Dest, Uploaded, SourceIP, SentBytes, Download, FileKey, Label);
 let ptHits = eligible
-| distinct Org, U, Dest, Uploaded, SourceIP, SourceHostName, GatewayId,
-    Anchor=Download
+| distinct Org, U, Machine, Dest, Uploaded, SourceIP, SentBytes, Anchor=Download
 | where Anchor >= Uploaded - 30m
-| join kind=inner (eligible) on Org,U,Dest,Uploaded,SourceIP,
-    SourceHostName,GatewayId
+| join kind=inner (eligible) on Org, U, Machine, Dest, Uploaded, SourceIP, SentBytes
 | where Download between (Anchor - 15m .. Anchor)
-| summarize Docs=make_set(FileKey,100), Labels=make_set(Label,25),
-    FileIPs=make_set(ClientIP,15), Machines=make_set(MId,15),
-    Bytes=max(SentBytes), FirstDownload=min(Download)
-    by Org,U,Dest,Uploaded,SourceIP,SourceHostName,GatewayId,Anchor
+| summarize Docs=make_set(FileKey,100), Labels=make_set(Label,25), FirstDownload=min(Download)
+    by Org, U, Machine, Dest, Uploaded, SourceIP, SentBytes, Anchor
 | extend FileCount=array_length(Docs)
-| where FileCount>=3
-| summarize arg_max(Anchor, *)
-    by Org,U,Dest,Uploaded,SourceIP,SourceHostName,GatewayId
-| project TimeGenerated=Uploaded, Org, U, Dest, SourceIP, SourceHostName,
-    GatewayId, Machines, FileIPs, FirstDownload, Anchor, FileCount, Labels,
-    Bytes;
+| where FileCount >= 3
+| summarize arg_max(Anchor, *) by Org, U, Machine, Dest, Uploaded, SourceIP, SentBytes
+| project TimeGenerated=Uploaded, Org, U, Machine, Dest, SourceIP, Bytes=SentBytes,
+    FirstDownload, Anchor, FileCount, Labels, Evidence="Device-linked sequence only";
 // SCORING BLOCK
 let ptExpected = datatable(
     Test:string,
     ExpectedRows:long,
     Expected:string
 )[
-    "A", 1, "11:20 3 linked",
-    "B", 1, "11:45 3 linked",
+    "A", 1, "11:20 3 device-a",
+    "B", 1, "11:45 3 device-b",
     "C", 0, "NONE",
     "D", 0, "NONE",
     "E", 0, "NONE",
     "F", 0, "NONE",
     "G", 0, "NONE",
-    "H", 1, "11:20 3 user-only"
+    "H", 0, "NONE"
 ];
 let ptMeasured = ptHits
-| project ActualTest=toupper(substring(U,0,1)), Detail=strcat(format_datetime(TimeGenerated,"HH:mm")," ",FileCount," ",iff(isnotempty(GatewayId) and set_has_element(Machines,GatewayId),"linked","user-only"))
+| project ActualTest=toupper(substring(U,0,1)), Detail=strcat(format_datetime(TimeGenerated,"HH:mm")," ",FileCount," ",Machine)
 | summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
 | extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
 ptExpected

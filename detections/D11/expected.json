@@ -3,13 +3,13 @@
     "case": "A",
     "condition": "120 requests in each current interval.",
     "rows": 1,
-    "value": "120 120 14"
+    "value": "120 120 10 0"
   },
   {
     "case": "B",
     "condition": "100 in each interval, exactly at the floor.",
     "rows": 1,
-    "value": "100 100 14"
+    "value": "100 100 10 0"
   },
   {
     "case": "C",
@@ -32,8 +32,8 @@
   {
     "case": "F",
     "condition": "One minute is duplicated in the second interval.",
-    "rows": 0,
-    "value": "NONE"
+    "rows": 1,
+    "value": "120 120 10 1"
   },
   {
     "case": "G",

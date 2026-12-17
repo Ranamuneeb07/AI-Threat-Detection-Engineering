@@ -1,5 +1,5 @@
 let stopAt = now();
-// Replace five settings. Use lowercase labels and exact destination hosts.
+// These two CEF labels are a local gateway contract. Neither is a workspace ID.
 let labels = dynamic(["example-label-id"]);
 let deniedHosts = dynamic(["ai.example.invalid"]);
 let product = "example-product";
@@ -9,42 +9,34 @@ let uploads = CommonSecurityLog
 | where TimeGenerated > stopAt - 2h and TimeGenerated <= stopAt
 | where DeviceProduct =~ product and DeviceEventClassID =~ uploadClass
 | where DeviceAction =~ allowedAction and SentBytes > 0
-| extend U=tolower(SourceUserName), Dest=tolower(DestinationHostName)
-| where U contains "@" and set_has_element(deniedHosts, Dest)
-| project U, Dest, Uploaded=TimeGenerated, SentBytes, SourceHostName,
-    SourceIP, GatewayId=iff(DeviceCustomString1Label =~ "M365MachineId",
-        tolower(DeviceCustomString1), "");
+| where DeviceCustomString2Label == "M365TenantId" and DeviceCustomString1Label == "M365MachineId"
+| extend Org=tolower(DeviceCustomString2), Machine=tolower(DeviceCustomString1),
+    U=tolower(SourceUserName), Dest=tolower(DestinationHostName)
+| where isnotempty(Org) and isnotempty(Machine) and U matches regex @"^[^@\s]+@[^@\s]+$"
+| where set_has_element(deniedHosts, Dest)
+| distinct Org, U, Machine, Dest, Uploaded=TimeGenerated, SentBytes, SourceIP;
 let files = OfficeActivity
 | where TimeGenerated > stopAt - 165m and TimeGenerated <= stopAt
-| where OfficeWorkload in~ ("SharePoint","OneDrive")
-| where Operation =~ "FileDownloaded"
+| where OfficeWorkload in~ ("SharePoint","OneDrive") and Operation =~ "FileDownloaded"
 | where ResultStatus in~ ("Succeeded","Success","True")
-| where set_has_element(labels,tolower(SensitivityLabelId))
-| extend U=tolower(UserId)
-| where U in (uploads | project U) and isnotempty(OfficeObjectId)
-| project Org=coalesce(OfficeTenantId,OrganizationId), U,
-    Download=TimeGenerated,
-    ClientIP, FileKey=OfficeObjectId, Label=SensitivityLabelId,
-    MId=tolower(MachineId);
-let eligible = files
-| join kind=inner (uploads) on U
-| where isempty(MId) or isempty(GatewayId) or MId == GatewayId
-| where Download between (Uploaded - 45m .. Uploaded);
+| where set_has_element(labels,tolower(SensitivityLabelId)) and isnotempty(OfficeObjectId)
+| where isempty(OfficeTenantId) or isempty(OrganizationId) or OfficeTenantId =~ OrganizationId
+| project Org=tolower(coalesce(OfficeTenantId,OrganizationId)), U=tolower(UserId),
+    Machine=tolower(MachineId), Download=TimeGenerated, FileKey=OfficeObjectId, Label=SensitivityLabelId
+| where isnotempty(Org) and isnotempty(Machine);
+let eligible = materialize(uploads
+| join kind=inner (files) on Org, U, Machine
+| where Download between (Uploaded - 45m .. Uploaded)
+| distinct Org, U, Machine, Dest, Uploaded, SourceIP, SentBytes, Download, FileKey, Label);
 eligible
-| distinct Org, U, Dest, Uploaded, SourceIP, SourceHostName, GatewayId,
-    Anchor=Download
+| distinct Org, U, Machine, Dest, Uploaded, SourceIP, SentBytes, Anchor=Download
 | where Anchor >= Uploaded - 30m
-| join kind=inner (eligible) on Org,U,Dest,Uploaded,SourceIP,
-    SourceHostName,GatewayId
+| join kind=inner (eligible) on Org, U, Machine, Dest, Uploaded, SourceIP, SentBytes
 | where Download between (Anchor - 15m .. Anchor)
-| summarize Docs=make_set(FileKey,100), Labels=make_set(Label,25),
-    FileIPs=make_set(ClientIP,15), Machines=make_set(MId,15),
-    Bytes=max(SentBytes), FirstDownload=min(Download)
-    by Org,U,Dest,Uploaded,SourceIP,SourceHostName,GatewayId,Anchor
+| summarize Docs=make_set(FileKey,100), Labels=make_set(Label,25), FirstDownload=min(Download)
+    by Org, U, Machine, Dest, Uploaded, SourceIP, SentBytes, Anchor
 | extend FileCount=array_length(Docs)
-| where FileCount>=3
-| summarize arg_max(Anchor, *)
-    by Org,U,Dest,Uploaded,SourceIP,SourceHostName,GatewayId
-| project TimeGenerated=Uploaded, Org, U, Dest, SourceIP, SourceHostName,
-    GatewayId, Machines, FileIPs, FirstDownload, Anchor, FileCount, Labels,
-    Bytes
+| where FileCount >= 3
+| summarize arg_max(Anchor, *) by Org, U, Machine, Dest, Uploaded, SourceIP, SentBytes
+| project TimeGenerated=Uploaded, Org, U, Machine, Dest, SourceIP, Bytes=SentBytes,
+    FirstDownload, Anchor, FileCount, Labels, Evidence="Device-linked sequence only"

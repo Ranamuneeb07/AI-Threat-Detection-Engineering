@@ -6,28 +6,28 @@ let totals = AzureMetrics
 | where TimeGenerated >= firstAt - 28d and TimeGenerated < endAt
 | where MetricName =~ "AzureOpenAIRequests"
 | where TimeGrain in~ ("PT1M","00:01:00")
-| where isnotnull(Total)
 | extend Rid=tolower(coalesce(_ResourceId,ResourceId))
 | where isnotempty(Rid)
-| summarize Requests=sum(Total), Observed=count(),
-    Minutes=make_set(bin(TimeGenerated,1m),15)
-    by Rid, Slot=bin(TimeGenerated,15m)
-| where Observed==15 and array_length(Minutes)==15
-| extend Clock=Slot - startofday(Slot);
+| summarize Lo=min(Total), Hi=max(Total), Valid=countif(isnotnull(Total)), N=count(),
+    T0=min(TimeGenerated), T1=max(TimeGenerated) by Rid, MinuteAt=bin(TimeGenerated,1m)
+| where Lo==Hi and Lo>=0 and Valid==N and T0==T1
+| summarize Requests=sum(Lo), Minutes=count(), Extra=sum(N)-count() by Rid, Slot=bin(MinuteAt,15m)
+| where Minutes==15
+| extend Clock=Slot-startofday(Slot), Weekend=dayofweek(Slot) in (0d,6d);
 let base = totals
 | where Slot < firstAt
-| summarize Typical=percentile(Requests,50), Samples=count() by Rid, Clock
-| where Samples >= 14 and Typical > 0;
+| summarize Typical=percentile(Requests,50), Samples=count() by Rid, Clock, Weekend
+| where Samples >= iff(Weekend,4,10) and Typical > 0;
 totals
 | where Slot >= firstAt
-| join kind=inner (base) on Rid, Clock
+| join kind=inner (base) on Rid, Clock, Weekend
 | where Requests > 3.0 * Typical and Requests >= floorRequests
 | summarize Bins=count(), Start=min(Slot), LastSlot=max(Slot),
     FirstRequests=sumif(Requests,Slot==firstAt),
     LastRequests=sumif(Requests,Slot!=firstAt),
     FirstMedian=sumif(Typical,Slot==firstAt),
     LastMedian=sumif(Typical,Slot!=firstAt),
-    MinDays=min(Samples) by Rid
+    Duplicates=sum(Extra), MinDays=min(Samples) by Rid
 | where Bins==2 and LastSlot - Start == 15m
 | project TimeGenerated=LastSlot + 15m, Start, Rid, FirstRequests,
-    FirstMedian, LastRequests, LastMedian, MinDays
+    FirstMedian, LastRequests, LastMedian, MinDays, Duplicates

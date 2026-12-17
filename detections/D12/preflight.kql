@@ -1,5 +1,12 @@
-CommonSecurityLog
+let gateway = CommonSecurityLog
 | where TimeGenerated > ago(1d) and SentBytes > 0
-| summarize Rows=count(), Users=countif(SourceUserName contains "@")
+| summarize Rows=count(), Keyed=countif(DeviceCustomString2Label=="M365TenantId" and isnotempty(DeviceCustomString2)
+    and DeviceCustomString1Label=="M365MachineId" and isnotempty(DeviceCustomString1) and SourceUserName contains "@")
     by DeviceProduct, DeviceEventClassID, DeviceAction
-| top 20 by Rows desc
+| project Feed="Gateway", Detail=strcat(DeviceProduct," / ",DeviceEventClassID," / ",DeviceAction), Rows, Keyed;
+let downloads = OfficeActivity
+| where TimeGenerated > ago(1d) and Operation =~ "FileDownloaded"
+| summarize Rows=count(), Keyed=countif(isnotempty(coalesce(OfficeTenantId, OrganizationId))
+    and isnotempty(MachineId) and isnotempty(SensitivityLabelId) and isnotempty(OfficeObjectId)) by ResultStatus
+| project Feed="Downloads", Detail=ResultStatus, Rows, Keyed;
+union gateway, downloads

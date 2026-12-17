@@ -25,7 +25,7 @@ let ptAzureMetrics = ptPlan
 | extend OffsetM=toint(15*Quarter + (MinuteNo % 15) - 1440*DayBack)
 | project TimeGenerated=datetime_add("minute",OffsetM,datetime(2026-12-10T11:15:00Z)),
     MetricName="AzureOpenAIRequests", TimeGrain="PT1M", _ResourceId=ScenarioID,
-    ResourceId=ScenarioID, Total=iff(MinuteNo==0,toreal(SlotSum),0.0);
+    ResourceId=ScenarioID, Total=iff(MinuteNo % 15 == 0,toreal(SlotSum),0.0);
 // DETECTION UNDER TEST
 let stopAt = datetime(2026-12-10T12:00:00Z);
 let endAt = bin(stopAt - 15m, 15m);
@@ -35,48 +35,48 @@ let totals = ptAzureMetrics
 | where TimeGenerated >= firstAt - 28d and TimeGenerated < endAt
 | where MetricName =~ "AzureOpenAIRequests"
 | where TimeGrain in~ ("PT1M","00:01:00")
-| where isnotnull(Total)
 | extend Rid=tolower(coalesce(_ResourceId,ResourceId))
 | where isnotempty(Rid)
-| summarize Requests=sum(Total), Observed=count(),
-    Minutes=make_set(bin(TimeGenerated,1m),15)
-    by Rid, Slot=bin(TimeGenerated,15m)
-| where Observed==15 and array_length(Minutes)==15
-| extend Clock=Slot - startofday(Slot);
+| summarize Lo=min(Total), Hi=max(Total), Valid=countif(isnotnull(Total)), N=count(),
+    T0=min(TimeGenerated), T1=max(TimeGenerated) by Rid, MinuteAt=bin(TimeGenerated,1m)
+| where Lo==Hi and Lo>=0 and Valid==N and T0==T1
+| summarize Requests=sum(Lo), Minutes=count(), Extra=sum(N)-count() by Rid, Slot=bin(MinuteAt,15m)
+| where Minutes==15
+| extend Clock=Slot-startofday(Slot), Weekend=dayofweek(Slot) in (0d,6d);
 let base = totals
 | where Slot < firstAt
-| summarize Typical=percentile(Requests,50), Samples=count() by Rid, Clock
-| where Samples >= 14 and Typical > 0;
+| summarize Typical=percentile(Requests,50), Samples=count() by Rid, Clock, Weekend
+| where Samples >= iff(Weekend,4,10) and Typical > 0;
 let ptHits = totals
 | where Slot >= firstAt
-| join kind=inner (base) on Rid, Clock
+| join kind=inner (base) on Rid, Clock, Weekend
 | where Requests > 3.0 * Typical and Requests >= floorRequests
 | summarize Bins=count(), Start=min(Slot), LastSlot=max(Slot),
     FirstRequests=sumif(Requests,Slot==firstAt),
     LastRequests=sumif(Requests,Slot!=firstAt),
     FirstMedian=sumif(Typical,Slot==firstAt),
     LastMedian=sumif(Typical,Slot!=firstAt),
-    MinDays=min(Samples) by Rid
+    Duplicates=sum(Extra), MinDays=min(Samples) by Rid
 | where Bins==2 and LastSlot - Start == 15m
 | project TimeGenerated=LastSlot + 15m, Start, Rid, FirstRequests,
-    FirstMedian, LastRequests, LastMedian, MinDays;
+    FirstMedian, LastRequests, LastMedian, MinDays, Duplicates;
 // SCORING BLOCK
 let ptExpected = datatable(
     Test:string,
     ExpectedRows:long,
     Expected:string
 )[
-    "A", 1, "120 120 14",
-    "B", 1, "100 100 14",
+    "A", 1, "120 120 10 0",
+    "B", 1, "100 100 10 0",
     "C", 0, "NONE",
     "D", 0, "NONE",
     "E", 0, "NONE",
-    "F", 0, "NONE",
+    "F", 1, "120 120 10 1",
     "G", 0, "NONE",
     "H", 0, "NONE"
 ];
 let ptMeasured = ptHits
-| project ActualTest=toupper(Rid), Detail=strcat(tolong(FirstRequests)," ",tolong(LastRequests)," ",MinDays)
+| project ActualTest=toupper(Rid), Detail=strcat(tolong(FirstRequests)," ",tolong(LastRequests)," ",MinDays," ",Duplicates)
 | summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
 | extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
 ptExpected

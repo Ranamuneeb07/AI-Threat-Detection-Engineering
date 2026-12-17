@@ -3,13 +3,13 @@
     "case": "A",
     "condition": "Three files at 11:00, 11:04 and 11:09. Allowed upload at 11:20.",
     "rows": 1,
-    "value": "11:20 3 linked"
+    "value": "11:20 3 device-a"
   },
   {
     "case": "B",
     "condition": "Last file at 11:15. Upload exactly 30 minutes later.",
     "rows": 1,
-    "value": "11:45 3 linked"
+    "value": "11:45 3 device-b"
   },
   {
     "case": "C",
@@ -43,8 +43,8 @@
   },
   {
     "case": "H",
-    "condition": "The gateway device ID is absent. The user and time still match.",
-    "rows": 1,
-    "value": "11:20 3 user-only"
+    "condition": "Absent gateway machine ID. A UPN alone must not link a file.",
+    "rows": 0,
+    "value": "NONE"
   }
 ]

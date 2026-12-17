@@ -1,38 +1,42 @@
 let stopAt = now();
 let cutoff = stopAt - 2h;
+let knownSharedIPs = dynamic([]); // canonical parse_ipv6 strings for VPN and NAT exits
 let signins = AADNonInteractiveUserSignInLogs
 | where TimeGenerated > stopAt - 14d and TimeGenerated <= stopAt
-| where ResultType == "0" and isnotempty(UserId) and isnotempty(AppId)
-| where isnotempty(AutonomousSystemNumber) and AutonomousSystemNumber != "0"
-| project Org=tolower(AADTenantId), UserId, U=tolower(UserPrincipalName),
-    Login=TimeGenerated, Client=tolower(AppId), IP=tolower(IPAddress),
-    ASN=AutonomousSystemNumber, SignInId=Id;
+| where ResultType == "0" and isnotempty(UserId) and isnotempty(AADTenantId)
+| project Org=tolower(AADTenantId), UserId, U=tolower(UserPrincipalName), Login=TimeGenerated,
+    Client=tolower(AppId), IP=tolower(IPAddress), ASN=AutonomousSystemNumber, SignInId=Id;
 let past = signins
-| where Login <= cutoff
-| summarize PriorDays=array_length(make_set(startofday(Login),3)) by Org, UserId, ASN;
-let known = past
-| summarize History=max(PriorDays) by Org, UserId
-| where History >= 3;
+| where Login <= cutoff - 30m and isnotempty(ASN) and ASN != "0"
+| summarize Days=array_length(make_set(startofday(Login),3)) by Org, UserId, ASN;
+let recent = materialize(signins
+| where Login > cutoff - 30m
+| extend IpKey=iff(IP contains "/", "", parse_ipv6(IP)));
+let exits = recent
+| where isnotempty(IpKey)
+| summarize Users=make_set(UserId,2) by Org, IpKey
+| project Org, IpKey, Shared=array_length(Users)>1 or set_has_element(knownSharedIPs,IpKey);
 let mail = OfficeActivity
 | where TimeGenerated > cutoff and TimeGenerated <= stopAt
 | where OfficeWorkload =~ "Exchange" and Operation =~ "MailItemsAccessed"
-| where ResultStatus in~ ("Succeeded", "Success", "True")
+| where ResultStatus in~ ("Succeeded","Success","True")
+| where isempty(OfficeTenantId) or isempty(OrganizationId) or OfficeTenantId =~ OrganizationId
 | extend RawIP=tolower(coalesce(ClientIP, Client_IPAddress))
-| extend MailIP=case(RawIP startswith "[", extract(@"^\[([^\]]+)\]",1,RawIP),
-    RawIP matches regex @"^[0-9.]+:\d+$", tostring(split(RawIP, ":")[0]),
-    RawIP)
-| project Org=tolower(coalesce(OfficeTenantId, OrganizationId)),
-    U=tolower(UserId), MailIP,
-    MailTime=TimeGenerated, MailApp=tolower(ClientAppId),
-    MailboxOwnerUPN, OfficeId;
-signins
-| where Login > cutoff and isnotempty(U) and isnotempty(Org)
-| join kind=inner (known) on Org, UserId
+| extend MailIP=case(RawIP startswith "[", extract(@"^\[([^\]]+)\](?::\d+)?$",1,RawIP),
+    RawIP matches regex @"^[0-9.]+:\d+$", tostring(split(RawIP, ":")[0]), RawIP)
+| project Org=tolower(coalesce(OfficeTenantId, OrganizationId)), U=tolower(UserId),
+    MailIP, MailTime=TimeGenerated, MailApp=tolower(ClientAppId), MailboxOwnerUPN, OfficeId;
+recent
+| where isnotempty(U) and isnotempty(ASN) and ASN != "0"
+| join kind=leftsemi (past | where Days >= 3) on Org, UserId
 | join kind=leftanti (past) on Org, UserId, ASN
+| join kind=leftouter (exits) on Org, IpKey
 | join kind=inner (mail) on Org, U
 | where MailTime between (Login .. Login + 30m)
-| extend IPMatch=isnotempty(IP) and IP == MailIP, AppMatch=Client == MailApp
+| extend IPMatch=isnotempty(IpKey) and MailIP !contains "/" and IpKey == parse_ipv6(MailIP),
+    AppMatch=isnotempty(Client) and Client == MailApp, SharedIP=coalesce(Shared,false)
 | where IPMatch or AppMatch
-| summarize arg_max(Login, *) by Org, U, MailTime, OfficeId, MailboxOwnerUPN
-| project TimeGenerated=MailTime, Login, U, UserId, Org, ASN, IP, MailIP,
-    Client, IPMatch, AppMatch, MailboxOwnerUPN, SignInId, OfficeId
+| distinct Org, U, UserId, Login, SignInId, ASN, IP, Client, OfficeId, MailTime,
+    MailboxOwnerUPN, MailIP, MailApp, IPMatch, AppMatch, SharedIP
+| project TimeGenerated=MailTime, Login, U, UserId, Org, ASN, IP, MailIP, Client, MailApp,
+    IPMatch, AppMatch, SharedIP, MailboxOwnerUPN, SignInId, OfficeId

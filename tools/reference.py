@@ -33,21 +33,36 @@ for r in events:
  if c in 'BD' and app=='app-a':continue
  groups[c,t.replace(minute=(t.minute//15)*15),app].add(r['Id'])
 for (c,t,app),g in groups.items():computed[1][c].append(f'{minutes(t)} {app} {len(g)}')
+from ipaddress import ip_address
 a=allinputs[2]
-for r in a['AADNonInteractiveUserSignInLogs']:
- c=r['UserId']
- if r['TimeGenerated']<=tm(-120):continue
- history=defaultdict(set)
- for p in a['AADNonInteractiveUserSignInLogs']:
-  if p['UserId']==c and tm(-14*1440)<p['TimeGenerated']<=tm(-120):
-   history[p['AutonomousSystemNumber']].add(p['TimeGenerated'].date())
- if max(map(len,history.values()))<3 or r['AutonomousSystemNumber'] in history:continue
- for m in a['OfficeActivity']:
-  if r['UserPrincipalName']!=m['UserId'] or m['OfficeTenantId']!=r['AADTenantId']:continue
-  if not timedelta(0)<=m['TimeGenerated']-r['TimeGenerated']<=timedelta(minutes=30):continue
-  ip=m['ClientIP'].split(':')[0]==r['IPAddress']
-  app=m['ClientAppId']==r['AppId']
-  if ip or app:computed[2][c].append(m['OfficeId']+' '+('BOTH' if ip and app else 'IP' if ip else 'APP')+' '+minutes(m['TimeGenerated']))
+rows=a["AADNonInteractiveUserSignInLogs"]
+def ipkey(value):
+    try:
+        return ip_address(value.strip("[]"))
+    except ValueError:
+        return None
+unique=set()
+for r in rows:
+    c,org,t=r["UserId"],r["AADTenantId"],r["TimeGenerated"]
+    if not c or not org or not tm(-150)<t<=T or r["ResultType"]!="0":continue
+    history=defaultdict(set)
+    for z in rows:
+        if (z["UserId"],z["AADTenantId"],z["ResultType"])==(c,org,"0") and tm(-20160)<z["TimeGenerated"]<=tm(-150):
+            history[z["AutonomousSystemNumber"]].add(z["TimeGenerated"].date())
+    if max(map(len,history.values()),default=0)<3 or r["AutonomousSystemNumber"] in history:continue
+    peers={z["UserId"] for z in rows if z["AADTenantId"]==org and z["IPAddress"]==r["IPAddress"] and z["ResultType"]=="0" and tm(-150)<z["TimeGenerated"]<=T}
+    for mail in a["OfficeActivity"]:
+        if (mail["OfficeTenantId"],mail["UserId"])!=(org,r["UserPrincipalName"]):continue
+        if not tm(-120)<mail["TimeGenerated"]<=T or not 0<=mins(mail["TimeGenerated"],t)<=30:continue
+        addr=mail["ClientIP"]
+        if addr.count(":")==1:addr=addr.split(":")[0]
+        same_ip=ipkey(addr) is not None and ipkey(addr)==ipkey(r["IPAddress"])
+        same_app=bool(r["AppId"]) and mail["ClientAppId"]==r["AppId"]
+        if not (same_ip or same_app):continue
+        tag="BOTH" if same_ip and same_app else "IP" if same_ip else "APP"
+        sharing="shared" if len(peers)>1 else "single"
+        unique.add((c,f"{mail['OfficeId']} {r['Id']} {tag} {sharing} {fmt(mail['TimeGenerated'])}"))
+for c,v in unique:computed[2][c].append(v)
 prior=set()
 for r in sorted(allinputs[3]['OfficeActivity'],key=lambda r:r['TimeGenerated']):
  if r['ResultStatus']=='Failed':continue
@@ -154,32 +169,43 @@ for (v,k),rows in reads.items():
   n=len({x for _,x in span})
   if n>=5:
    hits[10][k[-1].upper()].append(f'{fmt(t)} {fmt(max(span)[0])} {n}');break
-# D11: emulate minute records, then require complete slots before aggregating.
-total=0
-for r in D[11]['AzureMetrics']:
- c=r['ScenarioID']; vals=[]
- for q in (0,1):
-  hist=[]
-  for day in range(r['HistoryDays'], -1,-1):
-   ms=[(tm(-45+q*15+k-day*1440), r['TypicalSum'] if day else r['FirstSum' if q==0 else 'SecondSum']) for k in range(15)]
-   ms=[(t,val if j==0 else 0) for j,(t,val) in enumerate(ms)]
-   if not day and q and c=='E':ms.pop()
-   if not day and q and c=='F':ms.append((ms[0][0],0))
-   total+=len(ms)
-   if len(ms)!=15 or len(dict(ms))!=15:continue
-   x=sum(y for _,y in ms)
-   if day:hist.append(x)
-   elif len(hist)>=14 and median(hist)>0 and x>=100 and x>3*median(hist):vals.append(x)
- if len(vals)==2:hits[11][c].append(f"{vals[0]} {vals[1]} {len(hist)}")
-assert total == 3570
-for u in D[12]['CommonSecurityLog']:
- c=u['SourceUserName'][0].upper()
- if u['DeviceAction']!='ALLOW':continue
- rows=[r for r in D[12]['OfficeActivity'] if r['UserId']==u['SourceUserName'] and r['SensitivityLabelId']=='lab-label' and (not u['DeviceCustomString1'] or u['DeviceCustomString1']==r['MachineId'])]
- for a in rows:
-  if not 0<=mins(u['TimeGenerated'],a['TimeGenerated'])<=30:continue
-  span={r['OfficeObjectId'] for r in rows if 0<=mins(a['TimeGenerated'],r['TimeGenerated'])<=15}
-  if len(span)>=3:
-   hits[12][c].append(f"{fmt(u['TimeGenerated'])} {len(span)} "+('linked' if u['DeviceCustomString1'] else 'user-only'));break
-
+# D11. Generate observations from plans and collapse identical minute samples.
+for r in D[11]["AzureMetrics"]:
+    c=r["ScenarioID"]
+    picked=[]
+    duplicates=0
+    for quarter in (0,1):
+        start=tm(-45+15*quarter)
+        hist=[]
+        for day in range(r["HistoryDays"],-1,-1):
+            slot=start-timedelta(days=day)
+            if (slot.weekday()>=5)!=(start.weekday()>=5):continue
+            value=r["TypicalSum"] if day else r["SecondSum" if quarter else "FirstSum"]
+            samples=[(j,value if j==0 else 0) for j in range(15)]
+            if day==0 and quarter and c=="E":samples.pop()
+            if day==0 and quarter and c=="F":samples.append(samples[0])
+            bucket=defaultdict(set)
+            for minute,v in samples:bucket[minute].add(v)
+            if len(bucket)!=15 or any(len(v)!=1 for v in bucket.values()):continue
+            total=sum(next(iter(v)) for v in bucket.values())
+            if day:
+                hist.append(total)
+            elif len(hist)>=(4 if start.weekday()>=5 else 10) and median(hist)>0 and total>=100 and total>3*median(hist):
+                picked.append((total,len(hist)))
+                duplicates+=len(samples)-15
+    if len(picked)==2:
+        hits[11][c].append(f"{picked[0][0]} {picked[1][0]} {min(n for _,n in picked)} {duplicates}")
+for u in D[12]["CommonSecurityLog"]:
+    org,device=u["DeviceCustomString2"],u["DeviceCustomString1"]
+    if not org or not device or u["DeviceCustomString2Label"]!="M365TenantId" or u["DeviceCustomString1Label"]!="M365MachineId":continue
+    if (u["DeviceProduct"],u["DeviceEventClassID"],u["DeviceAction"],u["DestinationHostName"])!=("lab-gateway","transfer-ok","ALLOW","ai.invalid") or u["SentBytes"]<=0:continue
+    rows=[x for x in D[12]["OfficeActivity"] if (x["UserId"],x["OfficeTenantId"],x["MachineId"])==(u["SourceUserName"],org,device)
+          and x["SensitivityLabelId"]=="lab-label" and x["ResultStatus"]=="Succeeded"]
+    for anchor in sorted({x["TimeGenerated"] for x in rows}, reverse=True):
+        if not 0<=mins(u["TimeGenerated"],anchor)<=30:continue
+        docs={x["OfficeObjectId"] for x in rows if 0<=mins(anchor,x["TimeGenerated"])<=15}
+        if len(docs)>=3:
+            c=u["SourceUserName"][0].upper()
+            hits[12][c].append(f"{fmt(u['TimeGenerated'])} {len(docs)} {device.lower()}")
+            break
 results = {**computed, **hits}

@@ -150,7 +150,8 @@
       "Result": "string",
       "InitiatedBy": "dynamic",
       "Identity": "string",
-      "TargetResources": "dynamic"
+      "TargetResources": "dynamic",
+      "Category": "string"
     }
   },
   "AZKVAuditLogs": {
@@ -189,7 +190,9 @@
       "SourceHostName": "string",
       "SourceIP": "string",
       "DeviceCustomString1Label": "string",
-      "DeviceCustomString1": "string"
+      "DeviceCustomString1": "string",
+      "DeviceCustomString2Label": "string",
+      "DeviceCustomString2": "string"
     }
   }
 }

@@ -325,7 +325,9 @@
       "SourceHostName": "station-A",
       "SourceIP": "192.0.2.1",
       "DeviceCustomString1Label": "M365MachineId",
-      "DeviceCustomString1": "device-A"
+      "DeviceCustomString1": "device-A",
+      "DeviceCustomString2Label": "M365TenantId",
+      "DeviceCustomString2": "lab"
     },
     {
       "TimeGenerated": "2026-12-10T11:45:00Z",
@@ -338,7 +340,9 @@
       "SourceHostName": "station-B",
       "SourceIP": "192.0.2.2",
       "DeviceCustomString1Label": "M365MachineId",
-      "DeviceCustomString1": "device-B"
+      "DeviceCustomString1": "device-B",
+      "DeviceCustomString2Label": "M365TenantId",
+      "DeviceCustomString2": "lab"
     },
     {
       "TimeGenerated": "2026-12-10T11:40:00Z",
@@ -351,7 +355,9 @@
       "SourceHostName": "station-C",
       "SourceIP": "192.0.2.3",
       "DeviceCustomString1Label": "M365MachineId",
-      "DeviceCustomString1": "device-C"
+      "DeviceCustomString1": "device-C",
+      "DeviceCustomString2Label": "M365TenantId",
+      "DeviceCustomString2": "lab"
     },
     {
       "TimeGenerated": "2026-12-10T11:25:00Z",
@@ -364,7 +370,9 @@
       "SourceHostName": "station-D",
       "SourceIP": "192.0.2.4",
       "DeviceCustomString1Label": "M365MachineId",
-      "DeviceCustomString1": "device-D"
+      "DeviceCustomString1": "device-D",
+      "DeviceCustomString2Label": "M365TenantId",
+      "DeviceCustomString2": "lab"
     },
     {
       "TimeGenerated": "2026-12-10T11:20:00Z",
@@ -377,7 +385,9 @@
       "SourceHostName": "station-E",
       "SourceIP": "192.0.2.5",
       "DeviceCustomString1Label": "M365MachineId",
-      "DeviceCustomString1": "device-E"
+      "DeviceCustomString1": "device-E",
+      "DeviceCustomString2Label": "M365TenantId",
+      "DeviceCustomString2": "lab"
     },
     {
       "TimeGenerated": "2026-12-10T11:20:00Z",
@@ -390,7 +400,9 @@
       "SourceHostName": "station-F",
       "SourceIP": "192.0.2.6",
       "DeviceCustomString1Label": "M365MachineId",
-      "DeviceCustomString1": "device-F"
+      "DeviceCustomString1": "device-F",
+      "DeviceCustomString2Label": "M365TenantId",
+      "DeviceCustomString2": "lab"
     },
     {
       "TimeGenerated": "2026-12-10T11:20:00Z",
@@ -403,7 +415,9 @@
       "SourceHostName": "station-G",
       "SourceIP": "192.0.2.7",
       "DeviceCustomString1Label": "M365MachineId",
-      "DeviceCustomString1": "unrelated"
+      "DeviceCustomString1": "unrelated",
+      "DeviceCustomString2Label": "M365TenantId",
+      "DeviceCustomString2": "lab"
     },
     {
       "TimeGenerated": "2026-12-10T11:20:00Z",
@@ -416,7 +430,9 @@
       "SourceHostName": "station-H",
       "SourceIP": "192.0.2.8",
       "DeviceCustomString1Label": "M365MachineId",
-      "DeviceCustomString1": ""
+      "DeviceCustomString1": "",
+      "DeviceCustomString2Label": "M365TenantId",
+      "DeviceCustomString2": "lab"
     }
   ]
 }
