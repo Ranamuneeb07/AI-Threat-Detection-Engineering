@@ -1,0 +1,195 @@
+{
+  "SigninLogs": {
+    "source": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs",
+    "fields": {
+      "TimeGenerated": "datetime",
+      "AuthenticationProtocol": "string",
+      "ResultType": "string",
+      "UserId": "string",
+      "AppId": "string",
+      "AADTenantId": "string",
+      "IPAddress": "string",
+      "Id": "string",
+      "UserPrincipalName": "string",
+      "AppDisplayName": "string"
+    }
+  },
+  "AADNonInteractiveUserSignInLogs": {
+    "source": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadnoninteractiveusersigninlogs",
+    "fields": {
+      "TimeGenerated": "datetime",
+      "AuthenticationProtocol": "string",
+      "ResultType": "string",
+      "UserId": "string",
+      "AppId": "string",
+      "AADTenantId": "string",
+      "IPAddress": "string",
+      "Id": "string",
+      "UserPrincipalName": "string",
+      "AppDisplayName": "string",
+      "AutonomousSystemNumber": "string"
+    }
+  },
+  "OfficeActivity": {
+    "source": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/officeactivity",
+    "fields": {
+      "TimeGenerated": "datetime",
+      "OfficeTenantId": "string",
+      "OrganizationId": "string",
+      "OfficeWorkload": "string",
+      "Operation": "string",
+      "ResultStatus": "string",
+      "UserId": "string",
+      "ClientIP": "string",
+      "Client_IPAddress": "string",
+      "ClientAppId": "string",
+      "MailboxOwnerUPN": "string",
+      "OfficeId": "string",
+      "Parameters": "string",
+      "OfficeObjectId": "string",
+      "SensitivityLabelId": "string",
+      "MachineId": "string"
+    }
+  },
+  "DeviceFileEvents": {
+    "source": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefileevents-table",
+    "fields": {
+      "Timestamp": "datetime",
+      "ActionType": "string",
+      "InitiatingProcessFileName": "string",
+      "FolderPath": "string",
+      "FileName": "string",
+      "DeviceId": "string",
+      "DeviceName": "string",
+      "ReportId": "long",
+      "InitiatingProcessUniqueId": "string"
+    }
+  },
+  "DeviceLogonEvents": {
+    "source": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicelogonevents-table",
+    "fields": {
+      "Timestamp": "datetime",
+      "ActionType": "string",
+      "LogonType": "string",
+      "AccountSid": "string",
+      "LogonId": "long",
+      "DeviceId": "string",
+      "DeviceName": "string",
+      "RemoteIP": "string",
+      "ReportId": "long"
+    }
+  },
+  "DeviceProcessEvents": {
+    "source": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+    "fields": {
+      "Timestamp": "datetime",
+      "ActionType": "string",
+      "DeviceId": "string",
+      "FileName": "string",
+      "AccountSid": "string",
+      "LogonId": "long",
+      "ReportId": "long",
+      "ProcessCommandLine": "string",
+      "ProcessUniqueId": "string",
+      "InitiatingProcessUniqueId": "string",
+      "SHA1": "string",
+      "DeviceName": "string",
+      "InitiatingProcessFileName": "string"
+    }
+  },
+  "AlertInfo": {
+    "source": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-alertinfo-table",
+    "fields": {
+      "Timestamp": "datetime",
+      "AlertId": "string",
+      "Category": "string",
+      "Title": "string"
+    }
+  },
+  "AlertEvidence": {
+    "source": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-alertevidence-table",
+    "fields": {
+      "Timestamp": "datetime",
+      "AlertId": "string",
+      "EntityType": "string",
+      "DeviceId": "string",
+      "ProcessCommandLine": "string",
+      "SHA1": "string"
+    }
+  },
+  "DeviceNetworkEvents": {
+    "source": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table",
+    "fields": {
+      "Timestamp": "datetime",
+      "DeviceId": "string",
+      "ActionType": "string",
+      "RemoteIPType": "string",
+      "RemoteUrl": "string",
+      "RemoteIP": "string",
+      "RemotePort": "int",
+      "InitiatingProcessUniqueId": "string",
+      "ReportId": "long"
+    }
+  },
+  "DeviceNetworkInfo": {
+    "source": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkinfo-table",
+    "fields": {
+      "Timestamp": "datetime",
+      "DeviceId": "string",
+      "IPAddresses": "string"
+    }
+  },
+  "AuditLogs": {
+    "source": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/auditlogs",
+    "fields": {
+      "TimeGenerated": "datetime",
+      "AADTenantId": "string",
+      "Id": "string",
+      "CorrelationId": "string",
+      "OperationName": "string",
+      "Result": "string",
+      "InitiatedBy": "dynamic",
+      "Identity": "string",
+      "TargetResources": "dynamic"
+    }
+  },
+  "AZKVAuditLogs": {
+    "source": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azkvauditlogs",
+    "fields": {
+      "TimeGenerated": "datetime",
+      "_ResourceId": "string",
+      "Identity": "dynamic",
+      "CallerIpAddress": "string",
+      "OperationName": "string",
+      "HttpStatusCode": "int",
+      "RequestUri": "string"
+    }
+  },
+  "AzureMetrics": {
+    "source": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azuremetrics",
+    "fields": {
+      "TimeGenerated": "datetime",
+      "MetricName": "string",
+      "TimeGrain": "string",
+      "_ResourceId": "string",
+      "ResourceId": "string",
+      "Total": "real"
+    }
+  },
+  "CommonSecurityLog": {
+    "source": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/commonsecuritylog",
+    "fields": {
+      "TimeGenerated": "datetime",
+      "SourceUserName": "string",
+      "DeviceProduct": "string",
+      "DeviceEventClassID": "string",
+      "DeviceAction": "string",
+      "DestinationHostName": "string",
+      "SentBytes": "long",
+      "SourceHostName": "string",
+      "SourceIP": "string",
+      "DeviceCustomString1Label": "string",
+      "DeviceCustomString1": "string"
+    }
+  }
+}

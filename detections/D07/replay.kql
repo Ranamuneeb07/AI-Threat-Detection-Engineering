@@ -1,0 +1,125 @@
+// D07 synthetic replay. Use a lab Logs editor. Never schedule this file.
+// Input rows contain inert strings only. To view raw matches replace the scoring block with ptHits.
+let ptDeviceProcessEvents = datatable(
+    Timestamp:datetime,
+    DeviceId:string,
+    DeviceName:string,
+    AccountSid:string,
+    ActionType:string,
+    FileName:string,
+    ProcessCommandLine:string,
+    ProcessUniqueId:string,
+    InitiatingProcessUniqueId:string,
+    InitiatingProcessFileName:string,
+    ReportId:long
+)[
+    datetime(2026-12-10T11:00:00Z), "A", "station-A", "sid-A", "ProcessCreated", "whoami.exe", "[fixture]", "A-0", "tree-A", "pt-parent.exe", 1000,
+    datetime(2026-12-10T11:02:00Z), "A", "station-A", "sid-A", "ProcessCreated", "hostname.exe", "[fixture]", "A-1", "tree-A", "pt-parent.exe", 1001,
+    datetime(2026-12-10T11:04:00Z), "A", "station-A", "sid-A", "ProcessCreated", "ipconfig.exe", "[fixture]", "A-2", "tree-A", "pt-parent.exe", 1002,
+    datetime(2026-12-10T11:00:00Z), "B", "station-B", "sid-B", "ProcessCreated", "whoami.exe", "[fixture]", "B-0", "tree-B", "pt-parent.exe", 1003,
+    datetime(2026-12-10T11:02:00Z), "B", "station-B", "sid-B", "ProcessCreated", "hostname.exe", "[fixture]", "B-1", "tree-B", "pt-parent.exe", 1004,
+    datetime(2026-12-10T11:05:00Z), "B", "station-B", "sid-B", "ProcessCreated", "ipconfig.exe", "[fixture]", "B-2", "tree-B", "pt-parent.exe", 1005,
+    datetime(2026-12-10T11:00:00Z), "C", "station-C", "sid-C", "ProcessCreated", "whoami.exe", "[fixture]", "C-0", "tree-C", "pt-parent.exe", 1006,
+    datetime(2026-12-10T11:02:00Z), "C", "station-C", "sid-C", "ProcessCreated", "hostname.exe", "[fixture]", "C-1", "tree-C", "pt-parent.exe", 1007,
+    datetime(2026-12-10T11:06:00Z), "C", "station-C", "sid-C", "ProcessCreated", "ipconfig.exe", "[fixture]", "C-2", "tree-C", "pt-parent.exe", 1008,
+    datetime(2026-12-10T11:00:00Z), "D", "station-D", "sid-D", "ProcessCreated", "whoami.exe", "[fixture]", "D-0", "tree-D", "pt-parent.exe", 1009,
+    datetime(2026-12-10T11:02:00Z), "D", "station-D", "sid-D", "ProcessCreated", "hostname.exe", "[fixture]", "D-1", "tree-D", "pt-parent.exe", 1010,
+    datetime(2026-12-10T11:04:00Z), "D", "station-D", "sid-D", "ProcessCreated", "ipconfig.exe", "[fixture]", "D-2", "other", "pt-parent.exe", 1011,
+    datetime(2026-12-10T11:00:00Z), "E", "station-E", "sid-E", "ProcessCreated", "whoami.exe", "[fixture]", "E-0", "tree-E", "pt-parent.exe", 1012,
+    datetime(2026-12-10T11:02:00Z), "E", "station-E", "sid-E", "ProcessCreated", "hostname.exe", "[fixture]", "E-1", "tree-E", "pt-parent.exe", 1013,
+    datetime(2026-12-10T11:04:00Z), "E", "station-E", "sid-E", "ProcessCreated", "hostname.exe", "[fixture]", "E-2", "tree-E", "pt-parent.exe", 1014,
+    datetime(2026-12-10T11:00:00Z), "F", "station-F", "sid-F", "ProcessCreated", "whoami.exe", "[fixture]", "F-0", "tree-F", "pt-parent.exe", 1015,
+    datetime(2026-12-10T11:02:00Z), "F", "station-F", "sid-F", "ProcessCreated", "hostname.exe", "[fixture]", "F-1", "tree-F", "pt-parent.exe", 1016,
+    datetime(2026-12-10T11:04:00Z), "F", "station-F", "sid-F", "ProcessCreated", "ipconfig.exe", "[fixture]", "F-2", "tree-F", "pt-parent.exe", 1017,
+    datetime(2026-12-09T12:00:00Z), "F", "station-F", "sid-F", "ProcessCreated", "whoami.exe", "[fixture]", "h1-0", "old-tree", "pt-parent.exe", 1018,
+    datetime(2026-12-09T12:01:00Z), "F", "station-F", "sid-F", "ProcessCreated", "hostname.exe", "[fixture]", "h1-1", "old-tree", "pt-parent.exe", 1019,
+    datetime(2026-12-09T12:02:00Z), "F", "station-F", "sid-F", "ProcessCreated", "ipconfig.exe", "[fixture]", "h1-2", "old-tree", "pt-parent.exe", 1020,
+    datetime(2026-12-08T12:00:00Z), "F", "station-F", "sid-F", "ProcessCreated", "whoami.exe", "[fixture]", "h2-0", "old-tree", "pt-parent.exe", 1021,
+    datetime(2026-12-08T12:01:00Z), "F", "station-F", "sid-F", "ProcessCreated", "hostname.exe", "[fixture]", "h2-1", "old-tree", "pt-parent.exe", 1022,
+    datetime(2026-12-08T12:02:00Z), "F", "station-F", "sid-F", "ProcessCreated", "ipconfig.exe", "[fixture]", "h2-2", "old-tree", "pt-parent.exe", 1023,
+    datetime(2026-12-07T12:00:00Z), "F", "station-F", "sid-F", "ProcessCreated", "whoami.exe", "[fixture]", "h3-0", "old-tree", "pt-parent.exe", 1024,
+    datetime(2026-12-07T12:01:00Z), "F", "station-F", "sid-F", "ProcessCreated", "hostname.exe", "[fixture]", "h3-1", "old-tree", "pt-parent.exe", 1025,
+    datetime(2026-12-07T12:02:00Z), "F", "station-F", "sid-F", "ProcessCreated", "ipconfig.exe", "[fixture]", "h3-2", "old-tree", "pt-parent.exe", 1026,
+    datetime(2026-12-10T11:00:00Z), "G", "station-G", "sid-G", "ProcessCreated", "whoami.exe", "[fixture]", "G-0", "tree-G", "pt-parent.exe", 1027,
+    datetime(2026-12-10T11:02:00Z), "G", "station-G", "sid-G", "ProcessCreated", "hostname.exe", "[fixture]", "G-1", "tree-G", "pt-parent.exe", 1028,
+    datetime(2026-12-10T11:04:00Z), "G", "station-G", "sid-G", "ProcessCreated", "ipconfig.exe", "[fixture]", "G-2", "tree-G", "pt-parent.exe", 1029,
+    datetime(2026-12-09T12:00:00Z), "G", "station-G", "sid-G", "ProcessCreated", "whoami.exe", "[fixture]", "h1-0", "old-tree", "pt-parent.exe", 1030,
+    datetime(2026-12-09T12:01:00Z), "G", "station-G", "sid-G", "ProcessCreated", "hostname.exe", "[fixture]", "h1-1", "old-tree", "pt-parent.exe", 1031,
+    datetime(2026-12-09T12:02:00Z), "G", "station-G", "sid-G", "ProcessCreated", "ipconfig.exe", "[fixture]", "h1-2", "old-tree", "pt-parent.exe", 1032,
+    datetime(2026-12-08T12:00:00Z), "G", "station-G", "sid-G", "ProcessCreated", "whoami.exe", "[fixture]", "h2-0", "old-tree", "pt-parent.exe", 1033,
+    datetime(2026-12-08T12:01:00Z), "G", "station-G", "sid-G", "ProcessCreated", "hostname.exe", "[fixture]", "h2-1", "old-tree", "pt-parent.exe", 1034,
+    datetime(2026-12-08T12:02:00Z), "G", "station-G", "sid-G", "ProcessCreated", "ipconfig.exe", "[fixture]", "h2-2", "old-tree", "pt-parent.exe", 1035,
+    datetime(2026-12-07T12:00:00Z), "G", "station-G", "sid-G", "ProcessCreated", "whoami.exe", "[fixture]", "h3-0", "old-tree", "pt-parent.exe", 1036,
+    datetime(2026-12-07T12:01:00Z), "G", "station-G", "sid-G", "ProcessCreated", "hostname.exe", "[fixture]", "h3-1", "old-tree", "pt-parent.exe", 1037,
+    datetime(2026-12-10T11:00:00Z), "H", "station-H", "sid-H", "ProcessCreated", "whoami.exe", "[fixture]", "H-0", "tree-H", "pt-parent.exe", 1038,
+    datetime(2026-12-10T11:02:00Z), "H", "station-H", "sid-H", "ProcessCreated", "hostname.exe", "[fixture]", "H-1", "tree-H", "pt-parent.exe", 1039,
+    datetime(2026-12-10T11:04:00Z), "H", "station-H", "sid-H", "ProcessCreated", "ipconfig.exe", "[fixture]", "H-2", "tree-H", "pt-parent.exe", 1040,
+    datetime(2026-12-10T11:05:00Z), "H", "station-H", "sid-H", "ProcessCreated", "whoami.exe", "[fixture] groups", "H-3", "tree-H", "pt-parent.exe", 1041
+];
+// DETECTION UNDER TEST
+let stopAt = datetime(2026-12-10T12:00:00Z);
+let cutoff = stopAt - 90m;
+let discovery = ptDeviceProcessEvents
+| where Timestamp > cutoff - 14d and Timestamp <= stopAt
+| where ActionType == "ProcessCreated"
+| where FileName in~ ("whoami.exe","net.exe","net1.exe","hostname.exe",
+    "systeminfo.exe","ipconfig.exe","route.exe","arp.exe","nltest.exe")
+| where isnotempty(AccountSid) and isnotempty(InitiatingProcessUniqueId)
+| extend Exe=tolower(FileName), Cmd=tolower(ProcessCommandLine)
+| extend Kind=case(
+    Exe=="whoami.exe" and Cmd has "groups","groups",
+    Exe=="whoami.exe","users",
+    Exe in ("net.exe","net1.exe") and Cmd has_any ("user","users"),"users",
+    Exe in ("net.exe","net1.exe") and Cmd has_any ("group","localgroup"),
+        "groups",
+    Exe in ("hostname.exe","systeminfo.exe","nltest.exe"),"hosts",
+    Exe in ("ipconfig.exe","route.exe","arp.exe"),"network","")
+| where isnotempty(Kind)
+| project DeviceId, AccountSid, Parent=tolower(InitiatingProcessFileName),
+    Tree=InitiatingProcessUniqueId, Kind, Timestamp, ReportId, DeviceName;
+let recent = materialize(discovery | where Timestamp > cutoff);
+let history = discovery
+| where Timestamp <= cutoff and DeviceId in (recent | project DeviceId)
+| summarize Days=make_set(startofday(Timestamp),3)
+    by DeviceId, AccountSid, Parent, Kind;
+let enriched = recent
+| join kind=leftouter (history) on DeviceId, AccountSid, Parent, Kind
+| extend Unusual=coalesce(array_length(Days),0) < 3;
+let bursts = recent
+| distinct DeviceId, AccountSid, Tree, Anchor=Timestamp
+| join kind=inner (enriched) on DeviceId, AccountSid, Tree
+| where Timestamp between (Anchor .. Anchor + 5m)
+| summarize Kinds=make_set(Kind,4), Rare=make_set_if(Kind,Unusual,4),
+    arg_max(Timestamp, ReportId, DeviceName, Parent)
+    by DeviceId, AccountSid, Tree, Anchor
+| where array_length(Kinds)>=3 and array_length(Rare)>0
+| summarize arg_min(Anchor, *) by DeviceId, AccountSid, Tree;
+let ptHits = bursts
+| project Timestamp, ReportId, DeviceId, DeviceName, AccountSid, Parent,
+    Tree, Anchor, Kinds, Rare;
+// SCORING BLOCK
+let ptExpected = datatable(
+    Test:string,
+    ExpectedRows:long,
+    Expected:string
+)[
+    "A", 1, "11:04 3 3",
+    "B", 1, "11:05 3 3",
+    "C", 0, "NONE",
+    "D", 0, "NONE",
+    "E", 0, "NONE",
+    "F", 0, "NONE",
+    "G", 1, "11:04 3 1",
+    "H", 1, "11:05 4 4"
+];
+let ptMeasured = ptHits
+| project ActualTest=DeviceId, Detail=strcat(format_datetime(Timestamp,"HH:mm")," ",array_length(Kinds)," ",array_length(Rare))
+| summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
+| extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
+ptExpected
+| join kind=fullouter (ptMeasured) on $left.Test == $right.ActualTest
+| extend Scenario=coalesce(Test,ActualTest), ActualRows=coalesce(ActualRows,long(0)),
+    Observed=coalesce(Observed,"NONE")
+| extend Verdict=iff(isnotempty(Test) and ExpectedRows==ActualRows and Expected==Observed,"PASS","FAIL")
+| project Detection="D07", Scenario, Verdict, ExpectedRows, ActualRows, Expected, Observed
+| order by Scenario asc

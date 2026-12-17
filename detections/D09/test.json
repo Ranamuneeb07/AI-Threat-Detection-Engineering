@@ -1,0 +1,22 @@
+{
+  "clock": "2026-12-10T12:00:00Z",
+  "fields": {
+    "AuditLogs": {
+      "TimeGenerated": "datetime",
+      "AADTenantId": "string",
+      "Id": "string",
+      "CorrelationId": "string",
+      "OperationName": "string",
+      "Result": "string",
+      "InitiatedBy": "dynamic",
+      "Identity": "string",
+      "TargetResources": "dynamic"
+    }
+  },
+  "settings": {
+    "approved": "dynamic([\"lab|d|add delegated permission grant|mail.read\"])"
+  },
+  "final": "ptAuditLogs\n| where TimeGenerated",
+  "caseKey": "toupper(TargetId)",
+  "detail": "strcat(Permission,\" \",array_length(EventIDs))"
+}

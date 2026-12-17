@@ -1,0 +1,35 @@
+id: "17df4352-91e5-582c-8634-8b22951532f5"
+name: "D01 Device-code authorization outside inventory"
+description: "Use the native match. Verify approved triples before pilot."
+severity: "Medium"
+status: "InPreview"
+kind: "Scheduled"
+version: "1.0.0"
+requiredDataConnectors: [{"connectorId": "AzureActiveDirectory", "dataTypes": ["SigninLogs", "AADNonInteractiveUserSignInLogs"]}]
+queryFrequency: "15m"
+queryPeriod: "30m"
+triggerOperator: "gt"
+triggerThreshold: 0
+tactics: ["CredentialAccess"]
+relevantTechniques: ["T1528"]
+entityMappings: [{"entityType": "Account", "fieldMappings": [{"identifier": "AadUserId", "columnName": "UserId"}, {"identifier": "AadTenantId", "columnName": "AADTenantId"}]}]
+query: |
+  let stopAt = now();
+  let approved = dynamic([]); // tenant|user object ID|app ID, lowercase
+  union (SigninLogs | project TimeGenerated, AuthenticationProtocol, ResultType,
+      UserId, AppId, AADTenantId, IPAddress, Id, UserPrincipalName, AppDisplayName),
+      (AADNonInteractiveUserSignInLogs
+      | project TimeGenerated, AuthenticationProtocol, ResultType, UserId,
+          AppId, AADTenantId, IPAddress, Id, UserPrincipalName, AppDisplayName)
+  | where TimeGenerated > stopAt - 30m and TimeGenerated <= stopAt
+  | where AuthenticationProtocol =~ "deviceCode" and ResultType == "0"
+  | where isnotempty(UserId) and isnotempty(AppId) and isnotempty(AADTenantId)
+  | extend Pair = tolower(strcat(AADTenantId, "|", UserId, "|", AppId))
+  | where not(set_has_element(approved, Pair))
+  | summarize FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
+      IPs=make_set(IPAddress, 12), Records=make_set(Id, 100),
+      Users=make_set(UserPrincipalName, 3), Apps=make_set(AppDisplayName, 3)
+      by AADTenantId, UserId, AppId, Pair, Slice=bin(TimeGenerated, 15m)
+  | project TimeGenerated=LastSeen, FirstSeen, Slice, AADTenantId, UserId,
+      AppId, Users, Apps, IPs, Records, Pair
+  | order by TimeGenerated desc

@@ -1,0 +1,47 @@
+{
+  "clock": "2026-12-10T12:00:00Z",
+  "fields": {
+    "AlertInfo": {
+      "Timestamp": "datetime",
+      "AlertId": "string",
+      "Category": "string",
+      "Title": "string"
+    },
+    "AlertEvidence": {
+      "Timestamp": "datetime",
+      "AlertId": "string",
+      "EntityType": "string",
+      "DeviceId": "string",
+      "ProcessCommandLine": "string",
+      "SHA1": "string"
+    },
+    "DeviceProcessEvents": {
+      "Timestamp": "datetime",
+      "ActionType": "string",
+      "DeviceId": "string",
+      "FileName": "string",
+      "AccountSid": "string",
+      "LogonId": "long",
+      "ReportId": "long",
+      "ProcessCommandLine": "string",
+      "ProcessUniqueId": "string",
+      "InitiatingProcessUniqueId": "string",
+      "SHA1": "string"
+    },
+    "DeviceNetworkEvents": {
+      "Timestamp": "datetime",
+      "DeviceId": "string",
+      "ActionType": "string",
+      "RemoteIPType": "string",
+      "RemoteUrl": "string",
+      "RemoteIP": "string",
+      "RemotePort": "int",
+      "InitiatingProcessUniqueId": "string",
+      "ReportId": "long"
+    }
+  },
+  "settings": {},
+  "final": "candidates\n| join kind=leftanti",
+  "caseKey": "AlertId",
+  "detail": "strcat(NetKey,\" \",format_datetime(Timestamp,\"HH:mm\"),\" \",ReportId)"
+}

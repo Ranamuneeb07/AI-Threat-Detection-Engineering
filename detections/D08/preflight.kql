@@ -1,0 +1,5 @@
+DeviceNetworkInfo
+| where Timestamp > ago(1d)
+| mv-expand A=parse_json(IPAddresses)
+| summarize Adapters=dcount(DeviceId),
+    IPEntries=countif(isnotempty(tostring(A.IPAddress)))

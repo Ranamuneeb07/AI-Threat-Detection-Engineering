@@ -1,0 +1,50 @@
+let stopAt = now();
+// Replace five settings. Use lowercase labels and exact destination hosts.
+let labels = dynamic(["example-label-id"]);
+let deniedHosts = dynamic(["ai.example.invalid"]);
+let product = "example-product";
+let uploadClass = "example-upload-success";
+let allowedAction = "example-allowed";
+let uploads = CommonSecurityLog
+| where TimeGenerated > stopAt - 2h and TimeGenerated <= stopAt
+| where DeviceProduct =~ product and DeviceEventClassID =~ uploadClass
+| where DeviceAction =~ allowedAction and SentBytes > 0
+| extend U=tolower(SourceUserName), Dest=tolower(DestinationHostName)
+| where U contains "@" and set_has_element(deniedHosts, Dest)
+| project U, Dest, Uploaded=TimeGenerated, SentBytes, SourceHostName,
+    SourceIP, GatewayId=iff(DeviceCustomString1Label =~ "M365MachineId",
+        tolower(DeviceCustomString1), "");
+let files = OfficeActivity
+| where TimeGenerated > stopAt - 165m and TimeGenerated <= stopAt
+| where OfficeWorkload in~ ("SharePoint","OneDrive")
+| where Operation =~ "FileDownloaded"
+| where ResultStatus in~ ("Succeeded","Success","True")
+| where set_has_element(labels,tolower(SensitivityLabelId))
+| extend U=tolower(UserId)
+| where U in (uploads | project U) and isnotempty(OfficeObjectId)
+| project Org=coalesce(OfficeTenantId,OrganizationId), U,
+    Download=TimeGenerated,
+    ClientIP, FileKey=OfficeObjectId, Label=SensitivityLabelId,
+    MId=tolower(MachineId);
+let eligible = files
+| join kind=inner (uploads) on U
+| where isempty(MId) or isempty(GatewayId) or MId == GatewayId
+| where Download between (Uploaded - 45m .. Uploaded);
+eligible
+| distinct Org, U, Dest, Uploaded, SourceIP, SourceHostName, GatewayId,
+    Anchor=Download
+| where Anchor >= Uploaded - 30m
+| join kind=inner (eligible) on Org,U,Dest,Uploaded,SourceIP,
+    SourceHostName,GatewayId
+| where Download between (Anchor - 15m .. Anchor)
+| summarize Docs=make_set(FileKey,100), Labels=make_set(Label,25),
+    FileIPs=make_set(ClientIP,15), Machines=make_set(MId,15),
+    Bytes=max(SentBytes), FirstDownload=min(Download)
+    by Org,U,Dest,Uploaded,SourceIP,SourceHostName,GatewayId,Anchor
+| extend FileCount=array_length(Docs)
+| where FileCount>=3
+| summarize arg_max(Anchor, *)
+    by Org,U,Dest,Uploaded,SourceIP,SourceHostName,GatewayId
+| project TimeGenerated=Uploaded, Org, U, Dest, SourceIP, SourceHostName,
+    GatewayId, Machines, FileIPs, FirstDownload, Anchor, FileCount, Labels,
+    Bytes

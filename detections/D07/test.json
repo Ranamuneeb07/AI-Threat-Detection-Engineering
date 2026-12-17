@@ -1,0 +1,22 @@
+{
+  "clock": "2026-12-10T12:00:00Z",
+  "fields": {
+    "DeviceProcessEvents": {
+      "Timestamp": "datetime",
+      "DeviceId": "string",
+      "DeviceName": "string",
+      "AccountSid": "string",
+      "ActionType": "string",
+      "FileName": "string",
+      "ProcessCommandLine": "string",
+      "ProcessUniqueId": "string",
+      "InitiatingProcessUniqueId": "string",
+      "InitiatingProcessFileName": "string",
+      "ReportId": "long"
+    }
+  },
+  "settings": {},
+  "final": "bursts\n| project Timestamp",
+  "caseKey": "DeviceId",
+  "detail": "strcat(format_datetime(Timestamp,\"HH:mm\"),\" \",array_length(Kinds),\" \",array_length(Rare))"
+}

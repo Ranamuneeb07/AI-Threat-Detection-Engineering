@@ -1,0 +1,42 @@
+{
+  "clock": "2026-12-10T12:00:00Z",
+  "fields": {
+    "DeviceFileEvents": {
+      "Timestamp": "datetime",
+      "ActionType": "string",
+      "InitiatingProcessFileName": "string",
+      "FolderPath": "string",
+      "FileName": "string",
+      "DeviceId": "string",
+      "DeviceName": "string",
+      "ReportId": "long"
+    },
+    "DeviceLogonEvents": {
+      "Timestamp": "datetime",
+      "ActionType": "string",
+      "LogonType": "string",
+      "AccountSid": "string",
+      "LogonId": "long",
+      "DeviceId": "string"
+    },
+    "DeviceProcessEvents": {
+      "Timestamp": "datetime",
+      "ActionType": "string",
+      "DeviceId": "string",
+      "FileName": "string",
+      "AccountSid": "string",
+      "LogonId": "long",
+      "ReportId": "long",
+      "ProcessCommandLine": "string",
+      "ProcessUniqueId": "string",
+      "InitiatingProcessUniqueId": "string",
+      "SHA1": "string"
+    }
+  },
+  "settings": {
+    "writers": "dynamic([\"lab-updater.exe\"])"
+  },
+  "final": "recent\n| join kind=leftouter (matched)",
+  "caseKey": "DeviceId",
+  "detail": "strcat(Finding,\" \",iff(isnull(RunTime),\"-\",format_datetime(RunTime,\"HH:mm\")),\" \",ReportId)"
+}

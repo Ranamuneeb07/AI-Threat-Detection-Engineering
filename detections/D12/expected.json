@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "condition": "Three files at 11:00, 11:04 and 11:09. Allowed upload at 11:20.",
+    "rows": 1,
+    "value": "11:20 3 linked"
+  },
+  {
+    "case": "B",
+    "condition": "Last file at 11:15. Upload exactly 30 minutes later.",
+    "rows": 1,
+    "value": "11:45 3 linked"
+  },
+  {
+    "case": "C",
+    "condition": "Upload 31 minutes after the third file.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "D",
+    "condition": "Three downloads span 16 minutes.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "E",
+    "condition": "Three events represent only two file IDs.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "F",
+    "condition": "The gateway records a blocked action.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "G",
+    "condition": "Both device identifiers exist but conflict.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "H",
+    "condition": "The gateway device ID is absent. The user and time still match.",
+    "rows": 1,
+    "value": "11:20 3 user-only"
+  }
+]

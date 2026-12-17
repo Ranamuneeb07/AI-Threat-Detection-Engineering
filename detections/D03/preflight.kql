@@ -1,0 +1,6 @@
+OfficeActivity
+| where TimeGenerated > ago(7d)
+| where Operation in~ ("New-InboxRule","Set-InboxRule","Set-Mailbox")
+| mv-expand ItemParam=parse_json(Parameters)
+| summarize Hits=count() by Operation, ResultStatus,
+    ParamName=tostring(ItemParam.Name)

@@ -1,0 +1,4 @@
+AZKVAuditLogs
+| where TimeGenerated > ago(1d) and OperationName =~ "SecretGet"
+| summarize Hits=count(), Claims=countif(isnotempty(tostring(Identity.claim))),
+    IDs=countif(isnotempty(tostring(Identity.oid))) by HttpStatusCode

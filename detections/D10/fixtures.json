@@ -1,0 +1,530 @@
+{
+  "AZKVAuditLogs": [
+    {
+      "TimeGenerated": "2026-12-10T11:20:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "http://schemas.microsoft.com/identity/claims/objectidentifier": "lab-a"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item0/version-0?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:22:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "http://schemas.microsoft.com/identity/claims/objectidentifier": "lab-a"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item1/version-1?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:24:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "http://schemas.microsoft.com/identity/claims/objectidentifier": "lab-a"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item2/version-2?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:26:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "http://schemas.microsoft.com/identity/claims/objectidentifier": "lab-a"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item3/version-3?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:28:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "http://schemas.microsoft.com/identity/claims/objectidentifier": "lab-a"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item4/version-4?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:20:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "oid": "lab-b"
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item0/version-0?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:22:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "oid": "lab-b"
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item1/version-1?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:24:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "oid": "lab-b"
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item2/version-2?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:26:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "oid": "lab-b"
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item3/version-3?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:30:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "oid": "lab-b"
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item4/version-4?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:20:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-c"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item0/version-0?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:22:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-c"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item1/version-1?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:24:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-c"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item2/version-2?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:26:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-c"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item3/version-3?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:31:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-c"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item4/version-4?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:20:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-d"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/one/version-0?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:22:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-d"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/one/version-1?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:24:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-d"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/one/version-2?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:26:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-d"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/one/version-3?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:28:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-d"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/one/version-4?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:20:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-e"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item0/version-0?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:22:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-e"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item1/version-1?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:24:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-e"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item2/version-2?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:26:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-e"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item3/version-3?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:28:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-e"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item4/version-4?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T10:00:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-e"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item5/version-5?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:20:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-f"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item0/version-0?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:22:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-f"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item1/version-1?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:24:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-f"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item2/version-2?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:26:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-f"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item3/version-3?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:28:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-f"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 403,
+      "RequestUri": "https://vault.invalid/secrets/item4/version-4?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:20:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {}
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item0/version-0?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:22:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {}
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item1/version-1?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:24:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {}
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item2/version-2?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:26:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {}
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item3/version-3?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:28:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {}
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item4/version-4?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:20:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-h"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item0/version-0?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:22:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-h"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item1/version-1?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:24:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-h"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item2/version-2?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:26:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-h"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item3/version-3?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:28:00Z",
+      "_ResourceId": "lab-vault",
+      "Identity": {
+        "claim": {
+          "oid": "lab-h"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item4/version-4?lab=1"
+    },
+    {
+      "TimeGenerated": "2026-12-10T10:00:00Z",
+      "_ResourceId": "other",
+      "Identity": {
+        "claim": {
+          "oid": "lab-h"
+        }
+      },
+      "CallerIpAddress": "192.0.2.8",
+      "OperationName": "SecretGet",
+      "HttpStatusCode": 200,
+      "RequestUri": "https://vault.invalid/secrets/item5/version-5?lab=1"
+    }
+  ]
+}

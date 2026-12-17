@@ -1,0 +1,4 @@
+DeviceProcessEvents
+| where Timestamp > ago(1d) and FileName in~ ("whoami.exe","ipconfig.exe")
+| summarize Hits=count(), Keyed=countif(isnotempty(AccountSid)
+    and isnotempty(InitiatingProcessUniqueId)) by ActionType

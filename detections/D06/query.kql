@@ -1,0 +1,49 @@
+let stopAt = now();
+let approved = dynamic([]); // exact root@version|tool@version in lowercase
+let procs = DeviceProcessEvents
+| where Timestamp > stopAt - 2h and Timestamp <= stopAt
+| where ActionType == "ProcessCreated" and isnotempty(ProcessUniqueId)
+| where FileName in~ ("node.exe","node","cmd.exe","sh","bash","powershell.exe")
+| project DeviceId, DeviceName, AccountSid, Cmd=tolower(ProcessCommandLine),
+    PidKey=ProcessUniqueId, ParentKey=InitiatingProcessUniqueId,
+    EventAt=Timestamp, EventID=ReportId, Exe=tolower(FileName);
+let npmRE = strcat(@"\s(?:i|install|add)\s+(?:(?:-g|--global)\s+)?",
+    @"([@a-z0-9_./~-]+(?:@[\w.^~-]+)?)");
+let installs = procs
+| where Exe in ("node.exe","node") and Cmd contains "npm-cli.js"
+| where Cmd matches regex @"\s(i|install|add|ci)(\s|$)"
+| extend GlobalFlag=Cmd matches regex @"\s(-g|--global)(\s|$)"
+| extend Spec=extract(npmRE,1,Cmd);
+let roots = installs
+| project DeviceId, Root=PidKey, BeginAt=EventAt,
+    Package=coalesce(Spec,"unknown");
+let shells = roots
+| join kind=inner (procs
+    | where Exe in ("cmd.exe","sh","bash","powershell.exe")
+    | project DeviceId, Root=ParentKey, Bridge=PidKey, ShellTime=EventAt)
+    on DeviceId, Root
+| where ShellTime between (BeginAt .. BeginAt + 10m)
+| project DeviceId, Root, BeginAt, Package, Bridge;
+let parents = union (roots | extend Bridge=Root), shells;
+let children = installs
+| where GlobalFlag
+| project DeviceId, DeviceName, AccountSid, Bridge=ParentKey, ToolKey=PidKey,
+    Tool=coalesce(Spec,"unknown"), Timestamp=EventAt, ReportId=EventID;
+let files = DeviceFileEvents
+| where Timestamp > stopAt - 2h and Timestamp <= stopAt
+| where ActionType in ("FileCreated","FileModified")
+| where FileName =~ "package.json"
+| project DeviceId, ToolKey=InitiatingProcessUniqueId, Written=Timestamp;
+let pairs = parents
+| join kind=inner (children) on DeviceId, Bridge
+| where Timestamp between (BeginAt .. BeginAt + 10m)
+| extend Pair=strcat(Package,"|",Tool)
+| where not(set_has_element(approved, Pair));
+let confirmed = pairs
+| join kind=inner (files) on DeviceId, ToolKey
+| where Written between (Timestamp .. Timestamp + 10m)
+| summarize FirstWrite=min(Written) by DeviceId, ToolKey;
+pairs
+| join kind=leftouter (confirmed) on DeviceId, ToolKey
+| project Timestamp, ReportId, DeviceId, DeviceName, AccountSid, BeginAt,
+    Package, Tool, Pair, Root, ToolKey, FirstWrite

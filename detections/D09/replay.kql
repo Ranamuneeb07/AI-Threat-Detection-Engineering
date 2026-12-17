@@ -1,0 +1,90 @@
+// D09 synthetic replay. Use a lab Logs editor. Never schedule this file.
+// Input rows contain inert strings only. To view raw matches replace the scoring block with ptHits.
+let ptAuditLogs = datatable(
+    TimeGenerated:datetime,
+    AADTenantId:string,
+    Id:string,
+    CorrelationId:string,
+    OperationName:string,
+    Result:string,
+    InitiatedBy:dynamic,
+    Identity:string,
+    TargetResources:dynamic
+)[
+    datetime(2026-12-10T11:35:00Z), "lab", "A1", "corr-A1", "Add delegated permission grant", "success", dynamic({"user":{"userPrincipalName":"a@lab.invalid"}}), "", dynamic([{"id":"A","displayName":"Lab A","type":"ServicePrincipal","modifiedProperties":[{"displayName":"DelegatedPermissionGrant.Scope","oldValue":"User.Read","newValue":"User.Read Mail.Read"}]}]),
+    datetime(2026-12-10T11:35:00Z), "lab", "B1", "corr-B1", "Add delegated permission grant", "success", dynamic({"user":{"userPrincipalName":"b@lab.invalid"}}), "", dynamic([{"id":"B","displayName":"Lab B","type":"ServicePrincipal","modifiedProperties":[{"displayName":"DelegatedPermissionGrant.Scope","oldValue":"User.Read Mail.Read","newValue":"User.Read Mail.Read"}]}]),
+    datetime(2026-12-10T11:35:00Z), "lab", "C1", "corr-C1", "Add delegated permission grant", "failure", dynamic({"user":{"userPrincipalName":"c@lab.invalid"}}), "", dynamic([{"id":"C","displayName":"Lab C","type":"ServicePrincipal","modifiedProperties":[{"displayName":"DelegatedPermissionGrant.Scope","oldValue":"User.Read","newValue":"User.Read Mail.Read"}]}]),
+    datetime(2026-12-10T11:35:00Z), "lab", "D1", "corr-D1", "Add delegated permission grant", "success", dynamic({"user":{"userPrincipalName":"d@lab.invalid"}}), "", dynamic([{"id":"D","displayName":"Lab D","type":"ServicePrincipal","modifiedProperties":[{"displayName":"DelegatedPermissionGrant.Scope","oldValue":"User.Read","newValue":"User.Read Mail.Read"}]}]),
+    datetime(2026-12-10T11:35:00Z), "lab", "E1", "corr-E1", "Add app role assignment to service principal", "success", dynamic({"app":{"servicePrincipalId":"lab-service"}}), "", dynamic([{"id":"E","displayName":"Lab E","type":"ServicePrincipal","modifiedProperties":[{"displayName":"AppRole.Value","oldValue":"","newValue":"Files.ReadWrite.All"}]}]),
+    datetime(2026-12-10T11:35:00Z), "lab", "F1", "corr-F1", "Add app role assignment to service principal", "success", dynamic({"user":{"userPrincipalName":"f@lab.invalid"}}), "", dynamic([{"id":"F","displayName":"Lab F","type":"ServicePrincipal","modifiedProperties":[{"displayName":"AppRole.Value","oldValue":"","newValue":"00000000-0000-0000-0000-000000000001"}]}]),
+    datetime(2026-12-10T11:35:00Z), "lab", "G1", "corr-G1", "Consent to application", "success", dynamic({"user":{"userPrincipalName":"g@lab.invalid"}}), "", dynamic([{"id":"G","displayName":"Lab G","type":"ServicePrincipal","modifiedProperties":[{"displayName":"ConsentAction.Permissions","oldValue":"User.Read","newValue":"Mail.Send Sites.Read.All"}]}]),
+    datetime(2026-12-10T11:35:00Z), "lab", "H1", "corr-H1", "Add delegated permission grant", "success", dynamic({"user":{"userPrincipalName":"h@lab.invalid"}}), "", dynamic([{"id":"H","displayName":"Lab H","type":"ServicePrincipal","modifiedProperties":[{"displayName":"OAuth2PermissionGrant.Scope","oldValue":"User.Read","newValue":"Mail.ReadWrite"}]}]),
+    datetime(2026-12-10T11:40:00Z), "lab", "H2", "corr-H2", "Add delegated permission grant", "success", dynamic({"user":{"userPrincipalName":"h@lab.invalid"}}), "", dynamic([{"id":"H","displayName":"Lab H","type":"ServicePrincipal","modifiedProperties":[{"displayName":"OAuth2PermissionGrant.Scope","oldValue":"User.Read","newValue":"Mail.ReadWrite"}]}])
+];
+// DETECTION UNDER TEST
+let stopAt = datetime(2026-12-10T12:00:00Z);
+let approved = dynamic(["lab|d|add delegated permission grant|mail.read"]);
+let rx = @"([a-z0-9_.-]+)";
+let watched = dynamic(["mail.read","mail.readwrite","mail.send",
+    "mail.read.shared","mail.readwrite.shared","mail.send.shared",
+    "files.read","files.read.all","files.readwrite","files.readwrite.all",
+    "sites.read.all","sites.readwrite.all","sites.fullcontrol.all"]);
+let ptHits = ptAuditLogs
+| where TimeGenerated > stopAt - 1h and TimeGenerated <= stopAt
+| where Result =~ "success"
+| where OperationName in~ ("Consent to application",
+    "Add delegated permission grant",
+    "Add app role assignment to service principal")
+| extend Actor=coalesce(tostring(InitiatedBy.user.userPrincipalName),
+    tostring(InitiatedBy.app.servicePrincipalId),Identity)
+| mv-expand Target=TargetResources
+| extend TargetId=tolower(tostring(Target.id)),
+    TargetName=tostring(Target.displayName), TargetType=tostring(Target.type)
+| mv-expand Prop=Target.modifiedProperties
+| extend Field=tolower(tostring(Prop.displayName)),
+    Before=tolower(tostring(Prop.oldValue)),
+    After=tolower(tostring(Prop.newValue))
+| where Field in ("approle.value","delegatedpermissiongrant.scope",
+    "consentaction.permissions","oauth2permissiongrant.scope")
+| extend OldSet=coalesce(extract_all(rx,Before),dynamic([])),
+    NewSet=coalesce(extract_all(rx,After),dynamic([]))
+| mv-expand Permission=set_difference(NewSet,OldSet) to typeof(string)
+| where set_has_element(watched, Permission)
+| extend GrantKey=tolower(strcat(AADTenantId,"|",TargetId,"|",
+    OperationName,"|",Permission))
+| where isempty(TargetId) or isempty(AADTenantId)
+    or not(set_has_element(approved, GrantKey))
+| summarize FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
+    Actors=make_set(Actor,20), EventIDs=make_set(Id,50),
+    Correlations=make_set(CorrelationId,50)
+    by AADTenantId, TargetId, TargetName, TargetType, OperationName,
+       Permission, GrantKey
+| project TimeGenerated=LastSeen, FirstSeen, AADTenantId, TargetId,
+    TargetName, TargetType, Permission, OperationName, Actors,
+    EventIDs, Correlations, GrantKey;
+// SCORING BLOCK
+let ptExpected = datatable(
+    Test:string,
+    ExpectedRows:long,
+    Expected:string
+)[
+    "A", 1, "mail.read 1",
+    "B", 0, "NONE",
+    "C", 0, "NONE",
+    "D", 0, "NONE",
+    "E", 1, "files.readwrite.all 1",
+    "F", 0, "NONE",
+    "G", 2, "mail.send 1 / sites.read.all 1",
+    "H", 1, "mail.readwrite 2"
+];
+let ptMeasured = ptHits
+| project ActualTest=toupper(TargetId), Detail=strcat(Permission," ",array_length(EventIDs))
+| summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
+| extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
+ptExpected
+| join kind=fullouter (ptMeasured) on $left.Test == $right.ActualTest
+| extend Scenario=coalesce(Test,ActualTest), ActualRows=coalesce(ActualRows,long(0)),
+    Observed=coalesce(Observed,"NONE")
+| extend Verdict=iff(isnotempty(Test) and ExpectedRows==ActualRows and Expected==Observed,"PASS","FAIL")
+| project Detection="D09", Scenario, Verdict, ExpectedRows, ActualRows, Expected, Observed
+| order by Scenario asc

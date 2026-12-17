@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "condition": "Mail at +10 min. Same IP after port removal. Different app.",
+    "rows": 1,
+    "value": "A5 IP 11:10"
+  },
+  {
+    "case": "B",
+    "condition": "Mail at +30 min. Same app. Different IP.",
+    "rows": 1,
+    "value": "B5 APP 11:30"
+  },
+  {
+    "case": "C",
+    "condition": "Mail at +31 min. Same IP.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "D",
+    "condition": "Current ASN already appears in history.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "E",
+    "condition": "Only two earlier active days.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "F",
+    "condition": "Neither the app nor the IP matches.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "G",
+    "condition": "Matching user in a different organization.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "H",
+    "condition": "Mail occurs one minute before the sign-in.",
+    "rows": 0,
+    "value": "NONE"
+  }
+]

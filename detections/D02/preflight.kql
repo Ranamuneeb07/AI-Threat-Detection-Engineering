@@ -1,0 +1,5 @@
+OfficeActivity
+| where TimeGenerated > ago(7d) and Operation =~ "MailItemsAccessed"
+| summarize Events=count(), AppRows=countif(isnotempty(ClientAppId)),
+    IPRows=countif(isnotempty(coalesce(ClientIP, Client_IPAddress)))
+    by ResultStatus

@@ -1,0 +1,140 @@
+{
+  "SigninLogs": [
+    {
+      "TimeGenerated": "2026-12-10T11:48:00Z",
+      "AuthenticationProtocol": "deviceCode",
+      "ResultType": "0",
+      "UserId": "A",
+      "AppId": "app-a",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.10",
+      "Id": "A1",
+      "UserPrincipalName": "a@lab.invalid",
+      "AppDisplayName": "PT sample"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:49:00Z",
+      "AuthenticationProtocol": "deviceCode",
+      "ResultType": "0",
+      "UserId": "A",
+      "AppId": "app-a",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.10",
+      "Id": "A2",
+      "UserPrincipalName": "a@lab.invalid",
+      "AppDisplayName": "PT sample"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:50:00Z",
+      "AuthenticationProtocol": "deviceCode",
+      "ResultType": "0",
+      "UserId": "B",
+      "AppId": "app-a",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.10",
+      "Id": "B1",
+      "UserPrincipalName": "b@lab.invalid",
+      "AppDisplayName": "PT sample"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:50:00Z",
+      "AuthenticationProtocol": "deviceCode",
+      "ResultType": "500",
+      "UserId": "C",
+      "AppId": "app-a",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.10",
+      "Id": "C1",
+      "UserPrincipalName": "c@lab.invalid",
+      "AppDisplayName": "PT sample"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:50:00Z",
+      "AuthenticationProtocol": "deviceCode",
+      "ResultType": "0",
+      "UserId": "D",
+      "AppId": "app-b",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.10",
+      "Id": "D1",
+      "UserPrincipalName": "d@lab.invalid",
+      "AppDisplayName": "PT sample"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:44:00Z",
+      "AuthenticationProtocol": "deviceCode",
+      "ResultType": "0",
+      "UserId": "E",
+      "AppId": "app-a",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.10",
+      "Id": "E1",
+      "UserPrincipalName": "e@lab.invalid",
+      "AppDisplayName": "PT sample"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:30:00Z",
+      "AuthenticationProtocol": "deviceCode",
+      "ResultType": "0",
+      "UserId": "F",
+      "AppId": "app-a",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.10",
+      "Id": "F1",
+      "UserPrincipalName": "f@lab.invalid",
+      "AppDisplayName": "PT sample"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:50:00Z",
+      "AuthenticationProtocol": "oAuth2",
+      "ResultType": "0",
+      "UserId": "G",
+      "AppId": "app-a",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.10",
+      "Id": "G1",
+      "UserPrincipalName": "g@lab.invalid",
+      "AppDisplayName": "PT sample"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:50:00Z",
+      "AuthenticationProtocol": "deviceCode",
+      "ResultType": "0",
+      "UserId": "H",
+      "AppId": "",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.10",
+      "Id": "H1",
+      "UserPrincipalName": "h@lab.invalid",
+      "AppDisplayName": "PT sample"
+    }
+  ],
+  "AADNonInteractiveUserSignInLogs": [
+    {
+      "TimeGenerated": "2026-12-10T11:48:00Z",
+      "AuthenticationProtocol": "deviceCode",
+      "ResultType": "0",
+      "UserId": "A",
+      "AppId": "app-a",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.10",
+      "Id": "A1",
+      "UserPrincipalName": "a@lab.invalid",
+      "AppDisplayName": "PT sample",
+      "AutonomousSystemNumber": "64501"
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:45:00Z",
+      "AuthenticationProtocol": "deviceCode",
+      "ResultType": "0",
+      "UserId": "E",
+      "AppId": "app-a",
+      "AADTenantId": "lab",
+      "IPAddress": "192.0.2.10",
+      "Id": "E2",
+      "UserPrincipalName": "e@lab.invalid",
+      "AppDisplayName": "PT sample",
+      "AutonomousSystemNumber": "64501"
+    }
+  ]
+}

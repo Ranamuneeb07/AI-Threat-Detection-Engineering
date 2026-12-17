@@ -1,0 +1,124 @@
+// D06 synthetic replay. Use a lab Logs editor. Never schedule this file.
+// Input rows contain inert strings only. To view raw matches replace the scoring block with ptHits.
+let ptDeviceProcessEvents = datatable(
+    Timestamp:datetime,
+    DeviceId:string,
+    DeviceName:string,
+    AccountSid:string,
+    ActionType:string,
+    FileName:string,
+    ProcessCommandLine:string,
+    ProcessUniqueId:string,
+    InitiatingProcessUniqueId:string,
+    InitiatingProcessFileName:string,
+    ReportId:long
+)[
+    datetime(2026-12-10T11:20:00Z), "A", "station-A", "sid-A", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install pt-root@1.0.0", "root-A", "top", "pt-parent.exe", 1000,
+    datetime(2026-12-10T11:25:00Z), "A", "station-A", "sid-A", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install -g pt-tool@2.0.0", "tool-A", "root-A", "node.exe", 1001,
+    datetime(2026-12-10T11:20:00Z), "B", "station-B", "sid-B", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install pt-root@1.0.0", "root-B", "top", "pt-parent.exe", 1002,
+    datetime(2026-12-10T11:21:00Z), "B", "station-B", "sid-B", "ProcessCreated", "cmd.exe", "[fixture] shell", "bridge-B", "root-B", "pt-parent.exe", 1003,
+    datetime(2026-12-10T11:30:00Z), "B", "station-B", "sid-B", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install -g pt-tool@2.0.0", "tool-B", "bridge-B", "cmd.exe", 1004,
+    datetime(2026-12-10T11:20:00Z), "C", "station-C", "sid-C", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install pt-root@1.0.0", "root-C", "top", "pt-parent.exe", 1005,
+    datetime(2026-12-10T11:31:00Z), "C", "station-C", "sid-C", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install -g pt-tool@2.0.0", "tool-C", "root-C", "node.exe", 1006,
+    datetime(2026-12-10T11:20:00Z), "D", "station-D", "sid-D", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install pt-root@1.0.0", "root-D", "top", "pt-parent.exe", 1007,
+    datetime(2026-12-10T11:25:00Z), "D", "station-D", "sid-D", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install pt-tool@2.0.0", "tool-D", "root-D", "node.exe", 1008,
+    datetime(2026-12-10T11:20:00Z), "E", "station-E", "sid-E", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install pt-root@1.0.0", "root-E", "top", "pt-parent.exe", 1009,
+    datetime(2026-12-10T11:25:00Z), "E", "station-E", "sid-E", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install -g pt-tool@2.0.0", "tool-E", "unrelated", "node.exe", 1010,
+    datetime(2026-12-10T11:20:00Z), "F", "station-F", "sid-F", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install pt-root@1.0.0", "root-F", "top", "pt-parent.exe", 1011,
+    datetime(2026-12-10T11:25:00Z), "F", "station-F", "sid-F", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install -g pt-ok@2.0.0", "tool-F", "root-F", "node.exe", 1012,
+    datetime(2026-12-10T11:20:00Z), "G", "station-G", "sid-G", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install pt-root@1.0.0", "root-G", "top", "pt-parent.exe", 1013,
+    datetime(2026-12-10T11:25:00Z), "G", "station-G", "sid-G", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install -g pt-tool@2.0.0", "tool-G", "root-G", "node.exe", 1014,
+    datetime(2026-12-10T11:20:00Z), "H", "station-H", "sid-H", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install pt-root@1.0.0", "root-H", "top", "pt-parent.exe", 1015,
+    datetime(2026-12-10T11:25:00Z), "H", "station-H", "sid-H", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install -g pt-tool@2.0.0", "tool-H", "root-H", "node.exe", 1016
+];
+let ptDeviceFileEvents = datatable(
+    Timestamp:datetime,
+    DeviceId:string,
+    FileName:string,
+    InitiatingProcessUniqueId:string,
+    ActionType:string
+)[
+    datetime(2026-12-10T11:26:00Z), "A", "package.json", "tool-A", "FileCreated",
+    datetime(2026-12-10T11:40:00Z), "B", "package.json", "tool-B", "FileCreated",
+    datetime(2026-12-10T11:32:00Z), "C", "package.json", "tool-C", "FileCreated",
+    datetime(2026-12-10T11:26:00Z), "D", "package.json", "tool-D", "FileCreated",
+    datetime(2026-12-10T11:26:00Z), "E", "package.json", "tool-E", "FileCreated",
+    datetime(2026-12-10T11:26:00Z), "F", "package.json", "tool-F", "FileCreated",
+    datetime(2026-12-10T11:36:00Z), "H", "package.json", "tool-H", "FileCreated"
+];
+// DETECTION UNDER TEST
+let stopAt = datetime(2026-12-10T12:00:00Z);
+let approved = dynamic(["pt-root@1.0.0|pt-ok@2.0.0"]);
+let procs = ptDeviceProcessEvents
+| where Timestamp > stopAt - 2h and Timestamp <= stopAt
+| where ActionType == "ProcessCreated" and isnotempty(ProcessUniqueId)
+| where FileName in~ ("node.exe","node","cmd.exe","sh","bash","powershell.exe")
+| project DeviceId, DeviceName, AccountSid, Cmd=tolower(ProcessCommandLine),
+    PidKey=ProcessUniqueId, ParentKey=InitiatingProcessUniqueId,
+    EventAt=Timestamp, EventID=ReportId, Exe=tolower(FileName);
+let npmRE = strcat(@"\s(?:i|install|add)\s+(?:(?:-g|--global)\s+)?",
+    @"([@a-z0-9_./~-]+(?:@[\w.^~-]+)?)");
+let installs = procs
+| where Exe in ("node.exe","node") and Cmd contains "npm-cli.js"
+| where Cmd matches regex @"\s(i|install|add|ci)(\s|$)"
+| extend GlobalFlag=Cmd matches regex @"\s(-g|--global)(\s|$)"
+| extend Spec=extract(npmRE,1,Cmd);
+let roots = installs
+| project DeviceId, Root=PidKey, BeginAt=EventAt,
+    Package=coalesce(Spec,"unknown");
+let shells = roots
+| join kind=inner (procs
+    | where Exe in ("cmd.exe","sh","bash","powershell.exe")
+    | project DeviceId, Root=ParentKey, Bridge=PidKey, ShellTime=EventAt)
+    on DeviceId, Root
+| where ShellTime between (BeginAt .. BeginAt + 10m)
+| project DeviceId, Root, BeginAt, Package, Bridge;
+let parents = union (roots | extend Bridge=Root), shells;
+let children = installs
+| where GlobalFlag
+| project DeviceId, DeviceName, AccountSid, Bridge=ParentKey, ToolKey=PidKey,
+    Tool=coalesce(Spec,"unknown"), Timestamp=EventAt, ReportId=EventID;
+let files = ptDeviceFileEvents
+| where Timestamp > stopAt - 2h and Timestamp <= stopAt
+| where ActionType in ("FileCreated","FileModified")
+| where FileName =~ "package.json"
+| project DeviceId, ToolKey=InitiatingProcessUniqueId, Written=Timestamp;
+let pairs = parents
+| join kind=inner (children) on DeviceId, Bridge
+| where Timestamp between (BeginAt .. BeginAt + 10m)
+| extend Pair=strcat(Package,"|",Tool)
+| where not(set_has_element(approved, Pair));
+let confirmed = pairs
+| join kind=inner (files) on DeviceId, ToolKey
+| where Written between (Timestamp .. Timestamp + 10m)
+| summarize FirstWrite=min(Written) by DeviceId, ToolKey;
+let ptHits = pairs
+| join kind=leftouter (confirmed) on DeviceId, ToolKey
+| project Timestamp, ReportId, DeviceId, DeviceName, AccountSid, BeginAt,
+    Package, Tool, Pair, Root, ToolKey, FirstWrite;
+// SCORING BLOCK
+let ptExpected = datatable(
+    Test:string,
+    ExpectedRows:long,
+    Expected:string
+)[
+    "A", 1, "11:25 11:26",
+    "B", 1, "11:30 11:40",
+    "C", 0, "NONE",
+    "D", 0, "NONE",
+    "E", 0, "NONE",
+    "F", 0, "NONE",
+    "G", 1, "11:25 -",
+    "H", 1, "11:25 -"
+];
+let ptMeasured = ptHits
+| project ActualTest=DeviceId, Detail=strcat(format_datetime(Timestamp,"HH:mm")," ",iff(isnull(FirstWrite),"-",format_datetime(FirstWrite,"HH:mm")))
+| summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
+| extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
+ptExpected
+| join kind=fullouter (ptMeasured) on $left.Test == $right.ActualTest
+| extend Scenario=coalesce(Test,ActualTest), ActualRows=coalesce(ActualRows,long(0)),
+    Observed=coalesce(Observed,"NONE")
+| extend Verdict=iff(isnotempty(Test) and ExpectedRows==ActualRows and Expected==Observed,"PASS","FAIL")
+| project Detection="D06", Scenario, Verdict, ExpectedRows, ActualRows, Expected, Observed
+| order by Scenario asc

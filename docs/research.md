@@ -1,0 +1,20 @@
+# From incident evidence to detection hypotheses
+
+Review date 17 December 2026. Each row separates the documented event from the proposed engineering response. Read the [full assessment](research.docx) for the 6–24 month outlook, controls, precautions and 90-day plan.
+
+| Primary evidence | Role of AI and what happened | Limitation and SOC response |
+|---|---|---|
+| [Hong Kong government, June 2024](https://www.info.gov.hk/gia/general/202406/26/P2024062600192p.htm) | Police assessed that prerecorded manipulated meeting footage reinforced a fraudulent payment request. | Video confidence cannot establish identity. Verify beneficiary changes with a known contact. No packaged rule authenticates a meeting. |
+| [Anthropic, November 2025](https://www.anthropic.com/news/disrupting-AI-espionage) | The provider observed operators delegating discovery and other tasks to a coding agent. | Some outputs were unreliable. Confirm successful actions on targets. D07 and D08 are Windows analogues. |
+| [Google, November 2025](https://cloud.google.com/blog/topics/threat-intelligence/threat-actor-usage-of-ai-tools) | PROMPTSTEAL used a model during execution and collected information. | A model connection alone says little about transfer. Check process lineage and file evidence. D12 is an adjacent transfer hypothesis. |
+| [Cline, February 2026](https://cline.bot/blog/post-mortem-unauthorized-cline-cli-npm) | A still-valid token allowed an unauthorized release and unwanted installation. A previously removed workflow exposed a prompt-injection risk. | The precise path to token access remains uncertain. Verify publication identity and isolate untrusted inputs. D06 prioritizes endpoint review. |
+| [OpenAI, February 2026](https://openai.com/index/disrupting-malicious-ai-uses/) | The provider documented misuse within wider operations that also involved conventional platforms. | Provider-side evidence may support AI attribution. Name the artifact and its role when available. Otherwise keep attribution open. |
+| [Google and Mandiant, September 2026](https://cloud.google.com/blog/topics/threat-intelligence/from-prompting-to-autonomy-the-evolution-of-adversarial-ai) | Agents helped scale a cloud-hosted credential campaign. UNC6780 also targeted AI integrations and software distribution. | D10 and D11 adapt the risks to Azure. Check cloud ownership, quotas and secret-read logs. A tool definition needs independent integrity checks. |
+| [Microsoft, September 2026](https://www.microsoft.com/en-us/security/blog/2026/09/22/unmasking-eviltokens-getting-to-the-root-of-device-code-phishing/) | EvilTokens supported tailored lures and mailbox analysis alongside abuse of legitimate device authorization. | Check D01–D03 and confirm session intent. D09 tests a different durable access path. The service’s capabilities do not prove each operator used AI. |
+| [Microsoft, December 2026](https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/) | Compromised updater delivery preceded later execution. Investigators linked an agentic framework to the activity. | D04 and D05 separate delivery, execution and transfer concerns. Check the release and the device, then verify outbound content independently. |
+
+## Interpretation rules
+
+Use A for direct malicious model-use evidence, B for credible but incomplete assistance evidence, and C when only behavior is visible. Start with C on these query results alone. Record what would change the classification. Investigate the harm even if the AI label stays unknown.
+
+[CISA guidance on phishing-resistant MFA](https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf) supports protecting privileged and finance roles. Treat device authorization flow restrictions as a separate control. [MITRE ATT&CK](https://attack.mitre.org/techniques/T1528/) provides behavioral vocabulary. The [matrix](coverage.md) links to package-specific mappings. Indicators, thresholds and severity are local hypotheses, not vendor performance claims.

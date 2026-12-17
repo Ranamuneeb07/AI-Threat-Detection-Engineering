@@ -1,0 +1,86 @@
+// D01 synthetic replay. Use a lab Logs editor. Never schedule this file.
+// Input rows contain inert strings only. To view raw matches replace the scoring block with ptHits.
+let ptSigninLogs = datatable(
+    TimeGenerated:datetime,
+    AuthenticationProtocol:string,
+    ResultType:string,
+    UserId:string,
+    AppId:string,
+    AADTenantId:string,
+    IPAddress:string,
+    Id:string,
+    UserPrincipalName:string,
+    AppDisplayName:string
+)[
+    datetime(2026-12-10T11:48:00Z), "deviceCode", "0", "A", "app-a", "lab", "192.0.2.10", "A1", "a@lab.invalid", "PT sample",
+    datetime(2026-12-10T11:49:00Z), "deviceCode", "0", "A", "app-a", "lab", "192.0.2.10", "A2", "a@lab.invalid", "PT sample",
+    datetime(2026-12-10T11:50:00Z), "deviceCode", "0", "B", "app-a", "lab", "192.0.2.10", "B1", "b@lab.invalid", "PT sample",
+    datetime(2026-12-10T11:50:00Z), "deviceCode", "500", "C", "app-a", "lab", "192.0.2.10", "C1", "c@lab.invalid", "PT sample",
+    datetime(2026-12-10T11:50:00Z), "deviceCode", "0", "D", "app-b", "lab", "192.0.2.10", "D1", "d@lab.invalid", "PT sample",
+    datetime(2026-12-10T11:44:00Z), "deviceCode", "0", "E", "app-a", "lab", "192.0.2.10", "E1", "e@lab.invalid", "PT sample",
+    datetime(2026-12-10T11:30:00Z), "deviceCode", "0", "F", "app-a", "lab", "192.0.2.10", "F1", "f@lab.invalid", "PT sample",
+    datetime(2026-12-10T11:50:00Z), "oAuth2", "0", "G", "app-a", "lab", "192.0.2.10", "G1", "g@lab.invalid", "PT sample",
+    datetime(2026-12-10T11:50:00Z), "deviceCode", "0", "H", "", "lab", "192.0.2.10", "H1", "h@lab.invalid", "PT sample"
+];
+let ptAADNonInteractiveUserSignInLogs = datatable(
+    TimeGenerated:datetime,
+    AuthenticationProtocol:string,
+    ResultType:string,
+    UserId:string,
+    AppId:string,
+    AADTenantId:string,
+    IPAddress:string,
+    Id:string,
+    UserPrincipalName:string,
+    AppDisplayName:string,
+    AutonomousSystemNumber:string
+)[
+    datetime(2026-12-10T11:48:00Z), "deviceCode", "0", "A", "app-a", "lab", "192.0.2.10", "A1", "a@lab.invalid", "PT sample", "64501",
+    datetime(2026-12-10T11:45:00Z), "deviceCode", "0", "E", "app-a", "lab", "192.0.2.10", "E2", "e@lab.invalid", "PT sample", "64501"
+];
+// DETECTION UNDER TEST
+let stopAt = datetime(2026-12-10T12:00:00Z);
+let approved = dynamic(["lab|b|app-a","lab|d|app-a"]);
+let ptHits = union (ptSigninLogs | project TimeGenerated, AuthenticationProtocol, ResultType,
+    UserId, AppId, AADTenantId, IPAddress, Id, UserPrincipalName, AppDisplayName),
+    (ptAADNonInteractiveUserSignInLogs
+    | project TimeGenerated, AuthenticationProtocol, ResultType, UserId,
+        AppId, AADTenantId, IPAddress, Id, UserPrincipalName, AppDisplayName)
+| where TimeGenerated > stopAt - 30m and TimeGenerated <= stopAt
+| where AuthenticationProtocol =~ "deviceCode" and ResultType == "0"
+| where isnotempty(UserId) and isnotempty(AppId) and isnotempty(AADTenantId)
+| extend Pair = tolower(strcat(AADTenantId, "|", UserId, "|", AppId))
+| where not(set_has_element(approved, Pair))
+| summarize FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
+    IPs=make_set(IPAddress, 12), Records=make_set(Id, 100),
+    Users=make_set(UserPrincipalName, 3), Apps=make_set(AppDisplayName, 3)
+    by AADTenantId, UserId, AppId, Pair, Slice=bin(TimeGenerated, 15m)
+| project TimeGenerated=LastSeen, FirstSeen, Slice, AADTenantId, UserId,
+    AppId, Users, Apps, IPs, Records, Pair
+| order by TimeGenerated desc;
+// SCORING BLOCK
+let ptExpected = datatable(
+    Test:string,
+    ExpectedRows:long,
+    Expected:string
+)[
+    "A", 1, "11:45 app-a 2",
+    "B", 0, "NONE",
+    "C", 0, "NONE",
+    "D", 1, "11:45 app-b 1",
+    "E", 2, "11:30 app-a 1 / 11:45 app-a 1",
+    "F", 0, "NONE",
+    "G", 0, "NONE",
+    "H", 0, "NONE"
+];
+let ptMeasured = ptHits
+| project ActualTest=UserId, Detail=strcat(format_datetime(Slice,"HH:mm")," ",AppId," ",array_length(Records))
+| summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
+| extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
+ptExpected
+| join kind=fullouter (ptMeasured) on $left.Test == $right.ActualTest
+| extend Scenario=coalesce(Test,ActualTest), ActualRows=coalesce(ActualRows,long(0)),
+    Observed=coalesce(Observed,"NONE")
+| extend Verdict=iff(isnotempty(Test) and ExpectedRows==ActualRows and Expected==Observed,"PASS","FAIL")
+| project Detection="D01", Scenario, Verdict, ExpectedRows, ActualRows, Expected, Observed
+| order by Scenario asc

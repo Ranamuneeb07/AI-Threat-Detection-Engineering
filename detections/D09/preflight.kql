@@ -1,0 +1,6 @@
+AuditLogs
+| where TimeGenerated > ago(14d) and Category =~ "ApplicationManagement"
+| mv-expand T=TargetResources
+| mv-expand P=T.modifiedProperties
+| summarize Hits=count() by OperationName, Field=tostring(P.displayName)
+| where Field has_any ("scope","permissions","approle")

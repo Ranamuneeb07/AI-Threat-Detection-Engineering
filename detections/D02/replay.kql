@@ -1,0 +1,137 @@
+// D02 synthetic replay. Use a lab Logs editor. Never schedule this file.
+// Input rows contain inert strings only. To view raw matches replace the scoring block with ptHits.
+let ptAADNonInteractiveUserSignInLogs = datatable(
+    TimeGenerated:datetime,
+    AuthenticationProtocol:string,
+    ResultType:string,
+    UserId:string,
+    AppId:string,
+    AADTenantId:string,
+    IPAddress:string,
+    Id:string,
+    UserPrincipalName:string,
+    AppDisplayName:string,
+    AutonomousSystemNumber:string
+)[
+    datetime(2026-12-09T12:00:00Z), "oAuth2", "0", "A", "client", "lab", "192.0.2.5", "A1", "a@lab.invalid", "Lab", "64501",
+    datetime(2026-12-08T12:00:00Z), "oAuth2", "0", "A", "client", "lab", "192.0.2.5", "A2", "a@lab.invalid", "Lab", "64501",
+    datetime(2026-12-07T12:00:00Z), "oAuth2", "0", "A", "client", "lab", "192.0.2.5", "A3", "a@lab.invalid", "Lab", "64501",
+    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "A", "client", "lab", "192.0.2.10", "A4", "a@lab.invalid", "Lab", "64502",
+    datetime(2026-12-09T12:00:00Z), "oAuth2", "0", "B", "client", "lab", "192.0.2.5", "B1", "b@lab.invalid", "Lab", "64501",
+    datetime(2026-12-08T12:00:00Z), "oAuth2", "0", "B", "client", "lab", "192.0.2.5", "B2", "b@lab.invalid", "Lab", "64501",
+    datetime(2026-12-07T12:00:00Z), "oAuth2", "0", "B", "client", "lab", "192.0.2.5", "B3", "b@lab.invalid", "Lab", "64501",
+    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "B", "client", "lab", "192.0.2.10", "B4", "b@lab.invalid", "Lab", "64502",
+    datetime(2026-12-09T12:00:00Z), "oAuth2", "0", "C", "client", "lab", "192.0.2.5", "C1", "c@lab.invalid", "Lab", "64501",
+    datetime(2026-12-08T12:00:00Z), "oAuth2", "0", "C", "client", "lab", "192.0.2.5", "C2", "c@lab.invalid", "Lab", "64501",
+    datetime(2026-12-07T12:00:00Z), "oAuth2", "0", "C", "client", "lab", "192.0.2.5", "C3", "c@lab.invalid", "Lab", "64501",
+    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "C", "client", "lab", "192.0.2.10", "C4", "c@lab.invalid", "Lab", "64502",
+    datetime(2026-12-09T12:00:00Z), "oAuth2", "0", "D", "client", "lab", "192.0.2.5", "D1", "d@lab.invalid", "Lab", "64501",
+    datetime(2026-12-08T12:00:00Z), "oAuth2", "0", "D", "client", "lab", "192.0.2.5", "D2", "d@lab.invalid", "Lab", "64501",
+    datetime(2026-12-07T12:00:00Z), "oAuth2", "0", "D", "client", "lab", "192.0.2.5", "D3", "d@lab.invalid", "Lab", "64501",
+    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "D", "client", "lab", "192.0.2.10", "D4", "d@lab.invalid", "Lab", "64501",
+    datetime(2026-12-09T12:00:00Z), "oAuth2", "0", "E", "client", "lab", "192.0.2.5", "E1", "e@lab.invalid", "Lab", "64501",
+    datetime(2026-12-08T12:00:00Z), "oAuth2", "0", "E", "client", "lab", "192.0.2.5", "E2", "e@lab.invalid", "Lab", "64501",
+    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "E", "client", "lab", "192.0.2.10", "E4", "e@lab.invalid", "Lab", "64502",
+    datetime(2026-12-09T12:00:00Z), "oAuth2", "0", "F", "client", "lab", "192.0.2.5", "F1", "f@lab.invalid", "Lab", "64501",
+    datetime(2026-12-08T12:00:00Z), "oAuth2", "0", "F", "client", "lab", "192.0.2.5", "F2", "f@lab.invalid", "Lab", "64501",
+    datetime(2026-12-07T12:00:00Z), "oAuth2", "0", "F", "client", "lab", "192.0.2.5", "F3", "f@lab.invalid", "Lab", "64501",
+    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "F", "client", "lab", "192.0.2.10", "F4", "f@lab.invalid", "Lab", "64502",
+    datetime(2026-12-09T12:00:00Z), "oAuth2", "0", "G", "client", "lab", "192.0.2.5", "G1", "g@lab.invalid", "Lab", "64501",
+    datetime(2026-12-08T12:00:00Z), "oAuth2", "0", "G", "client", "lab", "192.0.2.5", "G2", "g@lab.invalid", "Lab", "64501",
+    datetime(2026-12-07T12:00:00Z), "oAuth2", "0", "G", "client", "lab", "192.0.2.5", "G3", "g@lab.invalid", "Lab", "64501",
+    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "G", "client", "lab", "192.0.2.10", "G4", "g@lab.invalid", "Lab", "64502",
+    datetime(2026-12-09T12:00:00Z), "oAuth2", "0", "H", "client", "lab", "192.0.2.5", "H1", "h@lab.invalid", "Lab", "64501",
+    datetime(2026-12-08T12:00:00Z), "oAuth2", "0", "H", "client", "lab", "192.0.2.5", "H2", "h@lab.invalid", "Lab", "64501",
+    datetime(2026-12-07T12:00:00Z), "oAuth2", "0", "H", "client", "lab", "192.0.2.5", "H3", "h@lab.invalid", "Lab", "64501",
+    datetime(2026-12-10T11:00:00Z), "oAuth2", "0", "H", "client", "lab", "192.0.2.10", "H4", "h@lab.invalid", "Lab", "64502"
+];
+let ptOfficeActivity = datatable(
+    TimeGenerated:datetime,
+    OfficeTenantId:string,
+    OrganizationId:string,
+    OfficeWorkload:string,
+    Operation:string,
+    ResultStatus:string,
+    UserId:string,
+    ClientIP:string,
+    Client_IPAddress:string,
+    ClientAppId:string,
+    MailboxOwnerUPN:string,
+    OfficeId:string,
+    Parameters:string,
+    OfficeObjectId:string
+)[
+    datetime(2026-12-10T11:10:00Z), "lab", "", "Exchange", "MailItemsAccessed", "Succeeded", "a@lab.invalid", "192.0.2.10:443", "", "different", "a@lab.invalid", "A5", "", "",
+    datetime(2026-12-10T11:30:00Z), "lab", "", "Exchange", "MailItemsAccessed", "Succeeded", "b@lab.invalid", "192.0.2.11", "", "client", "b@lab.invalid", "B5", "", "",
+    datetime(2026-12-10T11:31:00Z), "lab", "", "Exchange", "MailItemsAccessed", "Succeeded", "c@lab.invalid", "192.0.2.10:443", "", "different", "c@lab.invalid", "C5", "", "",
+    datetime(2026-12-10T11:10:00Z), "lab", "", "Exchange", "MailItemsAccessed", "Succeeded", "d@lab.invalid", "192.0.2.10:443", "", "different", "d@lab.invalid", "D5", "", "",
+    datetime(2026-12-10T11:10:00Z), "lab", "", "Exchange", "MailItemsAccessed", "Succeeded", "e@lab.invalid", "192.0.2.10:443", "", "different", "e@lab.invalid", "E5", "", "",
+    datetime(2026-12-10T11:10:00Z), "lab", "", "Exchange", "MailItemsAccessed", "Succeeded", "f@lab.invalid", "192.0.2.11", "", "different", "f@lab.invalid", "F5", "", "",
+    datetime(2026-12-10T11:10:00Z), "other", "", "Exchange", "MailItemsAccessed", "Succeeded", "g@lab.invalid", "192.0.2.10:443", "", "different", "g@lab.invalid", "G5", "", "",
+    datetime(2026-12-10T10:59:00Z), "lab", "", "Exchange", "MailItemsAccessed", "Succeeded", "h@lab.invalid", "192.0.2.10:443", "", "different", "h@lab.invalid", "H5", "", ""
+];
+// DETECTION UNDER TEST
+let stopAt = datetime(2026-12-10T12:00:00Z);
+let cutoff = stopAt - 2h;
+let signins = ptAADNonInteractiveUserSignInLogs
+| where TimeGenerated > stopAt - 14d and TimeGenerated <= stopAt
+| where ResultType == "0" and isnotempty(UserId) and isnotempty(AppId)
+| where isnotempty(AutonomousSystemNumber) and AutonomousSystemNumber != "0"
+| project Org=tolower(AADTenantId), UserId, U=tolower(UserPrincipalName),
+    Login=TimeGenerated, Client=tolower(AppId), IP=tolower(IPAddress),
+    ASN=AutonomousSystemNumber, SignInId=Id;
+let past = signins
+| where Login <= cutoff
+| summarize PriorDays=array_length(make_set(startofday(Login),3)) by Org, UserId, ASN;
+let known = past
+| summarize History=max(PriorDays) by Org, UserId
+| where History >= 3;
+let mail = ptOfficeActivity
+| where TimeGenerated > cutoff and TimeGenerated <= stopAt
+| where OfficeWorkload =~ "Exchange" and Operation =~ "MailItemsAccessed"
+| where ResultStatus in~ ("Succeeded", "Success", "True")
+| extend RawIP=tolower(coalesce(ClientIP, Client_IPAddress))
+| extend MailIP=case(RawIP startswith "[", extract(@"^\[([^\]]+)\]",1,RawIP),
+    RawIP matches regex @"^[0-9.]+:\d+$", tostring(split(RawIP, ":")[0]),
+    RawIP)
+| project Org=tolower(coalesce(OfficeTenantId, OrganizationId)),
+    U=tolower(UserId), MailIP,
+    MailTime=TimeGenerated, MailApp=tolower(ClientAppId),
+    MailboxOwnerUPN, OfficeId;
+let ptHits = signins
+| where Login > cutoff and isnotempty(U) and isnotempty(Org)
+| join kind=inner (known) on Org, UserId
+| join kind=leftanti (past) on Org, UserId, ASN
+| join kind=inner (mail) on Org, U
+| where MailTime between (Login .. Login + 30m)
+| extend IPMatch=isnotempty(IP) and IP == MailIP, AppMatch=Client == MailApp
+| where IPMatch or AppMatch
+| summarize arg_max(Login, *) by Org, U, MailTime, OfficeId, MailboxOwnerUPN
+| project TimeGenerated=MailTime, Login, U, UserId, Org, ASN, IP, MailIP,
+    Client, IPMatch, AppMatch, MailboxOwnerUPN, SignInId, OfficeId;
+// SCORING BLOCK
+let ptExpected = datatable(
+    Test:string,
+    ExpectedRows:long,
+    Expected:string
+)[
+    "A", 1, "A5 IP 11:10",
+    "B", 1, "B5 APP 11:30",
+    "C", 0, "NONE",
+    "D", 0, "NONE",
+    "E", 0, "NONE",
+    "F", 0, "NONE",
+    "G", 0, "NONE",
+    "H", 0, "NONE"
+];
+let ptMeasured = ptHits
+| project ActualTest=UserId, Detail=strcat(OfficeId," ",case(IPMatch and AppMatch,"BOTH",IPMatch,"IP",AppMatch,"APP","NEITHER")," ",format_datetime(TimeGenerated,"HH:mm"))
+| summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
+| extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
+ptExpected
+| join kind=fullouter (ptMeasured) on $left.Test == $right.ActualTest
+| extend Scenario=coalesce(Test,ActualTest), ActualRows=coalesce(ActualRows,long(0)),
+    Observed=coalesce(Observed,"NONE")
+| extend Verdict=iff(isnotempty(Test) and ExpectedRows==ActualRows and Expected==Observed,"PASS","FAIL")
+| project Detection="D02", Scenario, Verdict, ExpectedRows, ActualRows, Expected, Observed
+| order by Scenario asc

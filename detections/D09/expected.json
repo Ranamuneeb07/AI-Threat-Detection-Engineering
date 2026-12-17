@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "condition": "Add Mail.Read to User.Read.",
+    "rows": 1,
+    "value": "mail.read 1"
+  },
+  {
+    "case": "B",
+    "condition": "Mail.Read is present before and after.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "C",
+    "condition": "The grant operation fails.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "D",
+    "condition": "Exact target, operation and permission exception.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "E",
+    "condition": "An app actor adds Files.ReadWrite.All.",
+    "rows": 1,
+    "value": "files.readwrite.all 1"
+  },
+  {
+    "case": "F",
+    "condition": "The new role is an opaque identifier only.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "G",
+    "condition": "Consent adds two watched permissions in one event.",
+    "rows": 2,
+    "value": "mail.send 1 / sites.read.all 1"
+  },
+  {
+    "case": "H",
+    "condition": "Two events add the same Mail.ReadWrite grant.",
+    "rows": 1,
+    "value": "mail.readwrite 2"
+  }
+]

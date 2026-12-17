@@ -1,0 +1,69 @@
+let stopAt = now();
+let cutoff = stopAt - 90m;
+let discovery = DeviceProcessEvents
+| where Timestamp > cutoff - 14d and Timestamp <= stopAt
+| where ActionType == "ProcessCreated"
+| where FileName in~ ("whoami.exe","net.exe","net1.exe","hostname.exe",
+    "systeminfo.exe","ipconfig.exe","route.exe","arp.exe","nltest.exe")
+| where isnotempty(AccountSid) and isnotempty(InitiatingProcessUniqueId)
+| extend Exe=tolower(FileName), Cmd=tolower(ProcessCommandLine)
+| extend Kind=case(
+    Exe=="whoami.exe" and Cmd has "groups","groups",
+    Exe=="whoami.exe","users",
+    Exe in ("net.exe","net1.exe") and Cmd has_any ("user","users"),"users",
+    Exe in ("net.exe","net1.exe") and Cmd has_any ("group","localgroup"),
+        "groups",
+    Exe in ("hostname.exe","systeminfo.exe","nltest.exe"),"hosts",
+    Exe in ("ipconfig.exe","route.exe","arp.exe"),"network","")
+| where isnotempty(Kind)
+| project DeviceId, AccountSid, Parent=tolower(InitiatingProcessFileName),
+    Tree=InitiatingProcessUniqueId, Kind, Timestamp, ReportId, DeviceName;
+let recent = materialize(discovery | where Timestamp > cutoff);
+let history = discovery
+| where Timestamp <= cutoff and DeviceId in (recent | project DeviceId)
+| summarize Days=make_set(startofday(Timestamp),3)
+    by DeviceId, AccountSid, Parent, Kind;
+let enriched = recent
+| join kind=leftouter (history) on DeviceId, AccountSid, Parent, Kind
+| extend Unusual=coalesce(array_length(Days),0) < 3;
+let bursts = recent
+| distinct DeviceId, AccountSid, Tree, Anchor=Timestamp
+| join kind=inner (enriched) on DeviceId, AccountSid, Tree
+| where Timestamp between (Anchor .. Anchor + 5m)
+| summarize Kinds=make_set(Kind,4), Rare=make_set_if(Kind,Unusual,4),
+    arg_max(Timestamp, ReportId, DeviceName, Parent)
+    by DeviceId, AccountSid, Tree, Anchor
+| where array_length(Kinds)>=3 and array_length(Rare)>0
+| summarize arg_min(Anchor, *) by DeviceId, AccountSid, Tree;
+let sources = bursts
+| project Source=DeviceId, Origin=DeviceName, AccountSid, Tree,
+    BurstAt=Timestamp, Kinds;
+let leases = DeviceNetworkInfo
+| where Timestamp > cutoff - 2h and Timestamp <= stopAt
+| where DeviceId in (sources | project Source)
+| mv-expand Addr=parse_json(IPAddresses)
+| project Source=DeviceId, Observed=Timestamp,
+    IP=tolower(tostring(Addr.IPAddress))
+| where isnotempty(IP) and IP !in ("127.0.0.1","::1","0.0.0.0");
+let logons = DeviceLogonEvents
+| where Timestamp > cutoff - 14d and Timestamp <= stopAt
+| where ActionType == "LogonSuccess"
+| where LogonType in~ ("Network","RemoteInteractive")
+| where AccountSid in (sources | project AccountSid) and isnotempty(RemoteIP)
+| project IP=tolower(RemoteIP), AccountSid, Target=DeviceId,
+    HostName=DeviceName, LoginAt=Timestamp, EventID=ReportId;
+let prior = logons
+| where LoginAt <= cutoff
+| distinct IP, AccountSid, Target;
+sources
+| join kind=inner (leases) on Source
+| join kind=inner (logons | where LoginAt > cutoff) on IP, AccountSid
+| where Source != Target and LoginAt between (BurstAt .. BurstAt + 20m)
+| where Observed between (LoginAt - 2h .. LoginAt)
+| join kind=leftanti (prior) on IP, AccountSid, Target
+| summarize TargetIDs=make_set(Target,100), Hosts=make_set(HostName,100),
+    arg_max(LoginAt, EventID, Target)
+    by Source, Origin, AccountSid, Tree, IP, BurstAt
+| where array_length(TargetIDs)>=2
+| project Timestamp=LoginAt, DeviceId=Target, ReportId=EventID,
+    Source, Origin, AccountSid, Tree, IP, BurstAt, TargetIDs, Hosts

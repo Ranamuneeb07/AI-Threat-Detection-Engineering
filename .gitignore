@@ -1,0 +1,32 @@
+# Local evidence and credentials
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+*.kdbx
+*.har
+*.evtx
+*.pcap*
+*.log
+*.csv
+!docs/scorecard.csv
+local/
+private/
+evidence/
+exports/
+results/
+*.local.*
+# Editor and build files
+~$*
+*.tmp
+*.zip
+*.py[cod]
+__pycache__/
+.venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+!docs/offline-results.csv

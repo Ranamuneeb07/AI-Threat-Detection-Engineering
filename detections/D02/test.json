@@ -1,0 +1,38 @@
+{
+  "clock": "2026-12-10T12:00:00Z",
+  "fields": {
+    "AADNonInteractiveUserSignInLogs": {
+      "TimeGenerated": "datetime",
+      "AuthenticationProtocol": "string",
+      "ResultType": "string",
+      "UserId": "string",
+      "AppId": "string",
+      "AADTenantId": "string",
+      "IPAddress": "string",
+      "Id": "string",
+      "UserPrincipalName": "string",
+      "AppDisplayName": "string",
+      "AutonomousSystemNumber": "string"
+    },
+    "OfficeActivity": {
+      "TimeGenerated": "datetime",
+      "OfficeTenantId": "string",
+      "OrganizationId": "string",
+      "OfficeWorkload": "string",
+      "Operation": "string",
+      "ResultStatus": "string",
+      "UserId": "string",
+      "ClientIP": "string",
+      "Client_IPAddress": "string",
+      "ClientAppId": "string",
+      "MailboxOwnerUPN": "string",
+      "OfficeId": "string",
+      "Parameters": "string",
+      "OfficeObjectId": "string"
+    }
+  },
+  "settings": {},
+  "final": "signins\n| where Login >",
+  "caseKey": "UserId",
+  "detail": "strcat(OfficeId,\" \",case(IPMatch and AppMatch,\"BOTH\",IPMatch,\"IP\",AppMatch,\"APP\",\"NEITHER\"),\" \",format_datetime(TimeGenerated,\"HH:mm\"))"
+}

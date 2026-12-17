@@ -1,0 +1,5 @@
+AlertInfo
+| where Timestamp > ago(14d) and Category contains "Credential"
+| join kind=inner (AlertEvidence | where Timestamp > ago(15d)) on AlertId
+| summarize Items=count(), Usable=countif(isnotempty(DeviceId)
+    and isnotempty(ProcessCommandLine)) by Category, EntityType

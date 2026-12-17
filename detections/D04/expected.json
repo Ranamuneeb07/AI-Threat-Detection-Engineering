@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "condition": "Process five minutes after a matching logon.",
+    "rows": 1,
+    "value": "Path seen at logon 11:30 401"
+  },
+  {
+    "case": "B",
+    "condition": "Process exactly ten minutes later. Two prior devices.",
+    "rows": 1,
+    "value": "Path seen at logon 11:35 402"
+  },
+  {
+    "case": "C",
+    "condition": "Process eleven minutes after logon.",
+    "rows": 1,
+    "value": "Write only - 403"
+  },
+  {
+    "case": "D",
+    "condition": "Process has logon ID 89. The logon has LogonId 88.",
+    "rows": 1,
+    "value": "Write only - 404"
+  },
+  {
+    "case": "E",
+    "condition": "Recent .lnk write without a verified target.",
+    "rows": 1,
+    "value": "Resolve shortcut - 405"
+  },
+  {
+    "case": "F",
+    "condition": "Execution exactly 24 hours after the previous day’s write.",
+    "rows": 1,
+    "value": "Path seen at logon 11:30 406"
+  },
+  {
+    "case": "G",
+    "condition": "Three earlier devices share the writer and filename.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "H",
+    "condition": "Execution is 24 hours and one minute after an old write.",
+    "rows": 0,
+    "value": "NONE"
+  }
+]

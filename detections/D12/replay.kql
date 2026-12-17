@@ -1,0 +1,139 @@
+// D12 synthetic replay. Use a lab Logs editor. Never schedule this file.
+// Input rows contain inert strings only. To view raw matches replace the scoring block with ptHits.
+let ptOfficeActivity = datatable(
+    TimeGenerated:datetime,
+    OfficeTenantId:string,
+    OrganizationId:string,
+    UserId:string,
+    ClientIP:string,
+    OfficeWorkload:string,
+    Operation:string,
+    ResultStatus:string,
+    SensitivityLabelId:string,
+    OfficeObjectId:string,
+    MachineId:string
+)[
+    datetime(2026-12-10T11:00:00Z), "lab", "", "a@lab.invalid", "192.0.2.1", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/A/0", "device-A",
+    datetime(2026-12-10T11:04:00Z), "lab", "", "a@lab.invalid", "192.0.2.1", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/A/1", "device-A",
+    datetime(2026-12-10T11:09:00Z), "lab", "", "a@lab.invalid", "192.0.2.1", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/A/2", "device-A",
+    datetime(2026-12-10T11:00:00Z), "lab", "", "b@lab.invalid", "192.0.2.2", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/B/0", "device-B",
+    datetime(2026-12-10T11:04:00Z), "lab", "", "b@lab.invalid", "192.0.2.2", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/B/1", "device-B",
+    datetime(2026-12-10T11:15:00Z), "lab", "", "b@lab.invalid", "192.0.2.2", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/B/2", "device-B",
+    datetime(2026-12-10T11:00:00Z), "lab", "", "c@lab.invalid", "192.0.2.3", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/C/0", "device-C",
+    datetime(2026-12-10T11:04:00Z), "lab", "", "c@lab.invalid", "192.0.2.3", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/C/1", "device-C",
+    datetime(2026-12-10T11:09:00Z), "lab", "", "c@lab.invalid", "192.0.2.3", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/C/2", "device-C",
+    datetime(2026-12-10T11:00:00Z), "lab", "", "d@lab.invalid", "192.0.2.4", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/D/0", "device-D",
+    datetime(2026-12-10T11:04:00Z), "lab", "", "d@lab.invalid", "192.0.2.4", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/D/1", "device-D",
+    datetime(2026-12-10T11:16:00Z), "lab", "", "d@lab.invalid", "192.0.2.4", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/D/2", "device-D",
+    datetime(2026-12-10T11:00:00Z), "lab", "", "e@lab.invalid", "192.0.2.5", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/E/0", "device-E",
+    datetime(2026-12-10T11:04:00Z), "lab", "", "e@lab.invalid", "192.0.2.5", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/E/1", "device-E",
+    datetime(2026-12-10T11:09:00Z), "lab", "", "e@lab.invalid", "192.0.2.5", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/E/1", "device-E",
+    datetime(2026-12-10T11:00:00Z), "lab", "", "f@lab.invalid", "192.0.2.6", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/F/0", "device-F",
+    datetime(2026-12-10T11:04:00Z), "lab", "", "f@lab.invalid", "192.0.2.6", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/F/1", "device-F",
+    datetime(2026-12-10T11:09:00Z), "lab", "", "f@lab.invalid", "192.0.2.6", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/F/2", "device-F",
+    datetime(2026-12-10T11:00:00Z), "lab", "", "g@lab.invalid", "192.0.2.7", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/G/0", "device-G",
+    datetime(2026-12-10T11:04:00Z), "lab", "", "g@lab.invalid", "192.0.2.7", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/G/1", "device-G",
+    datetime(2026-12-10T11:09:00Z), "lab", "", "g@lab.invalid", "192.0.2.7", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/G/2", "device-G",
+    datetime(2026-12-10T11:00:00Z), "lab", "", "h@lab.invalid", "192.0.2.8", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/H/0", "device-H",
+    datetime(2026-12-10T11:04:00Z), "lab", "", "h@lab.invalid", "192.0.2.8", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/H/1", "device-H",
+    datetime(2026-12-10T11:09:00Z), "lab", "", "h@lab.invalid", "192.0.2.8", "SharePoint", "FileDownloaded", "Succeeded", "lab-label", "https://docs.invalid/H/2", "device-H"
+];
+let ptCommonSecurityLog = datatable(
+    TimeGenerated:datetime,
+    SourceUserName:string,
+    DeviceProduct:string,
+    DeviceEventClassID:string,
+    DeviceAction:string,
+    DestinationHostName:string,
+    SentBytes:long,
+    SourceHostName:string,
+    SourceIP:string,
+    DeviceCustomString1Label:string,
+    DeviceCustomString1:string
+)[
+    datetime(2026-12-10T11:20:00Z), "a@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-A", "192.0.2.1", "M365MachineId", "device-A",
+    datetime(2026-12-10T11:45:00Z), "b@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-B", "192.0.2.2", "M365MachineId", "device-B",
+    datetime(2026-12-10T11:40:00Z), "c@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-C", "192.0.2.3", "M365MachineId", "device-C",
+    datetime(2026-12-10T11:25:00Z), "d@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-D", "192.0.2.4", "M365MachineId", "device-D",
+    datetime(2026-12-10T11:20:00Z), "e@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-E", "192.0.2.5", "M365MachineId", "device-E",
+    datetime(2026-12-10T11:20:00Z), "f@lab.invalid", "lab-gateway", "transfer-ok", "BLOCK", "ai.invalid", 2048, "station-F", "192.0.2.6", "M365MachineId", "device-F",
+    datetime(2026-12-10T11:20:00Z), "g@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-G", "192.0.2.7", "M365MachineId", "unrelated",
+    datetime(2026-12-10T11:20:00Z), "h@lab.invalid", "lab-gateway", "transfer-ok", "ALLOW", "ai.invalid", 2048, "station-H", "192.0.2.8", "M365MachineId", ""
+];
+// DETECTION UNDER TEST
+let stopAt = datetime(2026-12-10T12:00:00Z);
+// Replace five settings. Use lowercase labels and exact destination hosts.
+let labels = dynamic(["lab-label"]);
+let deniedHosts = dynamic(["ai.invalid"]);
+let product = "lab-gateway";
+let uploadClass = "transfer-ok";
+let allowedAction = "allow";
+let uploads = ptCommonSecurityLog
+| where TimeGenerated > stopAt - 2h and TimeGenerated <= stopAt
+| where DeviceProduct =~ product and DeviceEventClassID =~ uploadClass
+| where DeviceAction =~ allowedAction and SentBytes > 0
+| extend U=tolower(SourceUserName), Dest=tolower(DestinationHostName)
+| where U contains "@" and set_has_element(deniedHosts, Dest)
+| project U, Dest, Uploaded=TimeGenerated, SentBytes, SourceHostName,
+    SourceIP, GatewayId=iff(DeviceCustomString1Label =~ "M365MachineId",
+        tolower(DeviceCustomString1), "");
+let files = ptOfficeActivity
+| where TimeGenerated > stopAt - 165m and TimeGenerated <= stopAt
+| where OfficeWorkload in~ ("SharePoint","OneDrive")
+| where Operation =~ "FileDownloaded"
+| where ResultStatus in~ ("Succeeded","Success","True")
+| where set_has_element(labels,tolower(SensitivityLabelId))
+| extend U=tolower(UserId)
+| where U in (uploads | project U) and isnotempty(OfficeObjectId)
+| project Org=coalesce(OfficeTenantId,OrganizationId), U,
+    Download=TimeGenerated,
+    ClientIP, FileKey=OfficeObjectId, Label=SensitivityLabelId,
+    MId=tolower(MachineId);
+let eligible = files
+| join kind=inner (uploads) on U
+| where isempty(MId) or isempty(GatewayId) or MId == GatewayId
+| where Download between (Uploaded - 45m .. Uploaded);
+let ptHits = eligible
+| distinct Org, U, Dest, Uploaded, SourceIP, SourceHostName, GatewayId,
+    Anchor=Download
+| where Anchor >= Uploaded - 30m
+| join kind=inner (eligible) on Org,U,Dest,Uploaded,SourceIP,
+    SourceHostName,GatewayId
+| where Download between (Anchor - 15m .. Anchor)
+| summarize Docs=make_set(FileKey,100), Labels=make_set(Label,25),
+    FileIPs=make_set(ClientIP,15), Machines=make_set(MId,15),
+    Bytes=max(SentBytes), FirstDownload=min(Download)
+    by Org,U,Dest,Uploaded,SourceIP,SourceHostName,GatewayId,Anchor
+| extend FileCount=array_length(Docs)
+| where FileCount>=3
+| summarize arg_max(Anchor, *)
+    by Org,U,Dest,Uploaded,SourceIP,SourceHostName,GatewayId
+| project TimeGenerated=Uploaded, Org, U, Dest, SourceIP, SourceHostName,
+    GatewayId, Machines, FileIPs, FirstDownload, Anchor, FileCount, Labels,
+    Bytes;
+// SCORING BLOCK
+let ptExpected = datatable(
+    Test:string,
+    ExpectedRows:long,
+    Expected:string
+)[
+    "A", 1, "11:20 3 linked",
+    "B", 1, "11:45 3 linked",
+    "C", 0, "NONE",
+    "D", 0, "NONE",
+    "E", 0, "NONE",
+    "F", 0, "NONE",
+    "G", 0, "NONE",
+    "H", 1, "11:20 3 user-only"
+];
+let ptMeasured = ptHits
+| project ActualTest=toupper(substring(U,0,1)), Detail=strcat(format_datetime(TimeGenerated,"HH:mm")," ",FileCount," ",iff(isnotempty(GatewayId) and set_has_element(Machines,GatewayId),"linked","user-only"))
+| summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
+| extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
+ptExpected
+| join kind=fullouter (ptMeasured) on $left.Test == $right.ActualTest
+| extend Scenario=coalesce(Test,ActualTest), ActualRows=coalesce(ActualRows,long(0)),
+    Observed=coalesce(Observed,"NONE")
+| extend Verdict=iff(isnotempty(Test) and ExpectedRows==ActualRows and Expected==Observed,"PASS","FAIL")
+| project Detection="D12", Scenario, Verdict, ExpectedRows, ActualRows, Expected, Observed
+| order by Scenario asc

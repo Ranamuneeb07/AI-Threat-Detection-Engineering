@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "condition": "Two new targets at +5 and +12 min.",
+    "rows": 1,
+    "value": "11:12 2 A2"
+  },
+  {
+    "case": "B",
+    "condition": "Final target at +20 min. Snapshot at 09:20.",
+    "rows": 1,
+    "value": "11:20 2 B2"
+  },
+  {
+    "case": "C",
+    "condition": "Second target at minute 21.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "D",
+    "condition": "Two logons to the same device.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "E",
+    "condition": "Target 2 was already reached from this IP and SID at 10:30.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "F",
+    "condition": "The second target uses another SID.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "G",
+    "condition": "The address snapshot is 121 minutes old at the final logon.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "H",
+    "condition": "Only two discovery categories precede the logons.",
+    "rows": 0,
+    "value": "NONE"
+  }
+]

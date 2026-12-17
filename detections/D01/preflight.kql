@@ -1,0 +1,4 @@
+union withsource=Feed SigninLogs, AADNonInteractiveUserSignInLogs
+| where TimeGenerated > ago(7d)
+| summarize Events=count(), Codes=countif(AuthenticationProtocol
+    =~ "deviceCode"), Latest=max(TimeGenerated) by Feed

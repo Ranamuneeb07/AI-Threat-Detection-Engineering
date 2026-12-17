@@ -1,0 +1,60 @@
+{
+  "AzureMetrics": [
+    {
+      "ScenarioID": "A",
+      "HistoryDays": 14,
+      "TypicalSum": 30,
+      "FirstSum": 120,
+      "SecondSum": 120
+    },
+    {
+      "ScenarioID": "B",
+      "HistoryDays": 14,
+      "TypicalSum": 30,
+      "FirstSum": 100,
+      "SecondSum": 100
+    },
+    {
+      "ScenarioID": "C",
+      "HistoryDays": 14,
+      "TypicalSum": 45,
+      "FirstSum": 135,
+      "SecondSum": 150
+    },
+    {
+      "ScenarioID": "D",
+      "HistoryDays": 14,
+      "TypicalSum": 30,
+      "FirstSum": 99,
+      "SecondSum": 120
+    },
+    {
+      "ScenarioID": "E",
+      "HistoryDays": 14,
+      "TypicalSum": 30,
+      "FirstSum": 120,
+      "SecondSum": 120
+    },
+    {
+      "ScenarioID": "F",
+      "HistoryDays": 14,
+      "TypicalSum": 30,
+      "FirstSum": 120,
+      "SecondSum": 120
+    },
+    {
+      "ScenarioID": "G",
+      "HistoryDays": 13,
+      "TypicalSum": 30,
+      "FirstSum": 120,
+      "SecondSum": 120
+    },
+    {
+      "ScenarioID": "H",
+      "HistoryDays": 14,
+      "TypicalSum": 0,
+      "FirstSum": 120,
+      "SecondSum": 120
+    }
+  ]
+}

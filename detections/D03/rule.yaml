@@ -1,0 +1,54 @@
+id: "683c05c0-4373-5efc-8f85-67f3da9b0801"
+name: "D03 External forwarding configuration"
+description: "Require Status equal to New external route. Route repeats and unresolved targets to manual review. The sentinel value example.invalid disables new-route classification."
+severity: "High"
+status: "InPreview"
+kind: "Scheduled"
+version: "1.0.0"
+requiredDataConnectors: [{"connectorId": "Office365", "dataTypes": ["OfficeActivity"]}]
+queryFrequency: "1h"
+queryPeriod: "7d"
+triggerOperator: "gt"
+triggerThreshold: 0
+tactics: ["Collection"]
+relevantTechniques: ["T1114.003"]
+query: |
+  let stopAt = now();
+  let domains = dynamic(["example.invalid"]); // replace with accepted domains
+  let approved = dynamic([]); // org|target|recipient, lowercase
+  let changes = OfficeActivity
+  | where TimeGenerated > stopAt - 7d and TimeGenerated <= stopAt
+  | where OfficeWorkload =~ "Exchange"
+  | where Operation in~ ("New-InboxRule", "Set-InboxRule", "Set-Mailbox")
+  | where ResultStatus in~ ("True", "Succeeded", "Success")
+  | extend Org=tolower(coalesce(OfficeTenantId, OrganizationId)),
+      Actor=tolower(UserId)
+  | extend Target=tolower(coalesce(MailboxOwnerUPN, OfficeObjectId))
+  | mv-expand P=parse_json(Parameters)
+  | where tostring(P.Name) in~ ("ForwardTo", "RedirectTo",
+      "ForwardAsAttachmentTo", "ForwardingSmtpAddress", "ForwardingAddress")
+  | extend Raw=tolower(tostring(P.Value)), Setting=tostring(P.Name)
+  | where Raw !in ("", "null", "[]", "{}", "false")
+  | extend Hits=extract_all(@"([a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,63})", Raw)
+  | mv-expand Recipient=iff(coalesce(array_length(Hits),0)==0,
+      dynamic(["unresolved"]), Hits) to typeof(string)
+  | extend Domain=tostring(split(Recipient, "@")[1])
+  | where not(set_has_element(domains, Domain))
+  | extend Route=strcat(Org, "|", Target, "|", Recipient)
+  | where Recipient == "unresolved" or isempty(Target) or isempty(Org)
+      or not(set_has_element(approved, Route))
+  | project TimeGenerated, Actor, Org, Target, Operation, Setting,
+      Recipient, Route, ClientIP, OfficeId;
+  let previous = changes
+  | where TimeGenerated <= stopAt - 2h
+  | summarize Earlier=max(TimeGenerated) by Route;
+  changes
+  | where TimeGenerated > stopAt - 2h
+  | join kind=leftouter (previous) on Route
+  | extend Status=case(Recipient=="unresolved" or isempty(Target)
+      or isempty(Org), "Resolve manually",
+      array_length(domains)==0 or set_has_element(domains, "example.invalid"), "Configure domains",
+      isnull(Earlier), "New external route", "Repeated external change")
+  | project TimeGenerated, Status, Actor, Target, Org, Operation,
+      Setting, Recipient, ClientIP, OfficeId, Earlier, Route
+  | where Status == "New external route"

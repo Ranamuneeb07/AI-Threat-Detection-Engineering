@@ -1,0 +1,5 @@
+DeviceFileEvents
+| where Timestamp > ago(14d) and FolderPath has "Startup"
+| summarize Writes=count(), Devices=dcount(DeviceId)
+    by InitiatingProcessFileName, ActionType
+| top 25 by Writes desc

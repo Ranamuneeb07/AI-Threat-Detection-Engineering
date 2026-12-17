@@ -1,0 +1,41 @@
+{
+  "clock": "2026-12-10T12:00:00Z",
+  "fields": {
+    "OfficeActivity": {
+      "TimeGenerated": "datetime",
+      "OfficeTenantId": "string",
+      "OrganizationId": "string",
+      "UserId": "string",
+      "ClientIP": "string",
+      "OfficeWorkload": "string",
+      "Operation": "string",
+      "ResultStatus": "string",
+      "SensitivityLabelId": "string",
+      "OfficeObjectId": "string",
+      "MachineId": "string"
+    },
+    "CommonSecurityLog": {
+      "TimeGenerated": "datetime",
+      "SourceUserName": "string",
+      "DeviceProduct": "string",
+      "DeviceEventClassID": "string",
+      "DeviceAction": "string",
+      "DestinationHostName": "string",
+      "SentBytes": "long",
+      "SourceHostName": "string",
+      "SourceIP": "string",
+      "DeviceCustomString1Label": "string",
+      "DeviceCustomString1": "string"
+    }
+  },
+  "settings": {
+    "labels": "dynamic([\"lab-label\"])",
+    "deniedHosts": "dynamic([\"ai.invalid\"])",
+    "product": "\"lab-gateway\"",
+    "uploadClass": "\"transfer-ok\"",
+    "allowedAction": "\"allow\""
+  },
+  "final": "eligible\n| distinct Org",
+  "caseKey": "toupper(substring(U,0,1))",
+  "detail": "strcat(format_datetime(TimeGenerated,\"HH:mm\"),\" \",FileCount,\" \",iff(isnotempty(GatewayId) and set_has_element(Machines,GatewayId),\"linked\",\"user-only\"))"
+}

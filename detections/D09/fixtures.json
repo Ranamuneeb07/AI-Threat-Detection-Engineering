@@ -1,0 +1,256 @@
+{
+  "AuditLogs": [
+    {
+      "TimeGenerated": "2026-12-10T11:35:00Z",
+      "AADTenantId": "lab",
+      "Id": "A1",
+      "CorrelationId": "corr-A1",
+      "OperationName": "Add delegated permission grant",
+      "Result": "success",
+      "InitiatedBy": {
+        "user": {
+          "userPrincipalName": "a@lab.invalid"
+        }
+      },
+      "Identity": "",
+      "TargetResources": [
+        {
+          "id": "A",
+          "displayName": "Lab A",
+          "type": "ServicePrincipal",
+          "modifiedProperties": [
+            {
+              "displayName": "DelegatedPermissionGrant.Scope",
+              "oldValue": "User.Read",
+              "newValue": "User.Read Mail.Read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:35:00Z",
+      "AADTenantId": "lab",
+      "Id": "B1",
+      "CorrelationId": "corr-B1",
+      "OperationName": "Add delegated permission grant",
+      "Result": "success",
+      "InitiatedBy": {
+        "user": {
+          "userPrincipalName": "b@lab.invalid"
+        }
+      },
+      "Identity": "",
+      "TargetResources": [
+        {
+          "id": "B",
+          "displayName": "Lab B",
+          "type": "ServicePrincipal",
+          "modifiedProperties": [
+            {
+              "displayName": "DelegatedPermissionGrant.Scope",
+              "oldValue": "User.Read Mail.Read",
+              "newValue": "User.Read Mail.Read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:35:00Z",
+      "AADTenantId": "lab",
+      "Id": "C1",
+      "CorrelationId": "corr-C1",
+      "OperationName": "Add delegated permission grant",
+      "Result": "failure",
+      "InitiatedBy": {
+        "user": {
+          "userPrincipalName": "c@lab.invalid"
+        }
+      },
+      "Identity": "",
+      "TargetResources": [
+        {
+          "id": "C",
+          "displayName": "Lab C",
+          "type": "ServicePrincipal",
+          "modifiedProperties": [
+            {
+              "displayName": "DelegatedPermissionGrant.Scope",
+              "oldValue": "User.Read",
+              "newValue": "User.Read Mail.Read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:35:00Z",
+      "AADTenantId": "lab",
+      "Id": "D1",
+      "CorrelationId": "corr-D1",
+      "OperationName": "Add delegated permission grant",
+      "Result": "success",
+      "InitiatedBy": {
+        "user": {
+          "userPrincipalName": "d@lab.invalid"
+        }
+      },
+      "Identity": "",
+      "TargetResources": [
+        {
+          "id": "D",
+          "displayName": "Lab D",
+          "type": "ServicePrincipal",
+          "modifiedProperties": [
+            {
+              "displayName": "DelegatedPermissionGrant.Scope",
+              "oldValue": "User.Read",
+              "newValue": "User.Read Mail.Read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:35:00Z",
+      "AADTenantId": "lab",
+      "Id": "E1",
+      "CorrelationId": "corr-E1",
+      "OperationName": "Add app role assignment to service principal",
+      "Result": "success",
+      "InitiatedBy": {
+        "app": {
+          "servicePrincipalId": "lab-service"
+        }
+      },
+      "Identity": "",
+      "TargetResources": [
+        {
+          "id": "E",
+          "displayName": "Lab E",
+          "type": "ServicePrincipal",
+          "modifiedProperties": [
+            {
+              "displayName": "AppRole.Value",
+              "oldValue": "",
+              "newValue": "Files.ReadWrite.All"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:35:00Z",
+      "AADTenantId": "lab",
+      "Id": "F1",
+      "CorrelationId": "corr-F1",
+      "OperationName": "Add app role assignment to service principal",
+      "Result": "success",
+      "InitiatedBy": {
+        "user": {
+          "userPrincipalName": "f@lab.invalid"
+        }
+      },
+      "Identity": "",
+      "TargetResources": [
+        {
+          "id": "F",
+          "displayName": "Lab F",
+          "type": "ServicePrincipal",
+          "modifiedProperties": [
+            {
+              "displayName": "AppRole.Value",
+              "oldValue": "",
+              "newValue": "00000000-0000-0000-0000-000000000001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:35:00Z",
+      "AADTenantId": "lab",
+      "Id": "G1",
+      "CorrelationId": "corr-G1",
+      "OperationName": "Consent to application",
+      "Result": "success",
+      "InitiatedBy": {
+        "user": {
+          "userPrincipalName": "g@lab.invalid"
+        }
+      },
+      "Identity": "",
+      "TargetResources": [
+        {
+          "id": "G",
+          "displayName": "Lab G",
+          "type": "ServicePrincipal",
+          "modifiedProperties": [
+            {
+              "displayName": "ConsentAction.Permissions",
+              "oldValue": "User.Read",
+              "newValue": "Mail.Send Sites.Read.All"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:35:00Z",
+      "AADTenantId": "lab",
+      "Id": "H1",
+      "CorrelationId": "corr-H1",
+      "OperationName": "Add delegated permission grant",
+      "Result": "success",
+      "InitiatedBy": {
+        "user": {
+          "userPrincipalName": "h@lab.invalid"
+        }
+      },
+      "Identity": "",
+      "TargetResources": [
+        {
+          "id": "H",
+          "displayName": "Lab H",
+          "type": "ServicePrincipal",
+          "modifiedProperties": [
+            {
+              "displayName": "OAuth2PermissionGrant.Scope",
+              "oldValue": "User.Read",
+              "newValue": "Mail.ReadWrite"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "TimeGenerated": "2026-12-10T11:40:00Z",
+      "AADTenantId": "lab",
+      "Id": "H2",
+      "CorrelationId": "corr-H2",
+      "OperationName": "Add delegated permission grant",
+      "Result": "success",
+      "InitiatedBy": {
+        "user": {
+          "userPrincipalName": "h@lab.invalid"
+        }
+      },
+      "Identity": "",
+      "TargetResources": [
+        {
+          "id": "H",
+          "displayName": "Lab H",
+          "type": "ServicePrincipal",
+          "modifiedProperties": [
+            {
+              "displayName": "OAuth2PermissionGrant.Scope",
+              "oldValue": "User.Read",
+              "newValue": "Mail.ReadWrite"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

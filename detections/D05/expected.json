@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "condition": "A direct child connects at minute 8.",
+    "rows": 1,
+    "value": "child-A 11:28 601"
+  },
+  {
+    "case": "B",
+    "condition": "The root connects at exactly minute 15.",
+    "rows": 1,
+    "value": "root-B 11:35 602"
+  },
+  {
+    "case": "C",
+    "condition": "The root connects at minute 16.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "D",
+    "condition": "The same destination was seen exactly 14 days before the start.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "E",
+    "condition": "The connection comes from an unrelated process key.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "F",
+    "condition": "Two roots match the evidence command and hash.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "G",
+    "condition": "Evidence hash differs from the process hash.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "H",
+    "condition": "Two valid contacts at minutes 8 and 9 share one destination.",
+    "rows": 1,
+    "value": "root-H 11:28 608"
+  }
+]

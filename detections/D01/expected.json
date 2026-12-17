@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "condition": "Two IDs across both feeds. One ID repeats at 11:48.",
+    "rows": 1,
+    "value": "11:45 app-a 2"
+  },
+  {
+    "case": "B",
+    "condition": "Exact tenant, user and app exception.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "C",
+    "condition": "Failed authorization at 11:50.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "D",
+    "condition": "User D has approval for app-a only. Event uses app-b.",
+    "rows": 1,
+    "value": "11:45 app-b 1"
+  },
+  {
+    "case": "E",
+    "condition": "Successes at 11:44 and 11:45.",
+    "rows": 2,
+    "value": "11:30 app-a 1 / 11:45 app-a 1"
+  },
+  {
+    "case": "F",
+    "condition": "Success at exactly 11:30.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "G",
+    "condition": "Successful OAuth flow without device code.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "H",
+    "condition": "Device-code success with no app ID.",
+    "rows": 0,
+    "value": "NONE"
+  }
+]

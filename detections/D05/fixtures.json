@@ -1,0 +1,362 @@
+{
+  "AlertInfo": [
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "A",
+      "Category": "CredentialAccess",
+      "Title": "Synthetic alert A"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "B",
+      "Category": "CredentialAccess",
+      "Title": "Synthetic alert B"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "C",
+      "Category": "CredentialAccess",
+      "Title": "Synthetic alert C"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "D",
+      "Category": "CredentialAccess",
+      "Title": "Synthetic alert D"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "E",
+      "Category": "CredentialAccess",
+      "Title": "Synthetic alert E"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "F",
+      "Category": "CredentialAccess",
+      "Title": "Synthetic alert F"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "G",
+      "Category": "CredentialAccess",
+      "Title": "Synthetic alert G"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "H",
+      "Category": "CredentialAccess",
+      "Title": "Synthetic alert H"
+    }
+  ],
+  "AlertEvidence": [
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "A",
+      "EntityType": "Process",
+      "DeviceId": "host-A",
+      "ProcessCommandLine": "SIMULATED PROCESS A",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "B",
+      "EntityType": "Process",
+      "DeviceId": "host-B",
+      "ProcessCommandLine": "SIMULATED PROCESS B",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "C",
+      "EntityType": "Process",
+      "DeviceId": "host-C",
+      "ProcessCommandLine": "SIMULATED PROCESS C",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "D",
+      "EntityType": "Process",
+      "DeviceId": "host-D",
+      "ProcessCommandLine": "SIMULATED PROCESS D",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "E",
+      "EntityType": "Process",
+      "DeviceId": "host-E",
+      "ProcessCommandLine": "SIMULATED PROCESS E",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "F",
+      "EntityType": "Process",
+      "DeviceId": "host-F",
+      "ProcessCommandLine": "SIMULATED PROCESS F",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "G",
+      "EntityType": "Process",
+      "DeviceId": "host-G",
+      "ProcessCommandLine": "SIMULATED PROCESS G",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "AlertId": "H",
+      "EntityType": "Process",
+      "DeviceId": "host-H",
+      "ProcessCommandLine": "SIMULATED PROCESS H",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "DeviceProcessEvents": [
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "host-A",
+      "FileName": "lab-image.exe",
+      "AccountSid": "",
+      "LogonId": 0,
+      "ReportId": 801,
+      "ProcessCommandLine": "SIMULATED PROCESS A",
+      "ProcessUniqueId": "root-A",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:22:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "host-A",
+      "FileName": "lab-child.exe",
+      "AccountSid": "",
+      "LogonId": 0,
+      "ReportId": 910,
+      "ProcessCommandLine": "SIMULATED CHILD",
+      "ProcessUniqueId": "child-A",
+      "InitiatingProcessUniqueId": "root-A",
+      "SHA1": "cccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "host-B",
+      "FileName": "lab-image.exe",
+      "AccountSid": "",
+      "LogonId": 0,
+      "ReportId": 802,
+      "ProcessCommandLine": "SIMULATED PROCESS B",
+      "ProcessUniqueId": "root-B",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "host-C",
+      "FileName": "lab-image.exe",
+      "AccountSid": "",
+      "LogonId": 0,
+      "ReportId": 803,
+      "ProcessCommandLine": "SIMULATED PROCESS C",
+      "ProcessUniqueId": "root-C",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "host-D",
+      "FileName": "lab-image.exe",
+      "AccountSid": "",
+      "LogonId": 0,
+      "ReportId": 804,
+      "ProcessCommandLine": "SIMULATED PROCESS D",
+      "ProcessUniqueId": "root-D",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "host-E",
+      "FileName": "lab-image.exe",
+      "AccountSid": "",
+      "LogonId": 0,
+      "ReportId": 805,
+      "ProcessCommandLine": "SIMULATED PROCESS E",
+      "ProcessUniqueId": "root-E",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "host-F",
+      "FileName": "lab-image.exe",
+      "AccountSid": "",
+      "LogonId": 0,
+      "ReportId": 806,
+      "ProcessCommandLine": "SIMULATED PROCESS F",
+      "ProcessUniqueId": "root-F",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:21:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "host-F",
+      "FileName": "lab-image.exe",
+      "AccountSid": "",
+      "LogonId": 0,
+      "ReportId": 920,
+      "ProcessCommandLine": "SIMULATED PROCESS F",
+      "ProcessUniqueId": "other-F",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "host-G",
+      "FileName": "lab-image.exe",
+      "AccountSid": "",
+      "LogonId": 0,
+      "ReportId": 807,
+      "ProcessCommandLine": "SIMULATED PROCESS G",
+      "ProcessUniqueId": "root-G",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "host-H",
+      "FileName": "lab-image.exe",
+      "AccountSid": "",
+      "LogonId": 0,
+      "ReportId": 808,
+      "ProcessCommandLine": "SIMULATED PROCESS H",
+      "ProcessUniqueId": "root-H",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "DeviceNetworkEvents": [
+    {
+      "Timestamp": "2026-12-10T11:28:00Z",
+      "DeviceId": "host-A",
+      "ActionType": "ConnectionSuccess",
+      "RemoteIPType": "Public",
+      "RemoteUrl": "sink.invalid",
+      "RemoteIP": "192.0.2.80",
+      "RemotePort": 443,
+      "InitiatingProcessUniqueId": "child-A",
+      "ReportId": 601
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "DeviceId": "host-B",
+      "ActionType": "ConnectionSuccess",
+      "RemoteIPType": "Public",
+      "RemoteUrl": "sink.invalid",
+      "RemoteIP": "192.0.2.80",
+      "RemotePort": 443,
+      "InitiatingProcessUniqueId": "root-B",
+      "ReportId": 602
+    },
+    {
+      "Timestamp": "2026-12-10T11:36:00Z",
+      "DeviceId": "host-C",
+      "ActionType": "ConnectionSuccess",
+      "RemoteIPType": "Public",
+      "RemoteUrl": "sink.invalid",
+      "RemoteIP": "192.0.2.80",
+      "RemotePort": 443,
+      "InitiatingProcessUniqueId": "root-C",
+      "ReportId": 603
+    },
+    {
+      "Timestamp": "2026-11-26T11:20:00Z",
+      "DeviceId": "host-D",
+      "ActionType": "ConnectionSuccess",
+      "RemoteIPType": "Public",
+      "RemoteUrl": "sink.invalid",
+      "RemoteIP": "192.0.2.80",
+      "RemotePort": 443,
+      "InitiatingProcessUniqueId": "old",
+      "ReportId": 704
+    },
+    {
+      "Timestamp": "2026-12-10T11:28:00Z",
+      "DeviceId": "host-D",
+      "ActionType": "ConnectionSuccess",
+      "RemoteIPType": "Public",
+      "RemoteUrl": "sink.invalid",
+      "RemoteIP": "192.0.2.80",
+      "RemotePort": 443,
+      "InitiatingProcessUniqueId": "root-D",
+      "ReportId": 604
+    },
+    {
+      "Timestamp": "2026-12-10T11:28:00Z",
+      "DeviceId": "host-E",
+      "ActionType": "ConnectionSuccess",
+      "RemoteIPType": "Public",
+      "RemoteUrl": "sink.invalid",
+      "RemoteIP": "192.0.2.80",
+      "RemotePort": 443,
+      "InitiatingProcessUniqueId": "unrelated",
+      "ReportId": 605
+    },
+    {
+      "Timestamp": "2026-12-10T11:28:00Z",
+      "DeviceId": "host-F",
+      "ActionType": "ConnectionSuccess",
+      "RemoteIPType": "Public",
+      "RemoteUrl": "sink.invalid",
+      "RemoteIP": "192.0.2.80",
+      "RemotePort": 443,
+      "InitiatingProcessUniqueId": "root-F",
+      "ReportId": 606
+    },
+    {
+      "Timestamp": "2026-12-10T11:28:00Z",
+      "DeviceId": "host-G",
+      "ActionType": "ConnectionSuccess",
+      "RemoteIPType": "Public",
+      "RemoteUrl": "sink.invalid",
+      "RemoteIP": "192.0.2.80",
+      "RemotePort": 443,
+      "InitiatingProcessUniqueId": "root-G",
+      "ReportId": 607
+    },
+    {
+      "Timestamp": "2026-12-10T11:28:00Z",
+      "DeviceId": "host-H",
+      "ActionType": "ConnectionSuccess",
+      "RemoteIPType": "Public",
+      "RemoteUrl": "sink.invalid",
+      "RemoteIP": "192.0.2.80",
+      "RemotePort": 443,
+      "InitiatingProcessUniqueId": "root-H",
+      "ReportId": 608
+    },
+    {
+      "Timestamp": "2026-12-10T11:29:00Z",
+      "DeviceId": "host-H",
+      "ActionType": "ConnectionSuccess",
+      "RemoteIPType": "Public",
+      "RemoteUrl": "sink.invalid",
+      "RemoteIP": "192.0.2.80",
+      "RemotePort": 443,
+      "InitiatingProcessUniqueId": "root-H",
+      "ReportId": 708
+    }
+  ]
+}

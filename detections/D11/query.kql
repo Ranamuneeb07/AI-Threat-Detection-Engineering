@@ -1,0 +1,33 @@
+let stopAt = now();
+let endAt = bin(stopAt - 15m, 15m);
+let firstAt = endAt - 30m;
+let floorRequests = 100.0; // owner to set
+let totals = AzureMetrics
+| where TimeGenerated >= firstAt - 28d and TimeGenerated < endAt
+| where MetricName =~ "AzureOpenAIRequests"
+| where TimeGrain in~ ("PT1M","00:01:00")
+| where isnotnull(Total)
+| extend Rid=tolower(coalesce(_ResourceId,ResourceId))
+| where isnotempty(Rid)
+| summarize Requests=sum(Total), Observed=count(),
+    Minutes=make_set(bin(TimeGenerated,1m),15)
+    by Rid, Slot=bin(TimeGenerated,15m)
+| where Observed==15 and array_length(Minutes)==15
+| extend Clock=Slot - startofday(Slot);
+let base = totals
+| where Slot < firstAt
+| summarize Typical=percentile(Requests,50), Samples=count() by Rid, Clock
+| where Samples >= 14 and Typical > 0;
+totals
+| where Slot >= firstAt
+| join kind=inner (base) on Rid, Clock
+| where Requests > 3.0 * Typical and Requests >= floorRequests
+| summarize Bins=count(), Start=min(Slot), LastSlot=max(Slot),
+    FirstRequests=sumif(Requests,Slot==firstAt),
+    LastRequests=sumif(Requests,Slot!=firstAt),
+    FirstMedian=sumif(Typical,Slot==firstAt),
+    LastMedian=sumif(Typical,Slot!=firstAt),
+    MinDays=min(Samples) by Rid
+| where Bins==2 and LastSlot - Start == 15m
+| project TimeGenerated=LastSlot + 15m, Start, Rid, FirstRequests,
+    FirstMedian, LastRequests, LastMedian, MinDays

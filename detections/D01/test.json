@@ -1,0 +1,36 @@
+{
+  "clock": "2026-12-10T12:00:00Z",
+  "fields": {
+    "SigninLogs": {
+      "TimeGenerated": "datetime",
+      "AuthenticationProtocol": "string",
+      "ResultType": "string",
+      "UserId": "string",
+      "AppId": "string",
+      "AADTenantId": "string",
+      "IPAddress": "string",
+      "Id": "string",
+      "UserPrincipalName": "string",
+      "AppDisplayName": "string"
+    },
+    "AADNonInteractiveUserSignInLogs": {
+      "TimeGenerated": "datetime",
+      "AuthenticationProtocol": "string",
+      "ResultType": "string",
+      "UserId": "string",
+      "AppId": "string",
+      "AADTenantId": "string",
+      "IPAddress": "string",
+      "Id": "string",
+      "UserPrincipalName": "string",
+      "AppDisplayName": "string",
+      "AutonomousSystemNumber": "string"
+    }
+  },
+  "settings": {
+    "approved": "dynamic([\"lab|b|app-a\",\"lab|d|app-a\"])"
+  },
+  "final": "union (ptSigninLogs",
+  "caseKey": "UserId",
+  "detail": "strcat(format_datetime(Slice,\"HH:mm\"),\" \",AppId,\" \",array_length(Records))"
+}

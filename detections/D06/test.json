@@ -1,0 +1,31 @@
+{
+  "clock": "2026-12-10T12:00:00Z",
+  "fields": {
+    "DeviceProcessEvents": {
+      "Timestamp": "datetime",
+      "DeviceId": "string",
+      "DeviceName": "string",
+      "AccountSid": "string",
+      "ActionType": "string",
+      "FileName": "string",
+      "ProcessCommandLine": "string",
+      "ProcessUniqueId": "string",
+      "InitiatingProcessUniqueId": "string",
+      "InitiatingProcessFileName": "string",
+      "ReportId": "long"
+    },
+    "DeviceFileEvents": {
+      "Timestamp": "datetime",
+      "DeviceId": "string",
+      "FileName": "string",
+      "InitiatingProcessUniqueId": "string",
+      "ActionType": "string"
+    }
+  },
+  "settings": {
+    "approved": "dynamic([\"pt-root@1.0.0|pt-ok@2.0.0\"])"
+  },
+  "final": "pairs\n| join kind=leftouter",
+  "caseKey": "DeviceId",
+  "detail": "strcat(format_datetime(Timestamp,\"HH:mm\"),\" \",iff(isnull(FirstWrite),\"-\",format_datetime(FirstWrite,\"HH:mm\")))"
+}

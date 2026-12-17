@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "condition": "Direct child at +5 min. Its write follows one minute later.",
+    "rows": 1,
+    "value": "11:25 11:26"
+  },
+  {
+    "case": "B",
+    "condition": "One shell. Child at +10 min and write ten minutes after the child.",
+    "rows": 1,
+    "value": "11:30 11:40"
+  },
+  {
+    "case": "C",
+    "condition": "Child arrives 11 minutes after the parent.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "D",
+    "condition": "Nested install lacks a global flag.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "E",
+    "condition": "Child points to an unrelated parent.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "F",
+    "condition": "Exact approved root and tool version pair.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "G",
+    "condition": "Global child with no manifest write.",
+    "rows": 1,
+    "value": "11:25 -"
+  },
+  {
+    "case": "H",
+    "condition": "The manifest write is 11 minutes after the child.",
+    "rows": 1,
+    "value": "11:25 -"
+  }
+]

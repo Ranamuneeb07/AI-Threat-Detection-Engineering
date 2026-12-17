@@ -1,0 +1,28 @@
+{
+  "clock": "2026-12-10T12:00:00Z",
+  "fields": {
+    "OfficeActivity": {
+      "TimeGenerated": "datetime",
+      "OfficeTenantId": "string",
+      "OrganizationId": "string",
+      "OfficeWorkload": "string",
+      "Operation": "string",
+      "ResultStatus": "string",
+      "UserId": "string",
+      "ClientIP": "string",
+      "Client_IPAddress": "string",
+      "ClientAppId": "string",
+      "MailboxOwnerUPN": "string",
+      "OfficeId": "string",
+      "Parameters": "string",
+      "OfficeObjectId": "string"
+    }
+  },
+  "settings": {
+    "domains": "dynamic([\"lab.invalid\"])",
+    "approved": "dynamic([\"lab|e@lab.invalid|red@outside.invalid\"])"
+  },
+  "final": "changes\n| where TimeGenerated >",
+  "caseKey": "OfficeId",
+  "detail": "strcat(Status,\" \",Recipient)"
+}

@@ -1,0 +1,293 @@
+{
+  "DeviceFileEvents": [
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-A.ps1",
+      "DeviceId": "A",
+      "DeviceName": "host-A",
+      "ReportId": 401
+    },
+    {
+      "Timestamp": "2026-12-08T12:00:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-B.ps1",
+      "DeviceId": "prior-0",
+      "DeviceName": "historical",
+      "ReportId": 1020
+    },
+    {
+      "Timestamp": "2026-12-08T12:00:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-B.ps1",
+      "DeviceId": "prior-1",
+      "DeviceName": "historical",
+      "ReportId": 1021
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-B.ps1",
+      "DeviceId": "B",
+      "DeviceName": "host-B",
+      "ReportId": 402
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-C.ps1",
+      "DeviceId": "C",
+      "DeviceName": "host-C",
+      "ReportId": 403
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-D.ps1",
+      "DeviceId": "D",
+      "DeviceName": "host-D",
+      "ReportId": 404
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-E.lnk",
+      "DeviceId": "E",
+      "DeviceName": "host-E",
+      "ReportId": 405
+    },
+    {
+      "Timestamp": "2026-12-09T11:30:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-F.ps1",
+      "DeviceId": "F",
+      "DeviceName": "host-F",
+      "ReportId": 406
+    },
+    {
+      "Timestamp": "2026-12-08T12:00:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-G.ps1",
+      "DeviceId": "prior-0",
+      "DeviceName": "historical",
+      "ReportId": 1070
+    },
+    {
+      "Timestamp": "2026-12-08T12:00:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-G.ps1",
+      "DeviceId": "prior-1",
+      "DeviceName": "historical",
+      "ReportId": 1071
+    },
+    {
+      "Timestamp": "2026-12-08T12:00:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-G.ps1",
+      "DeviceId": "prior-2",
+      "DeviceName": "historical",
+      "ReportId": 1072
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-G.ps1",
+      "DeviceId": "G",
+      "DeviceName": "host-G",
+      "ReportId": 407
+    },
+    {
+      "Timestamp": "2026-12-09T11:29:00Z",
+      "ActionType": "FileCreated",
+      "InitiatingProcessFileName": "lab-updater.exe",
+      "FolderPath": "C:\\PT\\Start Menu\\Programs\\Startup",
+      "FileName": "sample-H.ps1",
+      "DeviceId": "H",
+      "DeviceName": "host-H",
+      "ReportId": 408
+    }
+  ],
+  "DeviceLogonEvents": [
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Interactive",
+      "AccountSid": "sid-A",
+      "LogonId": 88,
+      "DeviceId": "A"
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Interactive",
+      "AccountSid": "sid-B",
+      "LogonId": 88,
+      "DeviceId": "B"
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Interactive",
+      "AccountSid": "sid-C",
+      "LogonId": 88,
+      "DeviceId": "C"
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Interactive",
+      "AccountSid": "sid-D",
+      "LogonId": 88,
+      "DeviceId": "D"
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Interactive",
+      "AccountSid": "sid-E",
+      "LogonId": 88,
+      "DeviceId": "E"
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Interactive",
+      "AccountSid": "sid-F",
+      "LogonId": 88,
+      "DeviceId": "F"
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Interactive",
+      "AccountSid": "sid-G",
+      "LogonId": 88,
+      "DeviceId": "G"
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Interactive",
+      "AccountSid": "sid-H",
+      "LogonId": 88,
+      "DeviceId": "H"
+    }
+  ],
+  "DeviceProcessEvents": [
+    {
+      "Timestamp": "2026-12-10T11:30:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "A",
+      "FileName": "powershell.exe",
+      "AccountSid": "sid-A",
+      "LogonId": 88,
+      "ReportId": 501,
+      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-A.ps1",
+      "ProcessUniqueId": "proc-A",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": ""
+    },
+    {
+      "Timestamp": "2026-12-10T11:35:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "B",
+      "FileName": "powershell.exe",
+      "AccountSid": "sid-B",
+      "LogonId": 88,
+      "ReportId": 502,
+      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-B.ps1",
+      "ProcessUniqueId": "proc-B",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": ""
+    },
+    {
+      "Timestamp": "2026-12-10T11:36:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "C",
+      "FileName": "powershell.exe",
+      "AccountSid": "sid-C",
+      "LogonId": 88,
+      "ReportId": 503,
+      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-C.ps1",
+      "ProcessUniqueId": "proc-C",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": ""
+    },
+    {
+      "Timestamp": "2026-12-10T11:30:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "D",
+      "FileName": "powershell.exe",
+      "AccountSid": "sid-D",
+      "LogonId": 89,
+      "ReportId": 504,
+      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-D.ps1",
+      "ProcessUniqueId": "proc-D",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": ""
+    },
+    {
+      "Timestamp": "2026-12-10T11:30:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "F",
+      "FileName": "powershell.exe",
+      "AccountSid": "sid-F",
+      "LogonId": 88,
+      "ReportId": 506,
+      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-F.ps1",
+      "ProcessUniqueId": "proc-F",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": ""
+    },
+    {
+      "Timestamp": "2026-12-10T11:30:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "G",
+      "FileName": "powershell.exe",
+      "AccountSid": "sid-G",
+      "LogonId": 88,
+      "ReportId": 507,
+      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-G.ps1",
+      "ProcessUniqueId": "proc-G",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": ""
+    },
+    {
+      "Timestamp": "2026-12-10T11:30:00Z",
+      "ActionType": "ProcessCreated",
+      "DeviceId": "H",
+      "FileName": "powershell.exe",
+      "AccountSid": "sid-H",
+      "LogonId": 88,
+      "ReportId": 508,
+      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-H.ps1",
+      "ProcessUniqueId": "proc-H",
+      "InitiatingProcessUniqueId": "",
+      "SHA1": ""
+    }
+  ]
+}

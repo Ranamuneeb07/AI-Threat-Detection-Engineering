@@ -1,0 +1,37 @@
+{
+  "clock": "2026-12-10T12:00:00Z",
+  "fields": {
+    "DeviceProcessEvents": {
+      "Timestamp": "datetime",
+      "DeviceId": "string",
+      "DeviceName": "string",
+      "AccountSid": "string",
+      "ActionType": "string",
+      "FileName": "string",
+      "ProcessCommandLine": "string",
+      "ProcessUniqueId": "string",
+      "InitiatingProcessUniqueId": "string",
+      "InitiatingProcessFileName": "string",
+      "ReportId": "long"
+    },
+    "DeviceNetworkInfo": {
+      "Timestamp": "datetime",
+      "DeviceId": "string",
+      "IPAddresses": "string"
+    },
+    "DeviceLogonEvents": {
+      "Timestamp": "datetime",
+      "DeviceId": "string",
+      "DeviceName": "string",
+      "RemoteIP": "string",
+      "AccountSid": "string",
+      "ActionType": "string",
+      "LogonType": "string",
+      "ReportId": "long"
+    }
+  },
+  "settings": {},
+  "final": "sources\n| join kind=inner",
+  "caseKey": "Source",
+  "detail": "strcat(format_datetime(Timestamp,\"HH:mm\"),\" \",array_length(TargetIDs),\" \",DeviceId)"
+}

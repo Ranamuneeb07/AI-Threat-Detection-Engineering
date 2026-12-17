@@ -1,0 +1,276 @@
+{
+  "DeviceProcessEvents": [
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "DeviceId": "A",
+      "DeviceName": "station-A",
+      "AccountSid": "sid-A",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install pt-root@1.0.0",
+      "ProcessUniqueId": "root-A",
+      "InitiatingProcessUniqueId": "top",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1000
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "DeviceId": "A",
+      "DeviceName": "station-A",
+      "AccountSid": "sid-A",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install -g pt-tool@2.0.0",
+      "ProcessUniqueId": "tool-A",
+      "InitiatingProcessUniqueId": "root-A",
+      "InitiatingProcessFileName": "node.exe",
+      "ReportId": 1001
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "DeviceId": "B",
+      "DeviceName": "station-B",
+      "AccountSid": "sid-B",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install pt-root@1.0.0",
+      "ProcessUniqueId": "root-B",
+      "InitiatingProcessUniqueId": "top",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1002
+    },
+    {
+      "Timestamp": "2026-12-10T11:21:00Z",
+      "DeviceId": "B",
+      "DeviceName": "station-B",
+      "AccountSid": "sid-B",
+      "ActionType": "ProcessCreated",
+      "FileName": "cmd.exe",
+      "ProcessCommandLine": "[fixture] shell",
+      "ProcessUniqueId": "bridge-B",
+      "InitiatingProcessUniqueId": "root-B",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1003
+    },
+    {
+      "Timestamp": "2026-12-10T11:30:00Z",
+      "DeviceId": "B",
+      "DeviceName": "station-B",
+      "AccountSid": "sid-B",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install -g pt-tool@2.0.0",
+      "ProcessUniqueId": "tool-B",
+      "InitiatingProcessUniqueId": "bridge-B",
+      "InitiatingProcessFileName": "cmd.exe",
+      "ReportId": 1004
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "DeviceId": "C",
+      "DeviceName": "station-C",
+      "AccountSid": "sid-C",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install pt-root@1.0.0",
+      "ProcessUniqueId": "root-C",
+      "InitiatingProcessUniqueId": "top",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1005
+    },
+    {
+      "Timestamp": "2026-12-10T11:31:00Z",
+      "DeviceId": "C",
+      "DeviceName": "station-C",
+      "AccountSid": "sid-C",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install -g pt-tool@2.0.0",
+      "ProcessUniqueId": "tool-C",
+      "InitiatingProcessUniqueId": "root-C",
+      "InitiatingProcessFileName": "node.exe",
+      "ReportId": 1006
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "DeviceId": "D",
+      "DeviceName": "station-D",
+      "AccountSid": "sid-D",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install pt-root@1.0.0",
+      "ProcessUniqueId": "root-D",
+      "InitiatingProcessUniqueId": "top",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1007
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "DeviceId": "D",
+      "DeviceName": "station-D",
+      "AccountSid": "sid-D",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install pt-tool@2.0.0",
+      "ProcessUniqueId": "tool-D",
+      "InitiatingProcessUniqueId": "root-D",
+      "InitiatingProcessFileName": "node.exe",
+      "ReportId": 1008
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "DeviceId": "E",
+      "DeviceName": "station-E",
+      "AccountSid": "sid-E",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install pt-root@1.0.0",
+      "ProcessUniqueId": "root-E",
+      "InitiatingProcessUniqueId": "top",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1009
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "DeviceId": "E",
+      "DeviceName": "station-E",
+      "AccountSid": "sid-E",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install -g pt-tool@2.0.0",
+      "ProcessUniqueId": "tool-E",
+      "InitiatingProcessUniqueId": "unrelated",
+      "InitiatingProcessFileName": "node.exe",
+      "ReportId": 1010
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "DeviceId": "F",
+      "DeviceName": "station-F",
+      "AccountSid": "sid-F",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install pt-root@1.0.0",
+      "ProcessUniqueId": "root-F",
+      "InitiatingProcessUniqueId": "top",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1011
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "DeviceId": "F",
+      "DeviceName": "station-F",
+      "AccountSid": "sid-F",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install -g pt-ok@2.0.0",
+      "ProcessUniqueId": "tool-F",
+      "InitiatingProcessUniqueId": "root-F",
+      "InitiatingProcessFileName": "node.exe",
+      "ReportId": 1012
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "DeviceId": "G",
+      "DeviceName": "station-G",
+      "AccountSid": "sid-G",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install pt-root@1.0.0",
+      "ProcessUniqueId": "root-G",
+      "InitiatingProcessUniqueId": "top",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1013
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "DeviceId": "G",
+      "DeviceName": "station-G",
+      "AccountSid": "sid-G",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install -g pt-tool@2.0.0",
+      "ProcessUniqueId": "tool-G",
+      "InitiatingProcessUniqueId": "root-G",
+      "InitiatingProcessFileName": "node.exe",
+      "ReportId": 1014
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "DeviceId": "H",
+      "DeviceName": "station-H",
+      "AccountSid": "sid-H",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install pt-root@1.0.0",
+      "ProcessUniqueId": "root-H",
+      "InitiatingProcessUniqueId": "top",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1015
+    },
+    {
+      "Timestamp": "2026-12-10T11:25:00Z",
+      "DeviceId": "H",
+      "DeviceName": "station-H",
+      "AccountSid": "sid-H",
+      "ActionType": "ProcessCreated",
+      "FileName": "node.exe",
+      "ProcessCommandLine": "[fixture] npm-cli.js install -g pt-tool@2.0.0",
+      "ProcessUniqueId": "tool-H",
+      "InitiatingProcessUniqueId": "root-H",
+      "InitiatingProcessFileName": "node.exe",
+      "ReportId": 1016
+    }
+  ],
+  "DeviceFileEvents": [
+    {
+      "Timestamp": "2026-12-10T11:26:00Z",
+      "DeviceId": "A",
+      "FileName": "package.json",
+      "InitiatingProcessUniqueId": "tool-A",
+      "ActionType": "FileCreated"
+    },
+    {
+      "Timestamp": "2026-12-10T11:40:00Z",
+      "DeviceId": "B",
+      "FileName": "package.json",
+      "InitiatingProcessUniqueId": "tool-B",
+      "ActionType": "FileCreated"
+    },
+    {
+      "Timestamp": "2026-12-10T11:32:00Z",
+      "DeviceId": "C",
+      "FileName": "package.json",
+      "InitiatingProcessUniqueId": "tool-C",
+      "ActionType": "FileCreated"
+    },
+    {
+      "Timestamp": "2026-12-10T11:26:00Z",
+      "DeviceId": "D",
+      "FileName": "package.json",
+      "InitiatingProcessUniqueId": "tool-D",
+      "ActionType": "FileCreated"
+    },
+    {
+      "Timestamp": "2026-12-10T11:26:00Z",
+      "DeviceId": "E",
+      "FileName": "package.json",
+      "InitiatingProcessUniqueId": "tool-E",
+      "ActionType": "FileCreated"
+    },
+    {
+      "Timestamp": "2026-12-10T11:26:00Z",
+      "DeviceId": "F",
+      "FileName": "package.json",
+      "InitiatingProcessUniqueId": "tool-F",
+      "ActionType": "FileCreated"
+    },
+    {
+      "Timestamp": "2026-12-10T11:36:00Z",
+      "DeviceId": "H",
+      "FileName": "package.json",
+      "InitiatingProcessUniqueId": "tool-H",
+      "ActionType": "FileCreated"
+    }
+  ]
+}

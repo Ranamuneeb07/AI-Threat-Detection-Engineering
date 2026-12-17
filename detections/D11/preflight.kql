@@ -1,0 +1,4 @@
+AzureMetrics
+| where TimeGenerated > ago(2d) and MetricName =~ "AzureOpenAIRequests"
+| summarize Rows=count(), Populated=countif(isnotnull(Total)),
+    Latest=max(TimeGenerated) by _ResourceId, TimeGrain

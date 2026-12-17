@@ -1,0 +1,165 @@
+{
+  "D01": {
+    "platform": "Microsoft Sentinel Logs",
+    "tables": [
+      "SigninLogs",
+      "AADNonInteractiveUserSignInLogs"
+    ],
+    "rows": 4,
+    "priority": "P1",
+    "techniques": [
+      "T1528"
+    ],
+    "severity": "Medium"
+  },
+  "D02": {
+    "platform": "Microsoft Sentinel Logs",
+    "tables": [
+      "AADNonInteractiveUserSignInLogs",
+      "OfficeActivity"
+    ],
+    "rows": 2,
+    "priority": "P1",
+    "techniques": [
+      "T1078.004",
+      "T1114.002"
+    ],
+    "severity": "Medium"
+  },
+  "D03": {
+    "platform": "Microsoft Sentinel Logs",
+    "tables": [
+      "OfficeActivity"
+    ],
+    "rows": 4,
+    "priority": "P1",
+    "techniques": [
+      "T1114.003"
+    ],
+    "severity": "Medium"
+  },
+  "D04": {
+    "platform": "Defender XDR Advanced Hunting",
+    "tables": [
+      "DeviceFileEvents",
+      "DeviceLogonEvents",
+      "DeviceProcessEvents"
+    ],
+    "rows": 6,
+    "priority": "P1",
+    "techniques": [
+      "T1547.001",
+      "T1195.002"
+    ],
+    "severity": "Medium"
+  },
+  "D05": {
+    "platform": "Defender XDR Advanced Hunting",
+    "tables": [
+      "AlertInfo",
+      "AlertEvidence",
+      "DeviceProcessEvents",
+      "DeviceNetworkEvents"
+    ],
+    "rows": 3,
+    "priority": "P1",
+    "techniques": [
+      "T1041"
+    ],
+    "severity": "High"
+  },
+  "D06": {
+    "platform": "Defender XDR Advanced Hunting",
+    "tables": [
+      "DeviceProcessEvents",
+      "DeviceFileEvents"
+    ],
+    "rows": 4,
+    "priority": "P2",
+    "techniques": [
+      "T1195.001"
+    ],
+    "severity": "Medium"
+  },
+  "D07": {
+    "platform": "Defender XDR Advanced Hunting",
+    "tables": [
+      "DeviceProcessEvents"
+    ],
+    "rows": 4,
+    "priority": "P2",
+    "techniques": [
+      "T1033",
+      "T1087",
+      "T1069",
+      "T1082",
+      "T1016"
+    ],
+    "severity": "Medium"
+  },
+  "D08": {
+    "platform": "Defender XDR Advanced Hunting",
+    "tables": [
+      "DeviceProcessEvents",
+      "DeviceNetworkInfo",
+      "DeviceLogonEvents"
+    ],
+    "rows": 2,
+    "priority": "P2",
+    "techniques": [
+      "T1021",
+      "T1078.002"
+    ],
+    "severity": "High"
+  },
+  "D09": {
+    "platform": "Microsoft Sentinel Logs",
+    "tables": [
+      "AuditLogs"
+    ],
+    "rows": 5,
+    "priority": "P2",
+    "techniques": [
+      "T1098.003"
+    ],
+    "severity": "Medium"
+  },
+  "D10": {
+    "platform": "Microsoft Sentinel Logs",
+    "tables": [
+      "AZKVAuditLogs"
+    ],
+    "rows": 3,
+    "priority": "P2",
+    "techniques": [
+      "T1555.006"
+    ],
+    "severity": "High"
+  },
+  "D11": {
+    "platform": "Microsoft Sentinel Logs",
+    "tables": [
+      "AzureMetrics"
+    ],
+    "rows": 2,
+    "priority": "P3",
+    "techniques": [
+      "T1496.004"
+    ],
+    "severity": "Low"
+  },
+  "D12": {
+    "platform": "Microsoft Sentinel Logs",
+    "tables": [
+      "OfficeActivity",
+      "CommonSecurityLog"
+    ],
+    "rows": 3,
+    "priority": "P3",
+    "techniques": [
+      "T1530",
+      "T1567"
+    ],
+    "severity": "Informational"
+  }
+}

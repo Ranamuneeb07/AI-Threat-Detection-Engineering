@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "condition": "Three categories over four minutes with no history.",
+    "rows": 1,
+    "value": "11:04 3 3"
+  },
+  {
+    "case": "B",
+    "condition": "Third category appears at exactly five minutes.",
+    "rows": 1,
+    "value": "11:05 3 3"
+  },
+  {
+    "case": "C",
+    "condition": "Third category appears at six minutes.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "D",
+    "condition": "Third category belongs to another parent process.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "E",
+    "condition": "Three events cover only two categories.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "F",
+    "condition": "Each category appears on three earlier days.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "G",
+    "condition": "Only network has two previous days. The other two have three.",
+    "rows": 1,
+    "value": "11:04 3 1"
+  },
+  {
+    "case": "H",
+    "condition": "A fourth category appears at minute five.",
+    "rows": 1,
+    "value": "11:05 4 4"
+  }
+]

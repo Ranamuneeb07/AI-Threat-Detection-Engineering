@@ -1,0 +1,19 @@
+# Required telemetry and access
+
+[Schema snapshot](schema.json) records the 14 source tables, selected column names, types and Microsoft references checked during authoring. [Coverage](coverage.md) maps them to the queries. Confirm current schemas, licensing and availability in your tenant. Synthetic tables supply only selected fields.
+
+| Scope | Data source and entitlement | Verify before relying on it |
+|---|---|---|
+| D01, D02, D09 | [Entra ID connector](https://learn.microsoft.com/en-us/azure/sentinel/connect-azure-active-directory) for interactive and non-interactive user sign-ins or directory audits as listed. Confirm P1/P2 entitlement for sign-in ingestion. | Check GUIDs, success values, device-code label, user ASN and grant property shapes. A service-principal sign-in feed is a separate population. |
+| D02, D03, D12 | Microsoft 365 connector. Enable Exchange or SharePoint and OneDrive workloads as appropriate. Verify [mail access audit entitlement and coverage](https://learn.microsoft.com/en-us/purview/audit-log-investigate-accounts). | Compare a real authorized event with OfficeActivity. Inspect success labels, app IDs, accepted domains, object identifiers, file labels and actor aliases. A mailbox may have an owner different from its actor. |
+| D04–D08 | [Defender XDR Advanced Hunting](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview) with Defender for Endpoint coverage, licensed features and authorized device group visibility. D05 also needs Defender alert process evidence. | Verify onboarding, Windows process keys, user SID, device logons and endpoint network history. Each hunt names its own tables. [Incident sync and event streaming](https://learn.microsoft.com/en-us/azure/sentinel/connect-microsoft-365-defender) are distinct. These queries use native Timestamp. |
+| D10 | [Key Vault resource diagnostics](https://learn.microsoft.com/en-us/azure/key-vault/general/logging) with AuditEvent to a resource-specific Log Analytics destination. No connector ID is asserted in the template. | Verify AZKVAuditLogs, caller object ID, request path and HTTP status. Management-plane AzureActivity cannot establish reads. AzureDiagnostics requires a separate query. |
+| D11 | [Supported Azure OpenAI metric](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-metrics/microsoft-cognitiveservices-accounts-metrics) exported into AzureMetrics with one PT1M series and populated Total. | Check [export limitations](https://learn.microsoft.com/en-us/azure/azure-monitor/platform/diagnostic-settings), 29 days available, delivery delay, sparse data, clock and duplicates. Obtain separate gateway identity records. |
+| D12 | Gateway logs through [CEF via AMA](https://learn.microsoft.com/en-us/azure/sentinel/cef-syslog-ama-overview) into CommonSecurityLog plus the Microsoft 365 feed. | Require a documented success class, product, action, uploaded bytes, full UPN and exact destination host. A generic POST or allowed connection is insufficient. Map the optional machine ID only if identifiers are comparable. |
+
+## Read-only onboarding
+
+1. Set the portal time selector to the full preflight interval. Run the source probe and verify every other required input separately. Inspect schemas in the product and compare with the snapshot.
+2. Reconcile source IDs, timestamps and totals against an authorized sample. Measure the interval between event time and arrival, including a busy period. Missing data is a blocked test.
+3. Confirm enough history before enabling novelty tests. Check cross-tenant boundaries, VPN addresses, user aliases and actual casing. Store only redacted evidence IDs in the internal review.
+4. Estimate query cost and check for partial results. Keep high-volume self-joins scoped to an authorized cohort in both the active and historical branches.

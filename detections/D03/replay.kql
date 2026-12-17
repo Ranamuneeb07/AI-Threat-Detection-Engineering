@@ -1,0 +1,93 @@
+// D03 synthetic replay. Use a lab Logs editor. Never schedule this file.
+// Input rows contain inert strings only. To view raw matches replace the scoring block with ptHits.
+let ptOfficeActivity = datatable(
+    TimeGenerated:datetime,
+    OfficeTenantId:string,
+    OrganizationId:string,
+    OfficeWorkload:string,
+    Operation:string,
+    ResultStatus:string,
+    UserId:string,
+    ClientIP:string,
+    Client_IPAddress:string,
+    ClientAppId:string,
+    MailboxOwnerUPN:string,
+    OfficeId:string,
+    Parameters:string,
+    OfficeObjectId:string
+)[
+    datetime(2026-12-10T11:50:00Z), "lab", "", "Exchange", "New-InboxRule", "True", "a@lab.invalid", "192.0.2.10", "", "", "a@lab.invalid", "A", "[{\"Name\": \"ForwardTo\", \"Value\": \"red@outside.invalid\"}]", "",
+    datetime(2026-12-10T10:00:00Z), "lab", "", "Exchange", "Set-Mailbox", "True", "b@lab.invalid", "192.0.2.10", "", "", "b@lab.invalid", "B0", "[{\"Name\": \"ForwardingSmtpAddress\", \"Value\": \"red@outside.invalid\"}]", "",
+    datetime(2026-12-10T11:50:00Z), "lab", "", "Exchange", "Set-Mailbox", "True", "b@lab.invalid", "192.0.2.10", "", "", "b@lab.invalid", "B", "[{\"Name\": \"ForwardingSmtpAddress\", \"Value\": \"red@outside.invalid\"}]", "",
+    datetime(2026-12-10T11:50:00Z), "lab", "", "Exchange", "Set-InboxRule", "True", "c@lab.invalid", "192.0.2.10", "", "", "c@lab.invalid", "C", "[{\"Name\": \"ForwardTo\", \"Value\": \"team@lab.invalid\"}]", "",
+    datetime(2026-12-10T11:50:00Z), "lab", "", "Exchange", "Set-Mailbox", "True", "d@lab.invalid", "192.0.2.10", "", "", "d@lab.invalid", "D", "[{\"Name\": \"ForwardingAddress\", \"Value\": \"DirectoryAlias\"}]", "",
+    datetime(2026-12-10T11:50:00Z), "lab", "", "Exchange", "Set-InboxRule", "True", "e@lab.invalid", "192.0.2.10", "", "", "e@lab.invalid", "E", "[{\"Name\": \"ForwardTo\", \"Value\": \"red@outside.invalid\"}]", "",
+    datetime(2026-12-10T11:50:00Z), "lab", "", "Exchange", "Set-InboxRule", "Failed", "f@lab.invalid", "192.0.2.10", "", "", "f@lab.invalid", "F", "[{\"Name\": \"ForwardTo\", \"Value\": \"red@outside.invalid\"}]", "",
+    datetime(2026-12-10T11:50:00Z), "lab", "", "Exchange", "Set-InboxRule", "True", "g@lab.invalid", "192.0.2.10", "", "", "g@lab.invalid", "G", "[{\"Name\": \"ForwardTo\", \"Value\": \"\"}]", "",
+    datetime(2026-12-10T11:50:00Z), "lab", "", "Exchange", "Set-InboxRule", "True", "h@lab.invalid", "192.0.2.10", "", "", "h@lab.invalid", "H", "[{\"Name\": \"RedirectTo\", \"Value\": \"team@lab.invalid; red@outside.invalid\"}]", ""
+];
+// DETECTION UNDER TEST
+let stopAt = datetime(2026-12-10T12:00:00Z);
+let domains = dynamic(["lab.invalid"]);
+let approved = dynamic(["lab|e@lab.invalid|red@outside.invalid"]);
+let changes = ptOfficeActivity
+| where TimeGenerated > stopAt - 7d and TimeGenerated <= stopAt
+| where OfficeWorkload =~ "Exchange"
+| where Operation in~ ("New-InboxRule", "Set-InboxRule", "Set-Mailbox")
+| where ResultStatus in~ ("True", "Succeeded", "Success")
+| extend Org=tolower(coalesce(OfficeTenantId, OrganizationId)),
+    Actor=tolower(UserId)
+| extend Target=tolower(coalesce(MailboxOwnerUPN, OfficeObjectId))
+| mv-expand P=parse_json(Parameters)
+| where tostring(P.Name) in~ ("ForwardTo", "RedirectTo",
+    "ForwardAsAttachmentTo", "ForwardingSmtpAddress", "ForwardingAddress")
+| extend Raw=tolower(tostring(P.Value)), Setting=tostring(P.Name)
+| where Raw !in ("", "null", "[]", "{}", "false")
+| extend Hits=extract_all(@"([a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,63})", Raw)
+| mv-expand Recipient=iff(coalesce(array_length(Hits),0)==0,
+    dynamic(["unresolved"]), Hits) to typeof(string)
+| extend Domain=tostring(split(Recipient, "@")[1])
+| where not(set_has_element(domains, Domain))
+| extend Route=strcat(Org, "|", Target, "|", Recipient)
+| where Recipient == "unresolved" or isempty(Target) or isempty(Org)
+    or not(set_has_element(approved, Route))
+| project TimeGenerated, Actor, Org, Target, Operation, Setting,
+    Recipient, Route, ClientIP, OfficeId;
+let previous = changes
+| where TimeGenerated <= stopAt - 2h
+| summarize Earlier=max(TimeGenerated) by Route;
+let ptHits = changes
+| where TimeGenerated > stopAt - 2h
+| join kind=leftouter (previous) on Route
+| extend Status=case(Recipient=="unresolved" or isempty(Target)
+    or isempty(Org), "Resolve manually",
+    array_length(domains)==0 or set_has_element(domains, "example.invalid"), "Configure domains",
+    isnull(Earlier), "New external route", "Repeated external change")
+| project TimeGenerated, Status, Actor, Target, Org, Operation,
+    Setting, Recipient, ClientIP, OfficeId, Earlier, Route;
+// SCORING BLOCK
+let ptExpected = datatable(
+    Test:string,
+    ExpectedRows:long,
+    Expected:string
+)[
+    "A", 1, "New external route red@outside.invalid",
+    "B", 1, "Repeated external change red@outside.invalid",
+    "C", 0, "NONE",
+    "D", 1, "Resolve manually unresolved",
+    "E", 0, "NONE",
+    "F", 0, "NONE",
+    "G", 0, "NONE",
+    "H", 1, "New external route red@outside.invalid"
+];
+let ptMeasured = ptHits
+| project ActualTest=OfficeId, Detail=strcat(Status," ",Recipient)
+| summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
+| extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
+ptExpected
+| join kind=fullouter (ptMeasured) on $left.Test == $right.ActualTest
+| extend Scenario=coalesce(Test,ActualTest), ActualRows=coalesce(ActualRows,long(0)),
+    Observed=coalesce(Observed,"NONE")
+| extend Verdict=iff(isnotempty(Test) and ExpectedRows==ActualRows and Expected==Observed,"PASS","FAIL")
+| project Detection="D03", Scenario, Verdict, ExpectedRows, ActualRows, Expected, Observed
+| order by Scenario asc

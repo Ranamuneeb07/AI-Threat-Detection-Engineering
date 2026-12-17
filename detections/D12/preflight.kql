@@ -1,0 +1,5 @@
+CommonSecurityLog
+| where TimeGenerated > ago(1d) and SentBytes > 0
+| summarize Rows=count(), Users=countif(SourceUserName contains "@")
+    by DeviceProduct, DeviceEventClassID, DeviceAction
+| top 20 by Rows desc

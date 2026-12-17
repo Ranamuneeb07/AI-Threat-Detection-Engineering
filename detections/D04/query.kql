@@ -1,0 +1,56 @@
+let stopAt = now();
+let cutoff = stopAt - 25h;
+let writers = dynamic(["deutzupdatetool.exe"]); // add local updater names
+let links = datatable(DeviceId:string, PathKey:string, VerifiedTarget:string)
+[]; // optional verified shortcut mappings, paths in lowercase
+let writes = DeviceFileEvents
+| where Timestamp > cutoff - 14d and Timestamp <= stopAt
+| where ActionType in~ ("FileCreated","FileModified","FileRenamed")
+| where InitiatingProcessFileName in~ (writers)
+| where FolderPath has "Startup"
+| where FileName matches regex @"(?i)\.(ps1|vbs|vbe|js|jse|cmd|bat|wsf|lnk)$"
+| extend F=tolower(FileName), Dir=tolower(FolderPath)
+| extend PathKey=iff(Dir endswith strcat("\\", F), Dir,
+    strcat(trim_end(@"\\+", Dir), "\\", F))
+| where PathKey contains @"\start menu\programs\startup\"
+    or PathKey contains @"\scripts\startup\"
+| project DeviceId, DeviceName, WriteTime=Timestamp, WriteReport=ReportId,
+    Writer=tolower(InitiatingProcessFileName), F, PathKey;
+let prior = writes
+| where WriteTime <= cutoff
+| summarize Fleet=make_set(DeviceId,3) by Writer, F;
+let recent = materialize(writes
+| where WriteTime > cutoff
+| join kind=leftouter (prior) on Writer, F
+| where coalesce(array_length(Fleet),0) <= 2
+| join kind=leftouter (links) on DeviceId, PathKey
+| extend ScriptPath=iff(F endswith ".lnk", VerifiedTarget, PathKey));
+let sessions = DeviceLogonEvents
+| where Timestamp > cutoff and Timestamp <= stopAt
+| where ActionType == "LogonSuccess"
+| where LogonType in~ ("Interactive","RemoteInteractive","CachedInteractive")
+| where isnotempty(AccountSid) and LogonId > 0
+| project DeviceId, AccountSid, LogonId, SignedIn=Timestamp;
+let runs = DeviceProcessEvents
+| where Timestamp > cutoff and Timestamp <= stopAt
+| where ActionType == "ProcessCreated"
+| where FileName in~ ("powershell.exe","pwsh.exe","wscript.exe",
+    "cscript.exe","cmd.exe","mshta.exe")
+| project DeviceId, AccountSid, LogonId, RunTime=Timestamp,
+    RunReport=ReportId, HostExe=FileName, Cmd=tolower(ProcessCommandLine)
+| join kind=inner (sessions) on DeviceId, AccountSid, LogonId
+| where RunTime between (SignedIn .. SignedIn + 10m);
+let matched = recent
+| where isnotempty(ScriptPath)
+| join kind=inner (runs) on DeviceId
+| where SignedIn between (WriteTime .. WriteTime + 24h)
+| where RunTime <= WriteTime + 24h and Cmd contains ScriptPath
+| summarize arg_min(RunTime, RunReport, AccountSid, HostExe, SignedIn)
+    by DeviceId, WriteTime, WriteReport, PathKey;
+recent
+| join kind=leftouter (matched) on DeviceId, WriteTime, WriteReport, PathKey
+| where WriteTime > stopAt - 1h or RunTime > stopAt - 1h
+| extend Finding=case(isnotnull(RunTime),"Path seen at logon",
+    isempty(ScriptPath),"Resolve shortcut","Write only")
+| project Timestamp=WriteTime, ReportId=WriteReport, DeviceId, DeviceName,
+    Finding, Writer, PathKey, SignedIn, RunTime, AccountSid, HostExe, RunReport

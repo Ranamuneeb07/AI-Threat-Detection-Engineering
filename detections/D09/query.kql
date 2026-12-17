@@ -1,0 +1,40 @@
+let stopAt = now();
+let approved = dynamic([]); // tenant|target ID|operation|permission, lowercase
+let rx = @"([a-z0-9_.-]+)";
+let watched = dynamic(["mail.read","mail.readwrite","mail.send",
+    "mail.read.shared","mail.readwrite.shared","mail.send.shared",
+    "files.read","files.read.all","files.readwrite","files.readwrite.all",
+    "sites.read.all","sites.readwrite.all","sites.fullcontrol.all"]);
+AuditLogs
+| where TimeGenerated > stopAt - 1h and TimeGenerated <= stopAt
+| where Result =~ "success"
+| where OperationName in~ ("Consent to application",
+    "Add delegated permission grant",
+    "Add app role assignment to service principal")
+| extend Actor=coalesce(tostring(InitiatedBy.user.userPrincipalName),
+    tostring(InitiatedBy.app.servicePrincipalId),Identity)
+| mv-expand Target=TargetResources
+| extend TargetId=tolower(tostring(Target.id)),
+    TargetName=tostring(Target.displayName), TargetType=tostring(Target.type)
+| mv-expand Prop=Target.modifiedProperties
+| extend Field=tolower(tostring(Prop.displayName)),
+    Before=tolower(tostring(Prop.oldValue)),
+    After=tolower(tostring(Prop.newValue))
+| where Field in ("approle.value","delegatedpermissiongrant.scope",
+    "consentaction.permissions","oauth2permissiongrant.scope")
+| extend OldSet=coalesce(extract_all(rx,Before),dynamic([])),
+    NewSet=coalesce(extract_all(rx,After),dynamic([]))
+| mv-expand Permission=set_difference(NewSet,OldSet) to typeof(string)
+| where set_has_element(watched, Permission)
+| extend GrantKey=tolower(strcat(AADTenantId,"|",TargetId,"|",
+    OperationName,"|",Permission))
+| where isempty(TargetId) or isempty(AADTenantId)
+    or not(set_has_element(approved, GrantKey))
+| summarize FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
+    Actors=make_set(Actor,20), EventIDs=make_set(Id,50),
+    Correlations=make_set(CorrelationId,50)
+    by AADTenantId, TargetId, TargetName, TargetType, OperationName,
+       Permission, GrantKey
+| project TimeGenerated=LastSeen, FirstSeen, AADTenantId, TargetId,
+    TargetName, TargetType, Permission, OperationName, Actors,
+    EventIDs, Correlations, GrantKey

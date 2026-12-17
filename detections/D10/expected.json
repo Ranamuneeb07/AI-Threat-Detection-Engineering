@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "condition": "Five distinct names over eight minutes.",
+    "rows": 1,
+    "value": "11:20 11:28 5"
+  },
+  {
+    "case": "B",
+    "condition": "Five names within exactly ten minutes.",
+    "rows": 1,
+    "value": "11:20 11:30 5"
+  },
+  {
+    "case": "C",
+    "condition": "Fifth name arrives at minute 11.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "D",
+    "condition": "Five different versions of one secret.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "E",
+    "condition": "A successful read by the same caller on the same vault at 10:00.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "F",
+    "condition": "The fifth request returns HTTP 403.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "G",
+    "condition": "Five reads have no usable caller ID.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "H",
+    "condition": "Same caller has a prior read on a different vault.",
+    "rows": 1,
+    "value": "11:20 11:28 5"
+  }
+]

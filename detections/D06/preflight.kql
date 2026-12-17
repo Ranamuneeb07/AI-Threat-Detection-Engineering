@@ -1,0 +1,5 @@
+DeviceProcessEvents
+| where Timestamp > ago(7d) and ProcessCommandLine contains "npm-cli.js"
+| summarize Events=count(), Keyed=countif(isnotempty(ProcessUniqueId)
+    and isnotempty(InitiatingProcessUniqueId)) by FileName,
+    InitiatingProcessFileName

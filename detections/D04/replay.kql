@@ -1,0 +1,147 @@
+// D04 synthetic replay. Use a lab Logs editor. Never schedule this file.
+// Input rows contain inert strings only. To view raw matches replace the scoring block with ptHits.
+let ptDeviceFileEvents = datatable(
+    Timestamp:datetime,
+    ActionType:string,
+    InitiatingProcessFileName:string,
+    FolderPath:string,
+    FileName:string,
+    DeviceId:string,
+    DeviceName:string,
+    ReportId:long
+)[
+    datetime(2026-12-10T11:20:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-A.ps1", "A", "host-A", 401,
+    datetime(2026-12-08T12:00:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-B.ps1", "prior-0", "historical", 1020,
+    datetime(2026-12-08T12:00:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-B.ps1", "prior-1", "historical", 1021,
+    datetime(2026-12-10T11:20:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-B.ps1", "B", "host-B", 402,
+    datetime(2026-12-10T11:20:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-C.ps1", "C", "host-C", 403,
+    datetime(2026-12-10T11:20:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-D.ps1", "D", "host-D", 404,
+    datetime(2026-12-10T11:20:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-E.lnk", "E", "host-E", 405,
+    datetime(2026-12-09T11:30:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-F.ps1", "F", "host-F", 406,
+    datetime(2026-12-08T12:00:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-G.ps1", "prior-0", "historical", 1070,
+    datetime(2026-12-08T12:00:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-G.ps1", "prior-1", "historical", 1071,
+    datetime(2026-12-08T12:00:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-G.ps1", "prior-2", "historical", 1072,
+    datetime(2026-12-10T11:20:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-G.ps1", "G", "host-G", 407,
+    datetime(2026-12-09T11:29:00Z), "FileCreated", "lab-updater.exe", "C:\\PT\\Start Menu\\Programs\\Startup", "sample-H.ps1", "H", "host-H", 408
+];
+let ptDeviceLogonEvents = datatable(
+    Timestamp:datetime,
+    ActionType:string,
+    LogonType:string,
+    AccountSid:string,
+    LogonId:long,
+    DeviceId:string
+)[
+    datetime(2026-12-10T11:25:00Z), "LogonSuccess", "Interactive", "sid-A", 88, "A",
+    datetime(2026-12-10T11:25:00Z), "LogonSuccess", "Interactive", "sid-B", 88, "B",
+    datetime(2026-12-10T11:25:00Z), "LogonSuccess", "Interactive", "sid-C", 88, "C",
+    datetime(2026-12-10T11:25:00Z), "LogonSuccess", "Interactive", "sid-D", 88, "D",
+    datetime(2026-12-10T11:25:00Z), "LogonSuccess", "Interactive", "sid-E", 88, "E",
+    datetime(2026-12-10T11:25:00Z), "LogonSuccess", "Interactive", "sid-F", 88, "F",
+    datetime(2026-12-10T11:25:00Z), "LogonSuccess", "Interactive", "sid-G", 88, "G",
+    datetime(2026-12-10T11:25:00Z), "LogonSuccess", "Interactive", "sid-H", 88, "H"
+];
+let ptDeviceProcessEvents = datatable(
+    Timestamp:datetime,
+    ActionType:string,
+    DeviceId:string,
+    FileName:string,
+    AccountSid:string,
+    LogonId:long,
+    ReportId:long,
+    ProcessCommandLine:string,
+    ProcessUniqueId:string,
+    InitiatingProcessUniqueId:string,
+    SHA1:string
+)[
+    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "A", "powershell.exe", "sid-A", 88, 501, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-A.ps1", "proc-A", "", "",
+    datetime(2026-12-10T11:35:00Z), "ProcessCreated", "B", "powershell.exe", "sid-B", 88, 502, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-B.ps1", "proc-B", "", "",
+    datetime(2026-12-10T11:36:00Z), "ProcessCreated", "C", "powershell.exe", "sid-C", 88, 503, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-C.ps1", "proc-C", "", "",
+    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "D", "powershell.exe", "sid-D", 89, 504, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-D.ps1", "proc-D", "", "",
+    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "F", "powershell.exe", "sid-F", 88, 506, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-F.ps1", "proc-F", "", "",
+    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "G", "powershell.exe", "sid-G", 88, 507, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-G.ps1", "proc-G", "", "",
+    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "H", "powershell.exe", "sid-H", 88, 508, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-H.ps1", "proc-H", "", ""
+];
+// DETECTION UNDER TEST
+let stopAt = datetime(2026-12-10T12:00:00Z);
+let cutoff = stopAt - 25h;
+let writers = dynamic(["lab-updater.exe"]);
+let links = datatable(DeviceId:string, PathKey:string, VerifiedTarget:string)
+[]; // optional verified shortcut mappings, paths in lowercase
+let writes = ptDeviceFileEvents
+| where Timestamp > cutoff - 14d and Timestamp <= stopAt
+| where ActionType in~ ("FileCreated","FileModified","FileRenamed")
+| where InitiatingProcessFileName in~ (writers)
+| where FolderPath has "Startup"
+| where FileName matches regex @"(?i)\.(ps1|vbs|vbe|js|jse|cmd|bat|wsf|lnk)$"
+| extend F=tolower(FileName), Dir=tolower(FolderPath)
+| extend PathKey=iff(Dir endswith strcat("\\", F), Dir,
+    strcat(trim_end(@"\\+", Dir), "\\", F))
+| where PathKey contains @"\start menu\programs\startup\"
+    or PathKey contains @"\scripts\startup\"
+| project DeviceId, DeviceName, WriteTime=Timestamp, WriteReport=ReportId,
+    Writer=tolower(InitiatingProcessFileName), F, PathKey;
+let prior = writes
+| where WriteTime <= cutoff
+| summarize Fleet=make_set(DeviceId,3) by Writer, F;
+let recent = materialize(writes
+| where WriteTime > cutoff
+| join kind=leftouter (prior) on Writer, F
+| where coalesce(array_length(Fleet),0) <= 2
+| join kind=leftouter (links) on DeviceId, PathKey
+| extend ScriptPath=iff(F endswith ".lnk", VerifiedTarget, PathKey));
+let sessions = ptDeviceLogonEvents
+| where Timestamp > cutoff and Timestamp <= stopAt
+| where ActionType == "LogonSuccess"
+| where LogonType in~ ("Interactive","RemoteInteractive","CachedInteractive")
+| where isnotempty(AccountSid) and LogonId > 0
+| project DeviceId, AccountSid, LogonId, SignedIn=Timestamp;
+let runs = ptDeviceProcessEvents
+| where Timestamp > cutoff and Timestamp <= stopAt
+| where ActionType == "ProcessCreated"
+| where FileName in~ ("powershell.exe","pwsh.exe","wscript.exe",
+    "cscript.exe","cmd.exe","mshta.exe")
+| project DeviceId, AccountSid, LogonId, RunTime=Timestamp,
+    RunReport=ReportId, HostExe=FileName, Cmd=tolower(ProcessCommandLine)
+| join kind=inner (sessions) on DeviceId, AccountSid, LogonId
+| where RunTime between (SignedIn .. SignedIn + 10m);
+let matched = recent
+| where isnotempty(ScriptPath)
+| join kind=inner (runs) on DeviceId
+| where SignedIn between (WriteTime .. WriteTime + 24h)
+| where RunTime <= WriteTime + 24h and Cmd contains ScriptPath
+| summarize arg_min(RunTime, RunReport, AccountSid, HostExe, SignedIn)
+    by DeviceId, WriteTime, WriteReport, PathKey;
+let ptHits = recent
+| join kind=leftouter (matched) on DeviceId, WriteTime, WriteReport, PathKey
+| where WriteTime > stopAt - 1h or RunTime > stopAt - 1h
+| extend Finding=case(isnotnull(RunTime),"Path seen at logon",
+    isempty(ScriptPath),"Resolve shortcut","Write only")
+| project Timestamp=WriteTime, ReportId=WriteReport, DeviceId, DeviceName,
+    Finding, Writer, PathKey, SignedIn, RunTime, AccountSid, HostExe, RunReport;
+// SCORING BLOCK
+let ptExpected = datatable(
+    Test:string,
+    ExpectedRows:long,
+    Expected:string
+)[
+    "A", 1, "Path seen at logon 11:30 401",
+    "B", 1, "Path seen at logon 11:35 402",
+    "C", 1, "Write only - 403",
+    "D", 1, "Write only - 404",
+    "E", 1, "Resolve shortcut - 405",
+    "F", 1, "Path seen at logon 11:30 406",
+    "G", 0, "NONE",
+    "H", 0, "NONE"
+];
+let ptMeasured = ptHits
+| project ActualTest=DeviceId, Detail=strcat(Finding," ",iff(isnull(RunTime),"-",format_datetime(RunTime,"HH:mm"))," ",ReportId)
+| summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
+| extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
+ptExpected
+| join kind=fullouter (ptMeasured) on $left.Test == $right.ActualTest
+| extend Scenario=coalesce(Test,ActualTest), ActualRows=coalesce(ActualRows,long(0)),
+    Observed=coalesce(Observed,"NONE")
+| extend Verdict=iff(isnotempty(Test) and ExpectedRows==ActualRows and Expected==Observed,"PASS","FAIL")
+| project Detection="D04", Scenario, Verdict, ExpectedRows, ActualRows, Expected, Observed
+| order by Scenario asc

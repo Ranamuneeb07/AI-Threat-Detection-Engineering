@@ -1,0 +1,177 @@
+// D08 synthetic replay. Use a lab Logs editor. Never schedule this file.
+// Input rows contain inert strings only. To view raw matches replace the scoring block with ptHits.
+let ptDeviceProcessEvents = datatable(
+    Timestamp:datetime,
+    DeviceId:string,
+    DeviceName:string,
+    AccountSid:string,
+    ActionType:string,
+    FileName:string,
+    ProcessCommandLine:string,
+    ProcessUniqueId:string,
+    InitiatingProcessUniqueId:string,
+    InitiatingProcessFileName:string,
+    ReportId:long
+)[
+    datetime(2026-12-10T10:56:00Z), "A", "station-A", "sid-A", "ProcessCreated", "whoami.exe", "[fixture]", "A-0", "tree-A", "pt-parent.exe", 1000,
+    datetime(2026-12-10T10:58:00Z), "A", "station-A", "sid-A", "ProcessCreated", "hostname.exe", "[fixture]", "A-1", "tree-A", "pt-parent.exe", 1001,
+    datetime(2026-12-10T11:00:00Z), "A", "station-A", "sid-A", "ProcessCreated", "ipconfig.exe", "[fixture]", "A-2", "tree-A", "pt-parent.exe", 1002,
+    datetime(2026-12-10T10:56:00Z), "B", "station-B", "sid-B", "ProcessCreated", "whoami.exe", "[fixture]", "B-0", "tree-B", "pt-parent.exe", 1003,
+    datetime(2026-12-10T10:58:00Z), "B", "station-B", "sid-B", "ProcessCreated", "hostname.exe", "[fixture]", "B-1", "tree-B", "pt-parent.exe", 1004,
+    datetime(2026-12-10T11:00:00Z), "B", "station-B", "sid-B", "ProcessCreated", "ipconfig.exe", "[fixture]", "B-2", "tree-B", "pt-parent.exe", 1005,
+    datetime(2026-12-10T10:56:00Z), "C", "station-C", "sid-C", "ProcessCreated", "whoami.exe", "[fixture]", "C-0", "tree-C", "pt-parent.exe", 1006,
+    datetime(2026-12-10T10:58:00Z), "C", "station-C", "sid-C", "ProcessCreated", "hostname.exe", "[fixture]", "C-1", "tree-C", "pt-parent.exe", 1007,
+    datetime(2026-12-10T11:00:00Z), "C", "station-C", "sid-C", "ProcessCreated", "ipconfig.exe", "[fixture]", "C-2", "tree-C", "pt-parent.exe", 1008,
+    datetime(2026-12-10T10:56:00Z), "D", "station-D", "sid-D", "ProcessCreated", "whoami.exe", "[fixture]", "D-0", "tree-D", "pt-parent.exe", 1009,
+    datetime(2026-12-10T10:58:00Z), "D", "station-D", "sid-D", "ProcessCreated", "hostname.exe", "[fixture]", "D-1", "tree-D", "pt-parent.exe", 1010,
+    datetime(2026-12-10T11:00:00Z), "D", "station-D", "sid-D", "ProcessCreated", "ipconfig.exe", "[fixture]", "D-2", "tree-D", "pt-parent.exe", 1011,
+    datetime(2026-12-10T10:56:00Z), "E", "station-E", "sid-E", "ProcessCreated", "whoami.exe", "[fixture]", "E-0", "tree-E", "pt-parent.exe", 1012,
+    datetime(2026-12-10T10:58:00Z), "E", "station-E", "sid-E", "ProcessCreated", "hostname.exe", "[fixture]", "E-1", "tree-E", "pt-parent.exe", 1013,
+    datetime(2026-12-10T11:00:00Z), "E", "station-E", "sid-E", "ProcessCreated", "ipconfig.exe", "[fixture]", "E-2", "tree-E", "pt-parent.exe", 1014,
+    datetime(2026-12-10T10:56:00Z), "F", "station-F", "sid-F", "ProcessCreated", "whoami.exe", "[fixture]", "F-0", "tree-F", "pt-parent.exe", 1015,
+    datetime(2026-12-10T10:58:00Z), "F", "station-F", "sid-F", "ProcessCreated", "hostname.exe", "[fixture]", "F-1", "tree-F", "pt-parent.exe", 1016,
+    datetime(2026-12-10T11:00:00Z), "F", "station-F", "sid-F", "ProcessCreated", "ipconfig.exe", "[fixture]", "F-2", "tree-F", "pt-parent.exe", 1017,
+    datetime(2026-12-10T10:56:00Z), "G", "station-G", "sid-G", "ProcessCreated", "whoami.exe", "[fixture]", "G-0", "tree-G", "pt-parent.exe", 1018,
+    datetime(2026-12-10T10:58:00Z), "G", "station-G", "sid-G", "ProcessCreated", "hostname.exe", "[fixture]", "G-1", "tree-G", "pt-parent.exe", 1019,
+    datetime(2026-12-10T11:00:00Z), "G", "station-G", "sid-G", "ProcessCreated", "ipconfig.exe", "[fixture]", "G-2", "tree-G", "pt-parent.exe", 1020,
+    datetime(2026-12-10T10:56:00Z), "H", "station-H", "sid-H", "ProcessCreated", "whoami.exe", "[fixture]", "H-0", "tree-H", "pt-parent.exe", 1021,
+    datetime(2026-12-10T10:58:00Z), "H", "station-H", "sid-H", "ProcessCreated", "hostname.exe", "[fixture]", "H-1", "tree-H", "pt-parent.exe", 1022
+];
+let ptDeviceNetworkInfo = datatable(
+    Timestamp:datetime,
+    DeviceId:string,
+    IPAddresses:string
+)[
+    datetime(2026-12-10T10:55:00Z), "A", "[{\"IPAddress\": \"192.0.2.1\"}]",
+    datetime(2026-12-10T09:20:00Z), "B", "[{\"IPAddress\": \"192.0.2.2\"}]",
+    datetime(2026-12-10T10:55:00Z), "C", "[{\"IPAddress\": \"192.0.2.3\"}]",
+    datetime(2026-12-10T10:55:00Z), "D", "[{\"IPAddress\": \"192.0.2.4\"}]",
+    datetime(2026-12-10T10:55:00Z), "E", "[{\"IPAddress\": \"192.0.2.5\"}]",
+    datetime(2026-12-10T10:55:00Z), "F", "[{\"IPAddress\": \"192.0.2.6\"}]",
+    datetime(2026-12-10T09:11:00Z), "G", "[{\"IPAddress\": \"192.0.2.7\"}]",
+    datetime(2026-12-10T10:55:00Z), "H", "[{\"IPAddress\": \"192.0.2.8\"}]"
+];
+let ptDeviceLogonEvents = datatable(
+    Timestamp:datetime,
+    DeviceId:string,
+    DeviceName:string,
+    RemoteIP:string,
+    AccountSid:string,
+    ActionType:string,
+    LogonType:string,
+    ReportId:long
+)[
+    datetime(2026-12-10T11:05:00Z), "A1", "dest-A1", "192.0.2.1", "sid-A", "LogonSuccess", "Network", 810,
+    datetime(2026-12-10T11:12:00Z), "A2", "dest-A2", "192.0.2.1", "sid-A", "LogonSuccess", "RemoteInteractive", 811,
+    datetime(2026-12-10T11:05:00Z), "B1", "dest-B1", "192.0.2.2", "sid-B", "LogonSuccess", "Network", 820,
+    datetime(2026-12-10T11:20:00Z), "B2", "dest-B2", "192.0.2.2", "sid-B", "LogonSuccess", "RemoteInteractive", 821,
+    datetime(2026-12-10T11:05:00Z), "C1", "dest-C1", "192.0.2.3", "sid-C", "LogonSuccess", "Network", 830,
+    datetime(2026-12-10T11:21:00Z), "C2", "dest-C2", "192.0.2.3", "sid-C", "LogonSuccess", "RemoteInteractive", 831,
+    datetime(2026-12-10T11:05:00Z), "D1", "dest-D1", "192.0.2.4", "sid-D", "LogonSuccess", "Network", 840,
+    datetime(2026-12-10T11:12:00Z), "D1", "dest-D1", "192.0.2.4", "sid-D", "LogonSuccess", "RemoteInteractive", 841,
+    datetime(2026-12-10T11:05:00Z), "E1", "dest-E1", "192.0.2.5", "sid-E", "LogonSuccess", "Network", 850,
+    datetime(2026-12-10T11:12:00Z), "E2", "dest-E2", "192.0.2.5", "sid-E", "LogonSuccess", "RemoteInteractive", 851,
+    datetime(2026-12-10T10:30:00Z), "E2", "dest-E2", "192.0.2.5", "sid-E", "LogonSuccess", "Network", 852,
+    datetime(2026-12-10T11:05:00Z), "F1", "dest-F1", "192.0.2.6", "sid-F", "LogonSuccess", "Network", 860,
+    datetime(2026-12-10T11:12:00Z), "F2", "dest-F2", "192.0.2.6", "wrong", "LogonSuccess", "RemoteInteractive", 861,
+    datetime(2026-12-10T11:05:00Z), "G1", "dest-G1", "192.0.2.7", "sid-G", "LogonSuccess", "Network", 870,
+    datetime(2026-12-10T11:12:00Z), "G2", "dest-G2", "192.0.2.7", "sid-G", "LogonSuccess", "RemoteInteractive", 871,
+    datetime(2026-12-10T11:05:00Z), "H1", "dest-H1", "192.0.2.8", "sid-H", "LogonSuccess", "Network", 880,
+    datetime(2026-12-10T11:12:00Z), "H2", "dest-H2", "192.0.2.8", "sid-H", "LogonSuccess", "RemoteInteractive", 881
+];
+// DETECTION UNDER TEST
+let stopAt = datetime(2026-12-10T12:00:00Z);
+let cutoff = stopAt - 90m;
+let discovery = ptDeviceProcessEvents
+| where Timestamp > cutoff - 14d and Timestamp <= stopAt
+| where ActionType == "ProcessCreated"
+| where FileName in~ ("whoami.exe","net.exe","net1.exe","hostname.exe",
+    "systeminfo.exe","ipconfig.exe","route.exe","arp.exe","nltest.exe")
+| where isnotempty(AccountSid) and isnotempty(InitiatingProcessUniqueId)
+| extend Exe=tolower(FileName), Cmd=tolower(ProcessCommandLine)
+| extend Kind=case(
+    Exe=="whoami.exe" and Cmd has "groups","groups",
+    Exe=="whoami.exe","users",
+    Exe in ("net.exe","net1.exe") and Cmd has_any ("user","users"),"users",
+    Exe in ("net.exe","net1.exe") and Cmd has_any ("group","localgroup"),
+        "groups",
+    Exe in ("hostname.exe","systeminfo.exe","nltest.exe"),"hosts",
+    Exe in ("ipconfig.exe","route.exe","arp.exe"),"network","")
+| where isnotempty(Kind)
+| project DeviceId, AccountSid, Parent=tolower(InitiatingProcessFileName),
+    Tree=InitiatingProcessUniqueId, Kind, Timestamp, ReportId, DeviceName;
+let recent = materialize(discovery | where Timestamp > cutoff);
+let history = discovery
+| where Timestamp <= cutoff and DeviceId in (recent | project DeviceId)
+| summarize Days=make_set(startofday(Timestamp),3)
+    by DeviceId, AccountSid, Parent, Kind;
+let enriched = recent
+| join kind=leftouter (history) on DeviceId, AccountSid, Parent, Kind
+| extend Unusual=coalesce(array_length(Days),0) < 3;
+let bursts = recent
+| distinct DeviceId, AccountSid, Tree, Anchor=Timestamp
+| join kind=inner (enriched) on DeviceId, AccountSid, Tree
+| where Timestamp between (Anchor .. Anchor + 5m)
+| summarize Kinds=make_set(Kind,4), Rare=make_set_if(Kind,Unusual,4),
+    arg_max(Timestamp, ReportId, DeviceName, Parent)
+    by DeviceId, AccountSid, Tree, Anchor
+| where array_length(Kinds)>=3 and array_length(Rare)>0
+| summarize arg_min(Anchor, *) by DeviceId, AccountSid, Tree;
+let sources = bursts
+| project Source=DeviceId, Origin=DeviceName, AccountSid, Tree,
+    BurstAt=Timestamp, Kinds;
+let leases = ptDeviceNetworkInfo
+| where Timestamp > cutoff - 2h and Timestamp <= stopAt
+| where DeviceId in (sources | project Source)
+| mv-expand Addr=parse_json(IPAddresses)
+| project Source=DeviceId, Observed=Timestamp,
+    IP=tolower(tostring(Addr.IPAddress))
+| where isnotempty(IP) and IP !in ("127.0.0.1","::1","0.0.0.0");
+let logons = ptDeviceLogonEvents
+| where Timestamp > cutoff - 14d and Timestamp <= stopAt
+| where ActionType == "LogonSuccess"
+| where LogonType in~ ("Network","RemoteInteractive")
+| where AccountSid in (sources | project AccountSid) and isnotempty(RemoteIP)
+| project IP=tolower(RemoteIP), AccountSid, Target=DeviceId,
+    HostName=DeviceName, LoginAt=Timestamp, EventID=ReportId;
+let prior = logons
+| where LoginAt <= cutoff
+| distinct IP, AccountSid, Target;
+let ptHits = sources
+| join kind=inner (leases) on Source
+| join kind=inner (logons | where LoginAt > cutoff) on IP, AccountSid
+| where Source != Target and LoginAt between (BurstAt .. BurstAt + 20m)
+| where Observed between (LoginAt - 2h .. LoginAt)
+| join kind=leftanti (prior) on IP, AccountSid, Target
+| summarize TargetIDs=make_set(Target,100), Hosts=make_set(HostName,100),
+    arg_max(LoginAt, EventID, Target)
+    by Source, Origin, AccountSid, Tree, IP, BurstAt
+| where array_length(TargetIDs)>=2
+| project Timestamp=LoginAt, DeviceId=Target, ReportId=EventID,
+    Source, Origin, AccountSid, Tree, IP, BurstAt, TargetIDs, Hosts;
+// SCORING BLOCK
+let ptExpected = datatable(
+    Test:string,
+    ExpectedRows:long,
+    Expected:string
+)[
+    "A", 1, "11:12 2 A2",
+    "B", 1, "11:20 2 B2",
+    "C", 0, "NONE",
+    "D", 0, "NONE",
+    "E", 0, "NONE",
+    "F", 0, "NONE",
+    "G", 0, "NONE",
+    "H", 0, "NONE"
+];
+let ptMeasured = ptHits
+| project ActualTest=Source, Detail=strcat(format_datetime(Timestamp,"HH:mm")," ",array_length(TargetIDs)," ",DeviceId)
+| summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
+| extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
+ptExpected
+| join kind=fullouter (ptMeasured) on $left.Test == $right.ActualTest
+| extend Scenario=coalesce(Test,ActualTest), ActualRows=coalesce(ActualRows,long(0)),
+    Observed=coalesce(Observed,"NONE")
+| extend Verdict=iff(isnotempty(Test) and ExpectedRows==ActualRows and Expected==Observed,"PASS","FAIL")
+| project Detection="D08", Scenario, Verdict, ExpectedRows, ActualRows, Expected, Observed
+| order by Scenario asc

@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "condition": "120 requests in each current interval.",
+    "rows": 1,
+    "value": "120 120 14"
+  },
+  {
+    "case": "B",
+    "condition": "100 in each interval, exactly at the floor.",
+    "rows": 1,
+    "value": "100 100 14"
+  },
+  {
+    "case": "C",
+    "condition": "Median 45. First interval 135, second 150.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "D",
+    "condition": "First interval 99, second 120.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "E",
+    "condition": "One minute is missing from the second interval.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "F",
+    "condition": "One minute is duplicated in the second interval.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "G",
+    "condition": "Only 13 complete historical days per slot.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "H",
+    "condition": "Both historical medians are zero.",
+    "rows": 0,
+    "value": "NONE"
+  }
+]

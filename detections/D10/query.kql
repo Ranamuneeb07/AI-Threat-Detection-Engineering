@@ -1,0 +1,29 @@
+let stopAt = now();
+let cutoff = stopAt - 2h;
+let oidKey = "http://schemas.microsoft.com/identity/claims/objectidentifier";
+let reads = AZKVAuditLogs
+| where TimeGenerated > stopAt - 14d and TimeGenerated <= stopAt
+| where OperationName =~ "SecretGet" and HttpStatusCode between (200 .. 299)
+| extend Claims=parse_json(tostring(Identity.claim))
+| extend Caller=tolower(coalesce(tostring(Claims[oidKey]),
+    tostring(Claims.oid), tostring(Identity.oid))),
+    Vault=tolower(_ResourceId)
+| where isnotempty(Caller) and isnotempty(Vault)
+| extend Secret=tolower(extract(@"(?i)/secrets/([^/?#]+)",1,RequestUri))
+| project Vault, Caller, Secret, Seen=TimeGenerated, CallerIpAddress;
+let prior = reads
+| where Seen <= cutoff
+| distinct Vault, Caller;
+let active = materialize(reads
+| where Seen > cutoff and isnotempty(Secret)
+| join kind=leftanti (prior) on Vault, Caller);
+active
+| distinct Vault, Caller, Anchor=Seen
+| join kind=inner (active) on Vault, Caller
+| where Seen between (Anchor .. Anchor + 10m)
+| summarize Names=make_set(Secret,100), IPs=make_set(CallerIpAddress,20),
+    LastRead=max(Seen) by Vault, Caller, Anchor
+| extend DistinctSecrets=array_length(Names)
+| where DistinctSecrets >= 5
+| summarize arg_min(Anchor, *) by Vault, Caller
+| project TimeGenerated=LastRead, Anchor, Vault, Caller, IPs, DistinctSecrets

@@ -1,0 +1,66 @@
+"""Rebuild local KQL simulations. Review the diff before changing expected values."""
+from datetime import datetime
+from pathlib import Path
+import json, re
+
+root=Path(__file__).resolve().parents[1]
+def loadfile(f):return json.loads(f.read_text(encoding="utf-8"))
+def count(v):return 0 if v=="NONE" else len(v.split(" / "))
+def literal(v):
+ if isinstance(v,datetime):return v.strftime('datetime(%Y-%m-%dT%H:%M:%SZ)')
+ if type(v) in (list,dict):return 'dynamic('+json.dumps(v,separators=(',',':'))+')'
+ return json.dumps(v,ensure_ascii=True)
+def dataset(name,fields,rows):
+ return ('let '+name+' = datatable(\n    '+',\n    '.join(k+':'+v for k,v in fields.items())+'\n)[\n'+',\n'.join('    '+', '.join(literal(r[k]) for k in fields) for r in rows)+'\n];')
+
+def gen(i):
+ folder=root / f"detections/D{i:02}"
+ params=loadfile(folder/"test.json")
+ expected={i:{r["case"]:r["value"] for r in loadfile(folder/"expected.json")}}
+ D={i:loadfile(folder/"fixtures.json")}
+ T=datetime.fromisoformat(params["clock"].rstrip("Z"))
+ S=params["fields"]
+ for name,rows in D[i].items():
+  for r in rows:
+   for field,kind in S[name].items():
+    if kind=="datetime": r[field]=datetime.fromisoformat(r[field].rstrip("Z"))
+ config={i:params["settings"]}
+ last={i:params["final"]}
+ key={i:params["caseKey"]}
+ suffix={i:params["detail"]}
+ series=params.get("series","")
+ q=(folder/"query.kql").read_text(encoding="utf-8").strip()
+ sources=[]
+ for name,rows in D[i].items():
+  q=re.sub(r'\b'+name+r'\b','pt'+name,q)
+  sources.append(dataset('ptPlan' if i==11 else 'pt'+name,S[name],rows))
+ if i==11:sources.append(series)
+ for k,v in dict(stopAt=literal(T),**config[i]).items():
+  q,n=re.subn('(?m)^let '+k+' = .*$',lambda _:f'let {k} = {v};',q)
+  assert n==1
+ assert q.count('\n'+last[i])==1
+ q=q.replace('\n'+last[i],'\nlet ptHits = '+last[i])+';'
+ tests=[dict(Test=c,ExpectedRows=count(v),Expected=v) for c,v in expected[i].items()]
+ target=dataset('ptExpected',dict(Test='string',ExpectedRows='long',Expected='string'),tests)
+ end=f'''// SCORING BLOCK
+{target}
+let ptMeasured = ptHits
+| project ActualTest={key[i]}, Detail={suffix[i]}
+| summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
+| extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
+ptExpected
+| join kind=fullouter (ptMeasured) on $left.Test == $right.ActualTest
+| extend Scenario=coalesce(Test,ActualTest), ActualRows=coalesce(ActualRows,long(0)),
+    Observed=coalesce(Observed,"NONE")
+| extend Verdict=iff(isnotempty(Test) and ExpectedRows==ActualRows and Expected==Observed,"PASS","FAIL")
+| project Detection="D{i:02}", Scenario, Verdict, ExpectedRows, ActualRows, Expected, Observed
+| order by Scenario asc'''
+ t='\n'.join([f'// D{i:02} synthetic replay. Use a lab Logs editor. Never schedule this file.',
+ '// Input rows contain inert strings only. To view raw matches replace the scoring block with ptHits.',
+ *sources,'// DETECTION UNDER TEST',q,end])+'\n'
+ assert '\n\n' not in t and not any(re.search(r'\b'+name+r'\b',t) for name in S)
+ return t
+
+if __name__ == "__main__":
+ for i in range(1,13):
+  (root/f"detections/D{i:02}/replay.kql").write_text(gen(i),encoding="utf-8",newline="\n")

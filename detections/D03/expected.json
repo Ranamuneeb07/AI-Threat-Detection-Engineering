@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "condition": "New-InboxRule adds an external ForwardTo address.",
+    "rows": 1,
+    "value": "New external route red@outside.invalid"
+  },
+  {
+    "case": "B",
+    "condition": "Set-Mailbox repeats the same route after a prior change.",
+    "rows": 1,
+    "value": "Repeated external change red@outside.invalid"
+  },
+  {
+    "case": "C",
+    "condition": "Recipient is in lab.invalid.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "D",
+    "condition": "ForwardingAddress holds an unresolved directory alias.",
+    "rows": 1,
+    "value": "Resolve manually unresolved"
+  },
+  {
+    "case": "E",
+    "condition": "Exact approved route for mailbox E.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "F",
+    "condition": "Exchange reports a failed operation.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "G",
+    "condition": "The forwarding value is empty.",
+    "rows": 0,
+    "value": "NONE"
+  },
+  {
+    "case": "H",
+    "condition": "RedirectTo contains one internal and one external address.",
+    "rows": 1,
+    "value": "New external route red@outside.invalid"
+  }
+]

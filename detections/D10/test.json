@@ -1,0 +1,18 @@
+{
+  "clock": "2026-12-10T12:00:00Z",
+  "fields": {
+    "AZKVAuditLogs": {
+      "TimeGenerated": "datetime",
+      "_ResourceId": "string",
+      "Identity": "dynamic",
+      "CallerIpAddress": "string",
+      "OperationName": "string",
+      "HttpStatusCode": "int",
+      "RequestUri": "string"
+    }
+  },
+  "settings": {},
+  "final": "active\n| distinct Vault",
+  "caseKey": "toupper(substring(Caller,4))",
+  "detail": "strcat(format_datetime(Anchor,\"HH:mm\"),\" \",format_datetime(TimeGenerated,\"HH:mm\"),\" \",DistinctSecrets)"
+}

@@ -1,0 +1,517 @@
+{
+  "DeviceProcessEvents": [
+    {
+      "Timestamp": "2026-12-10T10:56:00Z",
+      "DeviceId": "A",
+      "DeviceName": "station-A",
+      "AccountSid": "sid-A",
+      "ActionType": "ProcessCreated",
+      "FileName": "whoami.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "A-0",
+      "InitiatingProcessUniqueId": "tree-A",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1000
+    },
+    {
+      "Timestamp": "2026-12-10T10:58:00Z",
+      "DeviceId": "A",
+      "DeviceName": "station-A",
+      "AccountSid": "sid-A",
+      "ActionType": "ProcessCreated",
+      "FileName": "hostname.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "A-1",
+      "InitiatingProcessUniqueId": "tree-A",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1001
+    },
+    {
+      "Timestamp": "2026-12-10T11:00:00Z",
+      "DeviceId": "A",
+      "DeviceName": "station-A",
+      "AccountSid": "sid-A",
+      "ActionType": "ProcessCreated",
+      "FileName": "ipconfig.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "A-2",
+      "InitiatingProcessUniqueId": "tree-A",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1002
+    },
+    {
+      "Timestamp": "2026-12-10T10:56:00Z",
+      "DeviceId": "B",
+      "DeviceName": "station-B",
+      "AccountSid": "sid-B",
+      "ActionType": "ProcessCreated",
+      "FileName": "whoami.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "B-0",
+      "InitiatingProcessUniqueId": "tree-B",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1003
+    },
+    {
+      "Timestamp": "2026-12-10T10:58:00Z",
+      "DeviceId": "B",
+      "DeviceName": "station-B",
+      "AccountSid": "sid-B",
+      "ActionType": "ProcessCreated",
+      "FileName": "hostname.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "B-1",
+      "InitiatingProcessUniqueId": "tree-B",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1004
+    },
+    {
+      "Timestamp": "2026-12-10T11:00:00Z",
+      "DeviceId": "B",
+      "DeviceName": "station-B",
+      "AccountSid": "sid-B",
+      "ActionType": "ProcessCreated",
+      "FileName": "ipconfig.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "B-2",
+      "InitiatingProcessUniqueId": "tree-B",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1005
+    },
+    {
+      "Timestamp": "2026-12-10T10:56:00Z",
+      "DeviceId": "C",
+      "DeviceName": "station-C",
+      "AccountSid": "sid-C",
+      "ActionType": "ProcessCreated",
+      "FileName": "whoami.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "C-0",
+      "InitiatingProcessUniqueId": "tree-C",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1006
+    },
+    {
+      "Timestamp": "2026-12-10T10:58:00Z",
+      "DeviceId": "C",
+      "DeviceName": "station-C",
+      "AccountSid": "sid-C",
+      "ActionType": "ProcessCreated",
+      "FileName": "hostname.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "C-1",
+      "InitiatingProcessUniqueId": "tree-C",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1007
+    },
+    {
+      "Timestamp": "2026-12-10T11:00:00Z",
+      "DeviceId": "C",
+      "DeviceName": "station-C",
+      "AccountSid": "sid-C",
+      "ActionType": "ProcessCreated",
+      "FileName": "ipconfig.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "C-2",
+      "InitiatingProcessUniqueId": "tree-C",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1008
+    },
+    {
+      "Timestamp": "2026-12-10T10:56:00Z",
+      "DeviceId": "D",
+      "DeviceName": "station-D",
+      "AccountSid": "sid-D",
+      "ActionType": "ProcessCreated",
+      "FileName": "whoami.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "D-0",
+      "InitiatingProcessUniqueId": "tree-D",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1009
+    },
+    {
+      "Timestamp": "2026-12-10T10:58:00Z",
+      "DeviceId": "D",
+      "DeviceName": "station-D",
+      "AccountSid": "sid-D",
+      "ActionType": "ProcessCreated",
+      "FileName": "hostname.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "D-1",
+      "InitiatingProcessUniqueId": "tree-D",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1010
+    },
+    {
+      "Timestamp": "2026-12-10T11:00:00Z",
+      "DeviceId": "D",
+      "DeviceName": "station-D",
+      "AccountSid": "sid-D",
+      "ActionType": "ProcessCreated",
+      "FileName": "ipconfig.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "D-2",
+      "InitiatingProcessUniqueId": "tree-D",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1011
+    },
+    {
+      "Timestamp": "2026-12-10T10:56:00Z",
+      "DeviceId": "E",
+      "DeviceName": "station-E",
+      "AccountSid": "sid-E",
+      "ActionType": "ProcessCreated",
+      "FileName": "whoami.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "E-0",
+      "InitiatingProcessUniqueId": "tree-E",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1012
+    },
+    {
+      "Timestamp": "2026-12-10T10:58:00Z",
+      "DeviceId": "E",
+      "DeviceName": "station-E",
+      "AccountSid": "sid-E",
+      "ActionType": "ProcessCreated",
+      "FileName": "hostname.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "E-1",
+      "InitiatingProcessUniqueId": "tree-E",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1013
+    },
+    {
+      "Timestamp": "2026-12-10T11:00:00Z",
+      "DeviceId": "E",
+      "DeviceName": "station-E",
+      "AccountSid": "sid-E",
+      "ActionType": "ProcessCreated",
+      "FileName": "ipconfig.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "E-2",
+      "InitiatingProcessUniqueId": "tree-E",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1014
+    },
+    {
+      "Timestamp": "2026-12-10T10:56:00Z",
+      "DeviceId": "F",
+      "DeviceName": "station-F",
+      "AccountSid": "sid-F",
+      "ActionType": "ProcessCreated",
+      "FileName": "whoami.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "F-0",
+      "InitiatingProcessUniqueId": "tree-F",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1015
+    },
+    {
+      "Timestamp": "2026-12-10T10:58:00Z",
+      "DeviceId": "F",
+      "DeviceName": "station-F",
+      "AccountSid": "sid-F",
+      "ActionType": "ProcessCreated",
+      "FileName": "hostname.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "F-1",
+      "InitiatingProcessUniqueId": "tree-F",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1016
+    },
+    {
+      "Timestamp": "2026-12-10T11:00:00Z",
+      "DeviceId": "F",
+      "DeviceName": "station-F",
+      "AccountSid": "sid-F",
+      "ActionType": "ProcessCreated",
+      "FileName": "ipconfig.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "F-2",
+      "InitiatingProcessUniqueId": "tree-F",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1017
+    },
+    {
+      "Timestamp": "2026-12-10T10:56:00Z",
+      "DeviceId": "G",
+      "DeviceName": "station-G",
+      "AccountSid": "sid-G",
+      "ActionType": "ProcessCreated",
+      "FileName": "whoami.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "G-0",
+      "InitiatingProcessUniqueId": "tree-G",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1018
+    },
+    {
+      "Timestamp": "2026-12-10T10:58:00Z",
+      "DeviceId": "G",
+      "DeviceName": "station-G",
+      "AccountSid": "sid-G",
+      "ActionType": "ProcessCreated",
+      "FileName": "hostname.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "G-1",
+      "InitiatingProcessUniqueId": "tree-G",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1019
+    },
+    {
+      "Timestamp": "2026-12-10T11:00:00Z",
+      "DeviceId": "G",
+      "DeviceName": "station-G",
+      "AccountSid": "sid-G",
+      "ActionType": "ProcessCreated",
+      "FileName": "ipconfig.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "G-2",
+      "InitiatingProcessUniqueId": "tree-G",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1020
+    },
+    {
+      "Timestamp": "2026-12-10T10:56:00Z",
+      "DeviceId": "H",
+      "DeviceName": "station-H",
+      "AccountSid": "sid-H",
+      "ActionType": "ProcessCreated",
+      "FileName": "whoami.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "H-0",
+      "InitiatingProcessUniqueId": "tree-H",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1021
+    },
+    {
+      "Timestamp": "2026-12-10T10:58:00Z",
+      "DeviceId": "H",
+      "DeviceName": "station-H",
+      "AccountSid": "sid-H",
+      "ActionType": "ProcessCreated",
+      "FileName": "hostname.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "H-1",
+      "InitiatingProcessUniqueId": "tree-H",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 1022
+    }
+  ],
+  "DeviceNetworkInfo": [
+    {
+      "Timestamp": "2026-12-10T10:55:00Z",
+      "DeviceId": "A",
+      "IPAddresses": "[{\"IPAddress\": \"192.0.2.1\"}]"
+    },
+    {
+      "Timestamp": "2026-12-10T09:20:00Z",
+      "DeviceId": "B",
+      "IPAddresses": "[{\"IPAddress\": \"192.0.2.2\"}]"
+    },
+    {
+      "Timestamp": "2026-12-10T10:55:00Z",
+      "DeviceId": "C",
+      "IPAddresses": "[{\"IPAddress\": \"192.0.2.3\"}]"
+    },
+    {
+      "Timestamp": "2026-12-10T10:55:00Z",
+      "DeviceId": "D",
+      "IPAddresses": "[{\"IPAddress\": \"192.0.2.4\"}]"
+    },
+    {
+      "Timestamp": "2026-12-10T10:55:00Z",
+      "DeviceId": "E",
+      "IPAddresses": "[{\"IPAddress\": \"192.0.2.5\"}]"
+    },
+    {
+      "Timestamp": "2026-12-10T10:55:00Z",
+      "DeviceId": "F",
+      "IPAddresses": "[{\"IPAddress\": \"192.0.2.6\"}]"
+    },
+    {
+      "Timestamp": "2026-12-10T09:11:00Z",
+      "DeviceId": "G",
+      "IPAddresses": "[{\"IPAddress\": \"192.0.2.7\"}]"
+    },
+    {
+      "Timestamp": "2026-12-10T10:55:00Z",
+      "DeviceId": "H",
+      "IPAddresses": "[{\"IPAddress\": \"192.0.2.8\"}]"
+    }
+  ],
+  "DeviceLogonEvents": [
+    {
+      "Timestamp": "2026-12-10T11:05:00Z",
+      "DeviceId": "A1",
+      "DeviceName": "dest-A1",
+      "RemoteIP": "192.0.2.1",
+      "AccountSid": "sid-A",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Network",
+      "ReportId": 810
+    },
+    {
+      "Timestamp": "2026-12-10T11:12:00Z",
+      "DeviceId": "A2",
+      "DeviceName": "dest-A2",
+      "RemoteIP": "192.0.2.1",
+      "AccountSid": "sid-A",
+      "ActionType": "LogonSuccess",
+      "LogonType": "RemoteInteractive",
+      "ReportId": 811
+    },
+    {
+      "Timestamp": "2026-12-10T11:05:00Z",
+      "DeviceId": "B1",
+      "DeviceName": "dest-B1",
+      "RemoteIP": "192.0.2.2",
+      "AccountSid": "sid-B",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Network",
+      "ReportId": 820
+    },
+    {
+      "Timestamp": "2026-12-10T11:20:00Z",
+      "DeviceId": "B2",
+      "DeviceName": "dest-B2",
+      "RemoteIP": "192.0.2.2",
+      "AccountSid": "sid-B",
+      "ActionType": "LogonSuccess",
+      "LogonType": "RemoteInteractive",
+      "ReportId": 821
+    },
+    {
+      "Timestamp": "2026-12-10T11:05:00Z",
+      "DeviceId": "C1",
+      "DeviceName": "dest-C1",
+      "RemoteIP": "192.0.2.3",
+      "AccountSid": "sid-C",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Network",
+      "ReportId": 830
+    },
+    {
+      "Timestamp": "2026-12-10T11:21:00Z",
+      "DeviceId": "C2",
+      "DeviceName": "dest-C2",
+      "RemoteIP": "192.0.2.3",
+      "AccountSid": "sid-C",
+      "ActionType": "LogonSuccess",
+      "LogonType": "RemoteInteractive",
+      "ReportId": 831
+    },
+    {
+      "Timestamp": "2026-12-10T11:05:00Z",
+      "DeviceId": "D1",
+      "DeviceName": "dest-D1",
+      "RemoteIP": "192.0.2.4",
+      "AccountSid": "sid-D",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Network",
+      "ReportId": 840
+    },
+    {
+      "Timestamp": "2026-12-10T11:12:00Z",
+      "DeviceId": "D1",
+      "DeviceName": "dest-D1",
+      "RemoteIP": "192.0.2.4",
+      "AccountSid": "sid-D",
+      "ActionType": "LogonSuccess",
+      "LogonType": "RemoteInteractive",
+      "ReportId": 841
+    },
+    {
+      "Timestamp": "2026-12-10T11:05:00Z",
+      "DeviceId": "E1",
+      "DeviceName": "dest-E1",
+      "RemoteIP": "192.0.2.5",
+      "AccountSid": "sid-E",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Network",
+      "ReportId": 850
+    },
+    {
+      "Timestamp": "2026-12-10T11:12:00Z",
+      "DeviceId": "E2",
+      "DeviceName": "dest-E2",
+      "RemoteIP": "192.0.2.5",
+      "AccountSid": "sid-E",
+      "ActionType": "LogonSuccess",
+      "LogonType": "RemoteInteractive",
+      "ReportId": 851
+    },
+    {
+      "Timestamp": "2026-12-10T10:30:00Z",
+      "DeviceId": "E2",
+      "DeviceName": "dest-E2",
+      "RemoteIP": "192.0.2.5",
+      "AccountSid": "sid-E",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Network",
+      "ReportId": 852
+    },
+    {
+      "Timestamp": "2026-12-10T11:05:00Z",
+      "DeviceId": "F1",
+      "DeviceName": "dest-F1",
+      "RemoteIP": "192.0.2.6",
+      "AccountSid": "sid-F",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Network",
+      "ReportId": 860
+    },
+    {
+      "Timestamp": "2026-12-10T11:12:00Z",
+      "DeviceId": "F2",
+      "DeviceName": "dest-F2",
+      "RemoteIP": "192.0.2.6",
+      "AccountSid": "wrong",
+      "ActionType": "LogonSuccess",
+      "LogonType": "RemoteInteractive",
+      "ReportId": 861
+    },
+    {
+      "Timestamp": "2026-12-10T11:05:00Z",
+      "DeviceId": "G1",
+      "DeviceName": "dest-G1",
+      "RemoteIP": "192.0.2.7",
+      "AccountSid": "sid-G",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Network",
+      "ReportId": 870
+    },
+    {
+      "Timestamp": "2026-12-10T11:12:00Z",
+      "DeviceId": "G2",
+      "DeviceName": "dest-G2",
+      "RemoteIP": "192.0.2.7",
+      "AccountSid": "sid-G",
+      "ActionType": "LogonSuccess",
+      "LogonType": "RemoteInteractive",
+      "ReportId": 871
+    },
+    {
+      "Timestamp": "2026-12-10T11:05:00Z",
+      "DeviceId": "H1",
+      "DeviceName": "dest-H1",
+      "RemoteIP": "192.0.2.8",
+      "AccountSid": "sid-H",
+      "ActionType": "LogonSuccess",
+      "LogonType": "Network",
+      "ReportId": 880
+    },
+    {
+      "Timestamp": "2026-12-10T11:12:00Z",
+      "DeviceId": "H2",
+      "DeviceName": "dest-H2",
+      "RemoteIP": "192.0.2.8",
+      "AccountSid": "sid-H",
+      "ActionType": "LogonSuccess",
+      "LogonType": "RemoteInteractive",
+      "ReportId": 881
+    }
+  ]
+}
