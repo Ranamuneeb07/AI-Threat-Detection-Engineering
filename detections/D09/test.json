@@ -14,9 +14,11 @@
     }
   },
   "settings": {
-    "approved": "dynamic([\"lab|d|add delegated permission grant|mail.read\"])"
+    "bindings": "dynamic({\"lab|d1|d\":{\"client\":\"d-client\",\"resource\":\"api\"},\"lab|f1|f\":{\"client\":\"f-client\",\"resource\":\"api\"}})",
+    "roleNames": "dynamic({\"lab|api|00000000-0000-0000-0000-000000000001\":\"mail.send\"})",
+    "approved": "dynamic([\"lab|d-client|api|add delegated permission grant|mail.read\"])"
   },
   "final": "ptAuditLogs\n| where TimeGenerated",
   "caseKey": "toupper(TargetId)",
-  "detail": "strcat(Permission,\" \",array_length(EventIDs))"
+  "detail": "strcat(coalesce(Permission,\"unknown\"),\" \",array_length(EventIDs),\" \",Review)"
 }

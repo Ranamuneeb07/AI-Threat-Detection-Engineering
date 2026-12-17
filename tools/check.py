@@ -21,7 +21,7 @@ PACK = ROOT / "detections"
 IDS = [f"D{n:02}" for n in range(1, 13)]
 SCHEDULES = {"D01": ("15m", "30m"), "D02": ("1h", "14d"),
              "D03": ("1h", "7d"), "D09": ("15m", "1h"), "D10": ("1h", "14d")}
-FILTERS = {"D02": "\n| where IPMatch and AppMatch and not(SharedIP) and isnotempty(SignInId) and isnotempty(OfficeId)", "D03": '\n| where Status == "New external route"'}
+FILTERS = {'D09': '\n| where Review != "Resolve role" and isnotempty(AADTenantId) and isnotempty(TargetId)', 'D01': '\n| where Coverage == "Outside inventory"', "D02": "\n| where IPMatch and AppMatch and not(SharedIP) and isnotempty(SignInId) and isnotempty(OfficeId)", "D03": '\n| where Status == "New external route"'}
 
 
 def read(p):

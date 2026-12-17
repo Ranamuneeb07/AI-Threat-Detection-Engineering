@@ -3,13 +3,13 @@
     "case": "A",
     "condition": "Five distinct names over eight minutes.",
     "rows": 1,
-    "value": "11:20 11:28 5"
+    "value": "11:20 11:28 5 new 5"
   },
   {
     "case": "B",
     "condition": "Five names within exactly ten minutes.",
     "rows": 1,
-    "value": "11:20 11:30 5"
+    "value": "11:20 11:30 5 new 5"
   },
   {
     "case": "C",
@@ -25,9 +25,9 @@
   },
   {
     "case": "E",
-    "condition": "A successful read by the same caller on the same vault at 10:00.",
-    "rows": 0,
-    "value": "NONE"
+    "condition": "A returning reader accesses five names absent from its earlier vault history.",
+    "rows": 1,
+    "value": "11:20 11:28 5 returning 5"
   },
   {
     "case": "F",
@@ -45,6 +45,6 @@
     "case": "H",
     "condition": "Same caller has a prior read on a different vault.",
     "rows": 1,
-    "value": "11:20 11:28 5"
+    "value": "11:20 11:28 5 new 5"
   }
 ]

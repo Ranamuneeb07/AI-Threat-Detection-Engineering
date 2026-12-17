@@ -1,19 +1,22 @@
 let stopAt = now();
+let inventoryReady = false;
 let approved = dynamic([]); // tenant|user object ID|app ID, lowercase
 union (SigninLogs | project TimeGenerated, AuthenticationProtocol, ResultType,
     UserId, AppId, AADTenantId, IPAddress, Id, UserPrincipalName, AppDisplayName),
     (AADNonInteractiveUserSignInLogs
     | project TimeGenerated, AuthenticationProtocol, ResultType, UserId,
         AppId, AADTenantId, IPAddress, Id, UserPrincipalName, AppDisplayName)
-| where TimeGenerated > stopAt - 30m and TimeGenerated <= stopAt
+| where TimeGenerated >= stopAt - 30m and TimeGenerated < stopAt
 | where AuthenticationProtocol =~ "deviceCode" and ResultType == "0"
-| where isnotempty(UserId) and isnotempty(AppId) and isnotempty(AADTenantId)
+| extend Coverage=case(isempty(AADTenantId) or isempty(UserId) or isempty(AppId) or isempty(Id),
+    "Incomplete identity", not(inventoryReady), "Inventory missing", "Outside inventory")
 | extend Pair = tolower(strcat(AADTenantId, "|", UserId, "|", AppId))
-| where not(set_has_element(approved, Pair))
+| where Coverage != "Outside inventory" or not(set_has_element(approved, Pair))
+| extend GapKey=iff(Coverage=="Incomplete identity",strcat(UserPrincipalName,"|",IPAddress,"|",Id),"")
 | summarize FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
     IPs=make_set(IPAddress, 12), Records=make_set(Id, 100),
     Users=make_set(UserPrincipalName, 3), Apps=make_set(AppDisplayName, 3)
-    by AADTenantId, UserId, AppId, Pair, Slice=bin(TimeGenerated, 15m)
+    by Coverage, GapKey, AADTenantId, UserId, AppId, Pair, Slice=bin(TimeGenerated, 15m)
 | project TimeGenerated=LastSeen, FirstSeen, Slice, AADTenantId, UserId,
-    AppId, Users, Apps, IPs, Records, Pair
+    AppId, Users, Apps, IPs, Records, Pair, Coverage
 | order by TimeGenerated desc

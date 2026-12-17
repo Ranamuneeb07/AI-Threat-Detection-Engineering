@@ -1,5 +1,7 @@
 let stopAt = now();
 let approved = dynamic([]); // tenant|target ID|operation|permission, lowercase
+let bindings = dynamic({});
+let roleNames = dynamic({});
 let rx = @"([a-z0-9_.-]+)";
 let watched = dynamic(["mail.read","mail.readwrite","mail.send",
     "mail.read.shared","mail.readwrite.shared","mail.send.shared",
@@ -20,21 +22,32 @@ AuditLogs
 | extend Field=tolower(tostring(Prop.displayName)),
     Before=tolower(tostring(Prop.oldValue)),
     After=tolower(tostring(Prop.newValue))
-| where Field in ("approle.value","delegatedpermissiongrant.scope",
+| where Field in ("approle.id","approle.value","delegatedpermissiongrant.scope",
     "consentaction.permissions","oauth2permissiongrant.scope")
 | extend OldSet=coalesce(extract_all(rx,Before),dynamic([])),
     NewSet=coalesce(extract_all(rx,After),dynamic([]))
 | mv-expand Permission=set_difference(NewSet,OldSet) to typeof(string)
-| where set_has_element(watched, Permission)
-| extend GrantKey=tolower(strcat(AADTenantId,"|",TargetId,"|",
+| extend IsGuid=Permission matches regex @"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$"
+| where set_has_element(watched,Permission) or (IsGuid and Field in ("approle.id","approle.value"))
+| extend AuditKey=tolower(strcat(AADTenantId,"|",Id,"|",TargetId))
+| extend Binding=bindings[AuditKey]
+| extend ClientSp=tostring(Binding.client), ResourceSp=tostring(Binding.resource),
+    RoleId=iff(IsGuid,Permission,"")
+| extend RoleKey=tolower(strcat(AADTenantId,"|",ResourceSp,"|",RoleId))
+| extend Bound=isnotempty(AADTenantId) and isnotempty(Id) and isnotempty(TargetId)
+    and isnotempty(ClientSp) and isnotempty(ResourceSp)
+| extend Permission=iff(IsGuid,iff(Bound,tolower(tostring(roleNames[RoleKey])),""),Permission)
+| where isempty(Permission) or set_has_element(watched,Permission)
+| extend Review=case(isempty(Permission),"Resolve role",not(Bound),"Resolve parties","Bound")
+| extend GrantKey=tolower(strcat(AADTenantId,"|",ClientSp,"|",ResourceSp,"|",
     OperationName,"|",Permission))
-| where isempty(TargetId) or isempty(AADTenantId)
+| where Review != "Bound"
     or not(set_has_element(approved, GrantKey))
 | summarize FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
     Actors=make_set(Actor,20), EventIDs=make_set(Id,50),
     Correlations=make_set(CorrelationId,50)
     by AADTenantId, TargetId, TargetName, TargetType, OperationName,
-       Permission, GrantKey
+       Permission, GrantKey, ClientSp, ResourceSp, RoleId, Review
 | project TimeGenerated=LastSeen, FirstSeen, AADTenantId, TargetId,
     TargetName, TargetType, Permission, OperationName, Actors,
-    EventIDs, Correlations, GrantKey
+    EventIDs, Correlations, GrantKey, ClientSp, ResourceSp, RoleId, Review

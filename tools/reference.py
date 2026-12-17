@@ -29,10 +29,10 @@ events=a['SigninLogs']+a['AADNonInteractiveUserSignInLogs']
 groups=defaultdict(set)
 for r in events:
  c,t,app=r['UserId'],r['TimeGenerated'],r['AppId']
- if t<=tm(-30) or t>T or r['AuthenticationProtocol']!='deviceCode' or r['ResultType']!='0' or not app:continue
- if c in 'BD' and app=='app-a':continue
+ if t<tm(-30) or t>=T or r['AuthenticationProtocol']!='deviceCode' or r['ResultType']!='0':continue
+ if (r["AADTenantId"],c,app) in {("lab","B","app-a"),("lab","D","app-a")}:continue
  groups[c,t.replace(minute=(t.minute//15)*15),app].add(r['Id'])
-for (c,t,app),g in groups.items():computed[1][c].append(f'{minutes(t)} {app} {len(g)}')
+for (c,t,app),g in groups.items():computed[1][c].append(f'{minutes(t)} {app or "missing"} {len(g)} '+("Outside inventory" if app else "Incomplete identity"))
 from ipaddress import ip_address
 a=allinputs[2]
 rows=a["AADNonInteractiveUserSignInLogs"]
@@ -153,22 +153,26 @@ for r in D[9]['AuditLogs']:
  for t in r['TargetResources']:
   for v in t['modifiedProperties']:
    for x in set(v['newValue'].lower().split())-set(v['oldValue'].lower().split()):
-    if not x.startswith(('mail.','files.','sites.')):continue
+    if x=="00000000-0000-0000-0000-000000000001" and (r["AADTenantId"],r["Id"],t["id"])==("lab","F1","F"):
+     x="mail.send"
+    if not x.startswith(("mail.","files.","sites.")):continue
     if (t['id'],x,r['OperationName'])==('D','mail.read','Add delegated permission grant'):continue
     grants[t['id'],x].add(r['Id'])
-for (c,x),ids in grants.items():hits[9][c].append(f'{x} {len(ids)}')
+for (c,x),ids in grants.items():hits[9][c].append(f'{x} {len(ids)} '+('Bound' if 'F1' in ids else 'Resolve parties'))
 reads=defaultdict(list)
 for r in D[10]['AZKVAuditLogs']:
  cl=r['Identity'].get('claim',r['Identity'])
  if not cl or r['HttpStatusCode']!=200:continue
  reads[r['_ResourceId'],next(iter(cl.values()))].append((r['TimeGenerated'],r['RequestUri'].split('/')[4]))
 for (v,k),rows in reads.items():
- if min(rows)[0]<=tm(-120):continue
+ prior={x for t,x in rows if t<=tm(-120)}
+ rows=[a for a in rows if a[0]>tm(-120)]
  for t,_ in sorted(rows):
   span=[r for r in rows if 0<=mins(r[0],t)<=10]
   n=len({x for _,x in span})
-  if n>=5:
-   hits[10][k[-1].upper()].append(f'{fmt(t)} {fmt(max(span)[0])} {n}');break
+  novel=len({x for _,x in span}-prior)
+  if n>=5 and (not prior or novel>=3):
+   hits[10][k[-1].upper()].append(f'{fmt(t)} {fmt(max(span)[0])} {n} {"returning" if prior else "new"} {novel}' );break
 # D11. Generate observations from plans and collapse identical minute samples.
 for r in D[11]["AzureMetrics"]:
     c=r["ScenarioID"]

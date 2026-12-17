@@ -1,12 +1,12 @@
 Detection,Scenario,ExpectedRows,PythonRows,Expected,PythonObserved,PythonCheck
-D01,A,1,1,11:45 app-a 2,11:45 app-a 2,PASS
+D01,A,1,1,11:45 app-a 2 Outside inventory,11:45 app-a 2 Outside inventory,PASS
 D01,B,0,0,NONE,NONE,PASS
 D01,C,0,0,NONE,NONE,PASS
-D01,D,1,1,11:45 app-b 1,11:45 app-b 1,PASS
-D01,E,2,2,11:30 app-a 1 / 11:45 app-a 1,11:30 app-a 1 / 11:45 app-a 1,PASS
-D01,F,0,0,NONE,NONE,PASS
+D01,D,1,1,11:45 app-b 1 Outside inventory,11:45 app-b 1 Outside inventory,PASS
+D01,E,2,2,11:30 app-a 1 Outside inventory / 11:45 app-a 1 Outside inventory,11:30 app-a 1 Outside inventory / 11:45 app-a 1 Outside inventory,PASS
+D01,F,1,1,11:30 app-a 1 Outside inventory,11:30 app-a 1 Outside inventory,PASS
 D01,G,0,0,NONE,NONE,PASS
-D01,H,0,0,NONE,NONE,PASS
+D01,H,1,1,11:45 missing 1 Incomplete identity,11:45 missing 1 Incomplete identity,PASS
 D02,A,2,2,A5 A4 BOTH single 11:10 / A5 A6 APP shared 11:10,A5 A4 BOTH single 11:10 / A5 A6 APP shared 11:10,PASS
 D02,B,1,1,B5 B4 APP shared 11:30,B5 B4 APP shared 11:30,PASS
 D02,C,0,0,NONE,NONE,PASS
@@ -63,22 +63,22 @@ D08,E,0,0,NONE,NONE,PASS
 D08,F,0,0,NONE,NONE,PASS
 D08,G,0,0,NONE,NONE,PASS
 D08,H,0,0,NONE,NONE,PASS
-D09,A,1,1,mail.read 1,mail.read 1,PASS
+D09,A,1,1,mail.read 1 Resolve parties,mail.read 1 Resolve parties,PASS
 D09,B,0,0,NONE,NONE,PASS
 D09,C,0,0,NONE,NONE,PASS
 D09,D,0,0,NONE,NONE,PASS
-D09,E,1,1,files.readwrite.all 1,files.readwrite.all 1,PASS
-D09,F,0,0,NONE,NONE,PASS
-D09,G,2,2,mail.send 1 / sites.read.all 1,mail.send 1 / sites.read.all 1,PASS
-D09,H,1,1,mail.readwrite 2,mail.readwrite 2,PASS
-D10,A,1,1,11:20 11:28 5,11:20 11:28 5,PASS
-D10,B,1,1,11:20 11:30 5,11:20 11:30 5,PASS
+D09,E,1,1,files.readwrite.all 1 Resolve parties,files.readwrite.all 1 Resolve parties,PASS
+D09,F,1,1,mail.send 1 Bound,mail.send 1 Bound,PASS
+D09,G,2,2,mail.send 1 Resolve parties / sites.read.all 1 Resolve parties,mail.send 1 Resolve parties / sites.read.all 1 Resolve parties,PASS
+D09,H,1,1,mail.readwrite 2 Resolve parties,mail.readwrite 2 Resolve parties,PASS
+D10,A,1,1,11:20 11:28 5 new 5,11:20 11:28 5 new 5,PASS
+D10,B,1,1,11:20 11:30 5 new 5,11:20 11:30 5 new 5,PASS
 D10,C,0,0,NONE,NONE,PASS
 D10,D,0,0,NONE,NONE,PASS
-D10,E,0,0,NONE,NONE,PASS
+D10,E,1,1,11:20 11:28 5 returning 5,11:20 11:28 5 returning 5,PASS
 D10,F,0,0,NONE,NONE,PASS
 D10,G,0,0,NONE,NONE,PASS
-D10,H,1,1,11:20 11:28 5,11:20 11:28 5,PASS
+D10,H,1,1,11:20 11:28 5 new 5,11:20 11:28 5 new 5,PASS
 D11,A,1,1,120 120 10 0,120 120 10 0,PASS
 D11,B,1,1,100 100 10 0,100 100 10 0,PASS
 D11,C,0,0,NONE,NONE,PASS

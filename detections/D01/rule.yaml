@@ -1,10 +1,10 @@
 id: "17df4352-91e5-582c-8634-8b22951532f5"
 name: "D01 Device-code authorization outside inventory"
-description: "Use the native match. Verify approved triples before pilot."
+description: "Device-code success outside reviewed tenant, user and application triples. Set inventoryReady only after reviewing the inventory."
 severity: "Medium"
 status: "InPreview"
 kind: "Scheduled"
-version: "1.0.0"
+version: "1.1.0"
 requiredDataConnectors: [{"connectorId": "AzureActiveDirectory", "dataTypes": ["SigninLogs", "AADNonInteractiveUserSignInLogs"]}]
 queryFrequency: "15m"
 queryPeriod: "30m"
@@ -15,21 +15,25 @@ relevantTechniques: ["T1528"]
 entityMappings: [{"entityType": "Account", "fieldMappings": [{"identifier": "AadUserId", "columnName": "UserId"}, {"identifier": "AadTenantId", "columnName": "AADTenantId"}]}]
 query: |
   let stopAt = now();
+  let inventoryReady = false;
   let approved = dynamic([]); // tenant|user object ID|app ID, lowercase
   union (SigninLogs | project TimeGenerated, AuthenticationProtocol, ResultType,
       UserId, AppId, AADTenantId, IPAddress, Id, UserPrincipalName, AppDisplayName),
       (AADNonInteractiveUserSignInLogs
       | project TimeGenerated, AuthenticationProtocol, ResultType, UserId,
           AppId, AADTenantId, IPAddress, Id, UserPrincipalName, AppDisplayName)
-  | where TimeGenerated > stopAt - 30m and TimeGenerated <= stopAt
+  | where TimeGenerated >= stopAt - 30m and TimeGenerated < stopAt
   | where AuthenticationProtocol =~ "deviceCode" and ResultType == "0"
-  | where isnotempty(UserId) and isnotempty(AppId) and isnotempty(AADTenantId)
+  | extend Coverage=case(isempty(AADTenantId) or isempty(UserId) or isempty(AppId) or isempty(Id),
+      "Incomplete identity", not(inventoryReady), "Inventory missing", "Outside inventory")
   | extend Pair = tolower(strcat(AADTenantId, "|", UserId, "|", AppId))
-  | where not(set_has_element(approved, Pair))
+  | where Coverage != "Outside inventory" or not(set_has_element(approved, Pair))
+  | extend GapKey=iff(Coverage=="Incomplete identity",strcat(UserPrincipalName,"|",IPAddress,"|",Id),"")
   | summarize FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
       IPs=make_set(IPAddress, 12), Records=make_set(Id, 100),
       Users=make_set(UserPrincipalName, 3), Apps=make_set(AppDisplayName, 3)
-      by AADTenantId, UserId, AppId, Pair, Slice=bin(TimeGenerated, 15m)
+      by Coverage, GapKey, AADTenantId, UserId, AppId, Pair, Slice=bin(TimeGenerated, 15m)
   | project TimeGenerated=LastSeen, FirstSeen, Slice, AADTenantId, UserId,
-      AppId, Users, Apps, IPs, Records, Pair
+      AppId, Users, Apps, IPs, Records, Pair, Coverage
   | order by TimeGenerated desc
+  | where Coverage == "Outside inventory"

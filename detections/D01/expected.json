@@ -3,7 +3,7 @@
     "case": "A",
     "condition": "Two IDs across both feeds. One ID repeats at 11:48.",
     "rows": 1,
-    "value": "11:45 app-a 2"
+    "value": "11:45 app-a 2 Outside inventory"
   },
   {
     "case": "B",
@@ -21,19 +21,19 @@
     "case": "D",
     "condition": "User D has approval for app-a only. Event uses app-b.",
     "rows": 1,
-    "value": "11:45 app-b 1"
+    "value": "11:45 app-b 1 Outside inventory"
   },
   {
     "case": "E",
     "condition": "Successes at 11:44 and 11:45.",
     "rows": 2,
-    "value": "11:30 app-a 1 / 11:45 app-a 1"
+    "value": "11:30 app-a 1 Outside inventory / 11:45 app-a 1 Outside inventory"
   },
   {
     "case": "F",
     "condition": "Success at exactly 11:30.",
-    "rows": 0,
-    "value": "NONE"
+    "rows": 1,
+    "value": "11:30 app-a 1 Outside inventory"
   },
   {
     "case": "G",
@@ -44,7 +44,7 @@
   {
     "case": "H",
     "condition": "Device-code success with no app ID.",
-    "rows": 0,
-    "value": "NONE"
+    "rows": 1,
+    "value": "11:45 missing 1 Incomplete identity"
   }
 ]

@@ -5,7 +5,7 @@
       "SigninLogs",
       "AADNonInteractiveUserSignInLogs"
     ],
-    "rows": 4,
+    "rows": 6,
     "priority": "P1",
     "techniques": [
       "T1528"
@@ -117,7 +117,7 @@
     "tables": [
       "AuditLogs"
     ],
-    "rows": 5,
+    "rows": 6,
     "priority": "P2",
     "techniques": [
       "T1098.003"
@@ -129,7 +129,7 @@
     "tables": [
       "AZKVAuditLogs"
     ],
-    "rows": 3,
+    "rows": 4,
     "priority": "P2",
     "techniques": [
       "T1555.006"

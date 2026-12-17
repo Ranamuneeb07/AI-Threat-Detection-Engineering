@@ -23,7 +23,9 @@ let ptAuditLogs = datatable(
 ];
 // DETECTION UNDER TEST
 let stopAt = datetime(2026-12-10T12:00:00Z);
-let approved = dynamic(["lab|d|add delegated permission grant|mail.read"]);
+let approved = dynamic(["lab|d-client|api|add delegated permission grant|mail.read"]);
+let bindings = dynamic({"lab|d1|d":{"client":"d-client","resource":"api"},"lab|f1|f":{"client":"f-client","resource":"api"}});
+let roleNames = dynamic({"lab|api|00000000-0000-0000-0000-000000000001":"mail.send"});
 let rx = @"([a-z0-9_.-]+)";
 let watched = dynamic(["mail.read","mail.readwrite","mail.send",
     "mail.read.shared","mail.readwrite.shared","mail.send.shared",
@@ -44,41 +46,52 @@ let ptHits = ptAuditLogs
 | extend Field=tolower(tostring(Prop.displayName)),
     Before=tolower(tostring(Prop.oldValue)),
     After=tolower(tostring(Prop.newValue))
-| where Field in ("approle.value","delegatedpermissiongrant.scope",
+| where Field in ("approle.id","approle.value","delegatedpermissiongrant.scope",
     "consentaction.permissions","oauth2permissiongrant.scope")
 | extend OldSet=coalesce(extract_all(rx,Before),dynamic([])),
     NewSet=coalesce(extract_all(rx,After),dynamic([]))
 | mv-expand Permission=set_difference(NewSet,OldSet) to typeof(string)
-| where set_has_element(watched, Permission)
-| extend GrantKey=tolower(strcat(AADTenantId,"|",TargetId,"|",
+| extend IsGuid=Permission matches regex @"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$"
+| where set_has_element(watched,Permission) or (IsGuid and Field in ("approle.id","approle.value"))
+| extend AuditKey=tolower(strcat(AADTenantId,"|",Id,"|",TargetId))
+| extend Binding=bindings[AuditKey]
+| extend ClientSp=tostring(Binding.client), ResourceSp=tostring(Binding.resource),
+    RoleId=iff(IsGuid,Permission,"")
+| extend RoleKey=tolower(strcat(AADTenantId,"|",ResourceSp,"|",RoleId))
+| extend Bound=isnotempty(AADTenantId) and isnotempty(Id) and isnotempty(TargetId)
+    and isnotempty(ClientSp) and isnotempty(ResourceSp)
+| extend Permission=iff(IsGuid,iff(Bound,tolower(tostring(roleNames[RoleKey])),""),Permission)
+| where isempty(Permission) or set_has_element(watched,Permission)
+| extend Review=case(isempty(Permission),"Resolve role",not(Bound),"Resolve parties","Bound")
+| extend GrantKey=tolower(strcat(AADTenantId,"|",ClientSp,"|",ResourceSp,"|",
     OperationName,"|",Permission))
-| where isempty(TargetId) or isempty(AADTenantId)
+| where Review != "Bound"
     or not(set_has_element(approved, GrantKey))
 | summarize FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
     Actors=make_set(Actor,20), EventIDs=make_set(Id,50),
     Correlations=make_set(CorrelationId,50)
     by AADTenantId, TargetId, TargetName, TargetType, OperationName,
-       Permission, GrantKey
+       Permission, GrantKey, ClientSp, ResourceSp, RoleId, Review
 | project TimeGenerated=LastSeen, FirstSeen, AADTenantId, TargetId,
     TargetName, TargetType, Permission, OperationName, Actors,
-    EventIDs, Correlations, GrantKey;
+    EventIDs, Correlations, GrantKey, ClientSp, ResourceSp, RoleId, Review;
 // SCORING BLOCK
 let ptExpected = datatable(
     Test:string,
     ExpectedRows:long,
     Expected:string
 )[
-    "A", 1, "mail.read 1",
+    "A", 1, "mail.read 1 Resolve parties",
     "B", 0, "NONE",
     "C", 0, "NONE",
     "D", 0, "NONE",
-    "E", 1, "files.readwrite.all 1",
-    "F", 0, "NONE",
-    "G", 2, "mail.send 1 / sites.read.all 1",
-    "H", 1, "mail.readwrite 2"
+    "E", 1, "files.readwrite.all 1 Resolve parties",
+    "F", 1, "mail.send 1 Bound",
+    "G", 2, "mail.send 1 Resolve parties / sites.read.all 1 Resolve parties",
+    "H", 1, "mail.readwrite 2 Resolve parties"
 ];
 let ptMeasured = ptHits
-| project ActualTest=toupper(TargetId), Detail=strcat(Permission," ",array_length(EventIDs))
+| project ActualTest=toupper(TargetId), Detail=strcat(coalesce(Permission,"unknown")," ",array_length(EventIDs)," ",Review)
 | summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
 | extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
 ptExpected

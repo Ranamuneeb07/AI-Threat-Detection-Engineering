@@ -28,9 +28,10 @@
     }
   },
   "settings": {
+    "inventoryReady": "true",
     "approved": "dynamic([\"lab|b|app-a\",\"lab|d|app-a\"])"
   },
   "final": "union (ptSigninLogs",
   "caseKey": "UserId",
-  "detail": "strcat(format_datetime(Slice,\"HH:mm\"),\" \",AppId,\" \",array_length(Records))"
+  "detail": "strcat(format_datetime(Slice,\"HH:mm\"),\" \",coalesce(AppId,\"missing\"),\" \",array_length(Records),\" \",Coverage)"
 }

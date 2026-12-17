@@ -12,7 +12,7 @@
     }
   },
   "settings": {},
-  "final": "active\n| distinct Vault",
+  "final": "active\n| mv-expand WindowStart",
   "caseKey": "toupper(substring(Caller,4))",
-  "detail": "strcat(format_datetime(Anchor,\"HH:mm\"),\" \",format_datetime(TimeGenerated,\"HH:mm\"),\" \",DistinctSecrets)"
+  "detail": "strcat(format_datetime(Anchor,\"HH:mm\"),\" \",format_datetime(TimeGenerated,\"HH:mm\"),\" \",DistinctSecrets,\" \",iff(Returning,\"returning\",\"new\"),\" \",UnseenNames)"
 }

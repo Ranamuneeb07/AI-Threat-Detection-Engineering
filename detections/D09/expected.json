@@ -3,7 +3,7 @@
     "case": "A",
     "condition": "Add Mail.Read to User.Read.",
     "rows": 1,
-    "value": "mail.read 1"
+    "value": "mail.read 1 Resolve parties"
   },
   {
     "case": "B",
@@ -27,24 +27,24 @@
     "case": "E",
     "condition": "An app actor adds Files.ReadWrite.All.",
     "rows": 1,
-    "value": "files.readwrite.all 1"
+    "value": "files.readwrite.all 1 Resolve parties"
   },
   {
     "case": "F",
-    "condition": "The new role is an opaque identifier only.",
-    "rows": 0,
-    "value": "NONE"
+    "condition": "Application role GUID with an audited client and a resource-specific catalog entry.",
+    "rows": 1,
+    "value": "mail.send 1 Bound"
   },
   {
     "case": "G",
     "condition": "Consent adds two watched permissions in one event.",
     "rows": 2,
-    "value": "mail.send 1 / sites.read.all 1"
+    "value": "mail.send 1 Resolve parties / sites.read.all 1 Resolve parties"
   },
   {
     "case": "H",
     "condition": "Two events add the same Mail.ReadWrite grant.",
     "rows": 1,
-    "value": "mail.readwrite 2"
+    "value": "mail.readwrite 2 Resolve parties"
   }
 ]
