@@ -194,7 +194,8 @@ def main():
     steps = ci["jobs"]["verify"]["steps"]
     assert re.fullmatch(r"actions/checkout@[0-9a-f]{40}", steps[0]["uses"])
     assert steps[0]["with"]["persist-credentials"] is False
-    assert [x["run"] for x in steps[1:]] == ["python3 -B tools/check.py", "ruby tools/yaml_check.rb"]
+    assert [x["run"] for x in steps[1:]] == ["python3 -B tools/check.py", "ruby tools/yaml_check.rb",
+                                              "dotnet run --project tools/kusto/Check.csproj"]
     assert sum(x["rows"] for x in catalog.values()) == 42
     assert compare_models() == read(DOCS/"offline-results.csv")
     hygiene()

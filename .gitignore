@@ -30,3 +30,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 !docs/offline-results.csv
+# Kusto.Language build output
+tools/kusto/bin/
+tools/kusto/obj/
