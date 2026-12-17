@@ -146,6 +146,14 @@ def challenge_checks():
     print(f"Reordered-input pass matched. {count} independent edits across 12 suites.")
 
 
+def history_patterns():
+    from history import inspect_text
+    for sample in (b"ghp_" + b"a" * 36, b"Password=" + b"x" * 18, b"file:" + b"///path",
+                   b"private@" + b"example.test", b"?sig=" + b"A" * 30):
+        assert inspect_text(sample)
+    assert not inspect_text(b"owner@lab.invalid 123+user@users.noreply.github.com")
+
+
 def hygiene():
     risk = re.compile(r"gh[pors]_[A-Za-z0-9]{20,}|github_pat_[a-z0-9_]{15,}|AKIA[A-Z0-9]{16}|"
                       r"-----BEGIN [A-Z ]*PRIVATE KEY|[A-Z]:\\Users\\|file:[/]{3}|"
@@ -252,12 +260,13 @@ def main():
     assert ci["permissions"] == {"contents": "read"}
     steps = ci["jobs"]["verify"]["steps"]
     assert re.fullmatch(r"actions/checkout@[0-9a-f]{40}", steps[0]["uses"])
-    assert steps[0]["with"]["persist-credentials"] is False
-    assert [x["run"] for x in steps[1:]] == ["python3 -B tools/check.py", "ruby tools/yaml_check.rb",
+    assert steps[0]["with"] == {"persist-credentials": False, "fetch-depth": 0}
+    assert [x["run"] for x in steps[1:]] == ["python3 -B tools/history.py", "python3 -B tools/check.py", "ruby tools/yaml_check.rb",
                                               "python3 -B tools/lab.py all --variant", "dotnet run --project tools/kusto/Check.csproj"]
     total = sum(x["rows"] for x in catalog.values())
     assert compare_models() == read(DOCS/"offline-results.csv")
     challenge_checks()
+    history_patterns()
     hygiene()
     print("12 packages, 14 schema contracts, 5 rules and 1 workflow checked.")
     print(f"Python fixture models: 96 cases matched, {total} findings. KQL was not executed.")

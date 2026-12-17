@@ -8,7 +8,9 @@ jobs:
     steps:
       - name: "Check out source"
         uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
-        with: {"persist-credentials": false}
+        with: {"persist-credentials": false, "fetch-depth": 0}
+      - name: "Review Git history and document metadata"
+        run: "python3 -B tools/history.py"
       - name: "Run offline contracts and reference cases"
         run: "python3 -B tools/check.py"
       - name: "Parse workflow and rule templates with Ruby Psych"
