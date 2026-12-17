@@ -1,44 +1,33 @@
-# D12 · Sensitive downloads followed by an AI upload
+# D12 · Labeled downloads before an AI upload
 
-**P3 · Microsoft Sentinel Logs · Informational review severity · Data protection**
+Find a confirmed gateway upload near sensitive downloads with consistent tenant, user and machine evidence.
 
-Correlate labeled file downloads with an allowed upload reported by a gateway. Keep the result as a hunting lead until content evidence links the transfer to a file.
+**Microsoft Sentinel Logs** · P3 · Informational review · Data protection
 
-## Evidence and scope
+## Data sources
 
-[Google · PROMPTSTEAL](https://cloud.google.com/blog/topics/threat-intelligence/threat-actor-usage-of-ai-tools). Runtime model access and document collection motivated this separate hypothesis. It does not claim that PROMPTSTEAL sent files to an AI provider. T1567 is conditional on transfer evidence.
+[OfficeActivity](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/officeactivity), [CommonSecurityLog](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/commonsecuritylog). Use [preflight.kql](preflight.kql) and the [connector guide](../../docs/telemetry.md).
 
-ATT&CK context — [T1530](https://attack.mitre.org/techniques/T1530/), [T1567](https://attack.mitre.org/techniques/T1567/). These are investigation hypotheses. The query does not attribute AI use.
+## Detection logic
 
-## Run in the native product
+Require a vendor-specific completion class, allowed action, positive bytes and a listed destination. Join exact normalized organization, UPN and machine identifiers. Require three distinct labeled object URLs within 15 minutes and an upload no more than 30 minutes after the latest qualifying download.
 
-1. Read the [telemetry requirements](../../docs/telemetry.md) and confirm access. Microsoft 365 connector, SharePoint and OneDrive in [OfficeActivity](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/officeactivity). Gateway logs through [CEF via AMA](https://learn.microsoft.com/en-us/azure/sentinel/cef-syslog-ama-overview) to [CommonSecurityLog](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/commonsecuritylog). Require actual label IDs and successful upload events.
-2. Run [preflight.kql](preflight.kql) in Microsoft Sentinel Logs. Verify the gateway event fields. Also check FileDownloaded records for nonempty SensitivityLabelId and OfficeObjectId. Verify all additional inputs against their schema and one authorized example.
-3. Configure a working copy of [query.kql](query.kql). Replace all five example values. Scope to one organization. Use lowercase labels and exact hosts. Require SourceUserName as UPN. Map an identical machine ID only when a reliable crosswalk exists.
-4. Hunt every 30 min over 3 hours. Review uploads in the last 2 hours. Only explicit Succeeded, Success or True download results qualify. Set the portal range to cover the whole scan. Look for partial results or truncation before triaging.
+[Native query](query.kql) · Lookback / cadence **3h / 30m** · ATT&CK [T1530](https://attack.mitre.org/techniques/T1530/), [T1567](https://attack.mitre.org/techniques/T1567/).
 
-Tables — [OfficeActivity](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/officeactivity), [CommonSecurityLog](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/commonsecuritylog).
+## Deployment status
 
-## Match and triage
+Manual hunt. No scheduled rule or automated containment. No live validation recorded.
 
-**Trigger.** At least 3 distinct labeled file URLs in 15 minutes, then an allowed upload within 30 minutes of the last qualifying download. Informational until verified.
+Replace the five gateway and label settings. Map DeviceCustomString2Label=M365TenantId and DeviceCustomString1Label=M365MachineId from a trusted gateway or enrichment process. The paired values must use the Microsoft 365 namespace. Run the source probe to measure missing keys.
 
-**Correlation and duplicate handling.** Group by Org, U, Dest, SourceIP and upload time. GatewayId is optional. If both machine IDs exist, they must match. Otherwise the join is identity and time only.
+## Investigation and limitations
 
-**Alert policy.** Run as a manual hunt. No scheduled analytic ships for this package.
+Verify the completion semantics with the gateway owner. Check individual object IDs against DLP fingerprints or a destination receipt. Handle UPN-only activity separately from this hunt.
 
-**Expected legitimate cases.** Approved research, unrelated personal browsing, sync activity and sanctioned projects using another service endpoint.
+Missing or inconsistent keys fail closed. Device and timing agreement cannot show that any specific document was uploaded. Co-timed identical gateway observations may collapse.
 
-**Tuning.** Confirm label coverage. Set exact destination hosts by policy and validate gateway class semantics. Never equate generic POST traffic with a successful upload.
+## Test coverage
 
-**Limitations.** No default upload event class exists across vendors. Bytes are a gateway value, not proof of content. Empty or unfamiliar download success codes are excluded.
+[Eight scenarios](validation.md) · [Replay](replay.kql) · 2 expected findings before alert filters.
 
-## Investigation and response
-
-1. Save the UTC interval, query version, source event IDs and link to restricted evidence. Confirm the gateway event means a completed transfer. Seek a content match under authorized DLP access before classifying disclosure.
-2. Seek an authorized DLP file match or destination receipt. Record any unresolved identity or device ambiguity before assessing disclosure.
-3. Record confirmed impact, confidence, alternative explanation and disposition. Escalate to Data protection. Follow the [approval and rollback procedure](../../docs/implementation.md) before changing access or devices.
-
-## Reproduce
-
-Use the [step-by-step validation plan](validation.md) and [self-contained simulation](replay.kql). Expect eight verdicts and 3 raw findings. Native execution and alert delivery are unverified.
+G has conflicting machines. H has no gateway ID. Both fail. The variants change tenant, remove one file’s ID and restore H’s missing mapping.

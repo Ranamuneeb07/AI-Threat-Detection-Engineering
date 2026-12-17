@@ -1,44 +1,33 @@
 # D05 · Credential alert with new outbound contact
 
-**P1 · Defender XDR Advanced Hunting · High review severity · Endpoint response**
+Connect a credential alert to a specific new network destination.
 
-Prioritize a credential-access alert when the associated process or its direct child contacts a new public destination. Start the clock at process creation, even if the alert arrives later.
+**Defender XDR Advanced Hunting** · P1 · Medium review · Endpoint response
 
-## Evidence and scope
+## Data sources
 
-[Microsoft · SerDia](https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/). Credential collection motivated a transfer check. T1041 is a follow-up hypothesis only if investigators establish a C2 channel and transfer. This query detects neither directly.
+[AlertInfo](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-alertinfo-table), [AlertEvidence](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-alertevidence-table), [DeviceProcessEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table), [DeviceNetworkEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table). Use [preflight.kql](preflight.kql) and the [connector guide](../../docs/telemetry.md).
 
-ATT&CK context — [T1041](https://attack.mitre.org/techniques/T1041/). These are investigation hypotheses. The query does not attribute AI use.
+## Detection logic
 
-## Run in the native product
+Join alert and process evidence by AlertId, device and exact command. Require a matching SHA1 when present and one start key in the preceding two hours. Accept the root or its direct child. The connection must follow that process start, fall within 15 minutes of the root and have no matching device destination in the preceding 14 days.
 
-1. Read the [telemetry requirements](../../docs/telemetry.md) and confirm access. Defender XDR [AlertInfo](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-alertinfo-table) and [AlertEvidence](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-alertevidence-table), plus MDE [DeviceProcessEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table) and [DeviceNetworkEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table). Windows process start keys and process evidence are essential.
-2. Run [preflight.kql](preflight.kql) in Defender XDR Advanced Hunting. Compare Usable with Items for process evidence. With no usable rows, investigate the original alert manually. Verify all additional inputs against their schema and one authorized example.
-3. Configure a working copy of [query.kql](query.kql). Inspect actual category and entity labels. Require an exact command line, matching SHA1 when present and one process key per device, alert and command in the two hours before the alert.
-4. Hunt hourly. Select 16 days. Review alerts in the last 24 hours and 14 days of prior network history. Set the portal range to cover the whole scan. Look for partial results or truncation before triaging.
+[Native query](query.kql) · Lookback / cadence **16d / 1h** · ATT&CK [T1041](https://attack.mitre.org/techniques/T1041/) (conditional investigation pivot only).
 
-Tables — [AlertInfo](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-alertinfo-table), [AlertEvidence](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-alertevidence-table), [DeviceProcessEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table), [DeviceNetworkEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkevents-table).
+## Deployment status
 
-## Match and triage
+Manual hunt. No scheduled rule or automated containment. No live validation recorded.
 
-**Trigger.** One successful public connection within 15 min of process start to an unseen destination. High-priority review because two evidence sources agree.
+Check the credential category, process entity type, command capture and unique-key coverage. Search 16 days for alerts from the last day plus their history.
 
-**Correlation and duplicate handling.** Group on AlertId, DeviceId, RootKey and Dest. Timestamp and ReportId refer to the network event. NetKey identifies the process that connected.
+## Investigation and limitations
 
-**Alert policy.** Run as a manual hunt. No scheduled analytic ships for this package.
+Inspect RootKey, NetKey, ChildTime, network ReportId and proxy logs. Validate security tooling and rotating endpoints. Use transfer records and incident context before assessing disclosure.
 
-**Expected legitimate cases.** Security tools, endpoint response utilities, newly deployed software and rotating service endpoints.
+The root start is a time proxy. A connection proves neither credential collection nor C2 nor exfiltration. T1041 is only a follow-up hypothesis after independent transfer and channel evidence.
 
-**Tuning.** Validate category and hash coverage first. Tune known tool plus destination combinations. Review ambiguous processes separately instead of joining solely on device.
+## Test coverage
 
-**Limitations.** Long-running processes and delayed alerts can be missed. A process start is a timing proxy for the credential activity.
+[Eight scenarios](validation.md) · [Replay](replay.kql) · 3 expected findings before alert filters.
 
-## Investigation and response
-
-1. Save the UTC interval, query version, source event IDs and link to restricted evidence. Use the network ReportId, device and timestamp to find the egress event. Verify the root process against the alert and proxy logs.
-2. Review the original XDR alert, exact process lineage and gateway records. Do not infer credential export from a connection.
-3. Record confirmed impact, confidence, alternative explanation and disposition. Escalate to Endpoint response. Follow the [approval and rollback procedure](../../docs/implementation.md) before changing access or devices.
-
-## Reproduce
-
-Use the [step-by-step validation plan](validation.md) and [self-contained simulation](replay.kql). Expect eight verdicts and 3 raw findings. Native execution and alert delivery are unverified.
+F must reject ambiguous roots. H keeps the earliest contact for the same destination. The variant puts the connection before child creation.

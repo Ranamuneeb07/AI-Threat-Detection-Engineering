@@ -1,44 +1,33 @@
-# D11 · Azure OpenAI request surge
+# D11 · Sustained Azure OpenAI request increase
 
-**P3 · Microsoft Sentinel Logs · Low review severity · AI service owner**
+Find sustained request growth on an individual resource without inferring the caller.
 
-Find sustained changes in resource-level request counts, using matched UTC quarter-hours from prior days. This is a cost and access investigation lead.
+**Microsoft Sentinel Logs** · P3 · Low review · AI service owner
 
-## Evidence and scope
+## Data sources
 
-[Google and Mandiant · agentic abuse](https://cloud.google.com/blog/topics/threat-intelligence/from-prompting-to-autonomy-the-evolution-of-adversarial-ai). Google reported abuse of AI capacity. This test considers possible service hijacking. A volume increase alone is weak evidence.
+[AzureMetrics](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azuremetrics). Use [preflight.kql](preflight.kql) and the [connector guide](../../docs/telemetry.md).
 
-ATT&CK context — [T1496.004](https://attack.mitre.org/techniques/T1496/004/). These are investigation hypotheses. The query does not attribute AI use.
+## Detection logic
 
-## Run in the native product
+Compare two complete UTC quarter-hours with matching weekday or weekend slots over 28 days. Skip the latest 15 minutes for delivery. Require 10 weekday or four weekend history samples, a positive median, at least 100 requests and strictly more than three times that median in both slots.
 
-1. Read the [telemetry requirements](../../docs/telemetry.md) and confirm access. Azure Monitor diagnostic export of [AzureOpenAIRequests](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-metrics/microsoft-cognitiveservices-accounts-metrics) to [AzureMetrics](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azuremetrics). Confirm the resource supports export and the chosen metric is populated. Use gateway logs for identity.
-2. Run [preflight.kql](preflight.kql) in Microsoft Sentinel Logs. Check TimeGrain, populated Total and ingestion delay. Sparse rows require a deliberate missing-data policy. Verify all additional inputs against their schema and one authorized example.
-3. Configure a working copy of [query.kql](query.kql). Set floorRequests per resource class. Require a single one-minute series. Duplicate exports or omitted zero minutes invalidate the completeness test. Check [flattened dimensions](https://learn.microsoft.com/en-us/azure/azure-monitor/platform/diagnostic-settings).
-4. Run in Sentinel Logs every 15 min for hunting. Select 29 days. Allow 15 min for metric delivery. Set the portal range to cover the whole scan. Look for partial results or truncation before triaging.
+[Native query](query.kql) · Lookback / cadence **29d / 15m** · ATT&CK [T1496.004](https://attack.mitre.org/techniques/T1496/004/).
 
-Tables — [AzureMetrics](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azuremetrics).
+## Deployment status
 
-## Match and triage
+Manual hunt. No scheduled rule or automated containment. No live validation recorded.
 
-**Trigger.** Two complete consecutive 15-minute bins must each exceed 3 times their median and reach 100 requests by default. Require 14 valid prior days per slot and positive medians.
+Use a 29-day range and a single PT1M total series per resource. Identical timestamp and total pairs collapse. Conflicts, nulls and missing minutes invalidate a slot. Compare exports with Azure Monitor before trusting counts.
 
-**Correlation and duplicate handling.** Group by Rid and Start. TimeGenerated is the end of the second bin. MinDays is the smaller history sample.
+## Investigation and limitations
 
-**Alert policy.** Run as a manual hunt. No scheduled analytic ships for this package.
+Inspect Duplicates, both medians, MinDays and the release calendar. Reconcile gateway identity, retries and batch jobs before asking the owner to limit capacity.
 
-**Expected legitimate cases.** Product launches, retries, scheduled batch workloads, tests and traffic moved between resources.
+Weekday and weekend classes do not model holidays or local time shifts. Sparse services can be invisible. Totals cannot identify prompts, keys or actors. The history exceeds the scheduled-rule limit.
 
-**Tuning.** Compare normal peak traffic and weekday effects. Set a service-owner floor. Build a separate cold-start review for sparse or new deployments.
+## Test coverage
 
-**Limitations.** This needs more than the 14-day scheduled-rule window. For automation, persist validated baselines first. Counts do not show who sent a request or what it contained.
+[Eight scenarios](validation.md) · [Replay](replay.kql) · 3 expected findings before alert filters.
 
-## Investigation and response
-
-1. Save the UTC interval, query version, source event IDs and link to restricted evidence. Compare slot completeness and owner forecasts. Reconcile gateway requests to resource identity and model deployment.
-2. Confirm requests against API gateway and release logs before attributing cost or limiting capacity.
-3. Record confirmed impact, confidence, alternative explanation and disposition. Escalate to AI service owner. Follow the [approval and rollback procedure](../../docs/implementation.md) before changing access or devices.
-
-## Reproduce
-
-Use the [step-by-step validation plan](validation.md) and [self-contained simulation](replay.kql). Expect eight verdicts and 2 raw findings. Native execution and alert delivery are unverified.
+E loses a minute. F collapses a duplicate and reports one extra sample. The variants inject a conflicting total and unusually high weekend demand.

@@ -1,44 +1,33 @@
-# D06 · Unexpected nested global npm installation
+# D06 · Nested global npm installation
 
-**P2 · Defender XDR Advanced Hunting · Medium review severity · Release Engineering**
+Identify a second global installation underneath a Windows npm process.
 
-Detect a nested global npm install under a package installation, as in the [Cline release incident](https://cline.bot/blog/post-mortem-unauthorized-cline-cli-npm). This query identifies an endpoint candidate. Only registry and build records establish release authorization.
+**Defender XDR Advanced Hunting** · P2 · Medium review · Release engineering
 
-## Evidence and scope
+## Data sources
 
-[Cline · publication incident](https://cline.bot/blog/post-mortem-unauthorized-cline-cli-npm). The unapproved package caused an additional installation. A nested installer is an effect. Release provenance must be checked independently.
+[DeviceProcessEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table), [DeviceFileEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefileevents-table). Use [preflight.kql](preflight.kql) and the [connector guide](../../docs/telemetry.md).
 
-ATT&CK context — [T1195.001](https://attack.mitre.org/techniques/T1195/001/). These are investigation hypotheses. The query does not attribute AI use.
+## Detection logic
 
-## Run in the native product
+Parse Windows argv for node.exe and npm-cli.js. Inspect the install verb, global options, positional candidates and option terminator. Require matching device and SID plus direct ancestry or one observed shell in chronological order within ten minutes. A package.json write within another ten minutes adds context.
 
-1. Read the [telemetry requirements](../../docs/telemetry.md) and confirm access. MDE to Defender XDR with [DeviceProcessEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table) and [DeviceFileEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefileevents-table). Obtain registry versions and release-job history from Engineering. Hosted runners need their own retained logs.
-2. Run [preflight.kql](preflight.kql) in Defender XDR Advanced Hunting. Verify the actual node filenames, parent names and key coverage, especially on short-lived runners. Verify all additional inputs against their schema and one authorized example.
-3. Configure a working copy of [query.kql](query.kql). Populate approved with exact lowercase package@version|tool@version pairs only after verifying a release. Leave unknown, moving tags and unversioned installs under review.
-4. Hunt hourly with a 2-hour range. Require a direct child or one shell between installers. Set the portal range to cover the whole scan. Look for partial results or truncation before triaging.
+[Native query](query.kql) · Lookback / cadence **2h / 1h** · ATT&CK [T1195.001](https://attack.mitre.org/techniques/T1195/001/).
 
-Tables — [DeviceProcessEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table), [DeviceFileEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicefileevents-table).
+## Deployment status
 
-## Match and triage
+Manual hunt. No scheduled rule or automated containment. No live validation recorded.
 
-**Trigger.** One global child install within 10 min of a parent install. Medium. A package.json write by the child within 10 min adds support.
+Use exact approved root@version|tool@version pairs. Both versions must be numeric three-part pins. Unknown flags, moving tags and multiple specs never qualify for the exception. Review unsupported commands separately.
 
-**Correlation and duplicate handling.** DeviceId, Root and ToolKey identify the pair. Timestamp and ReportId come from the child. FirstWrite may be empty.
+## Investigation and limitations
 
-**Alert policy.** Run as a manual hunt. No scheduled analytic ships for this package.
+Compare root, bridge, child and registry release records with the authorized job. Build image provisioning and lifecycle hooks can be legitimate.
 
-**Expected legitimate cases.** Developer setup scripts, build images and legitimate lifecycle hooks installing command-line tools.
+Limited Windows argv grammar. Environment-based npm settings, other package managers, Linux runners and deeper ancestry are outside scope. A manifest write does not identify its contents.
 
-**Tuning.** Compare resolved versions and publish times with signed build records. Require a fixed release for exemptions. Do not suppress node.exe or developer devices wholesale.
+## Test coverage
 
-**Limitations.** Only a subset of npm command forms is parsed. Other managers, longer ancestry and missing keys need separate review. FirstWrite alone cannot identify the package contents.
+[Eight scenarios](validation.md) · [Replay](replay.kql) · 4 expected findings before alert filters.
 
-## Investigation and response
-
-1. Save the UTC interval, query version, source event IDs and link to restricted evidence. Compare package versions, registry publication and CI run identity. Confirm the child install on affected endpoints.
-2. Review the lockfile and registry release against the build ledger. Inspect an unexpected install before escalating to release containment.
-3. Record confirmed impact, confidence, alternative explanation and disposition. Escalate to Release Engineering. Follow the [approval and rollback procedure](../../docs/implementation.md) before changing access or devices.
-
-## Reproduce
-
-Use the [step-by-step validation plan](validation.md) and [self-contained simulation](replay.kql). Expect eight verdicts and 4 raw findings. Native execution and alert delivery are unverified.
+B exercises a quoted CLI path and scoped package. F suppresses one pinned pair. Its variant adds a second tool and must return unresolved.

@@ -1,28 +1,15 @@
-# D02 · Purple Team validation
+# D02 · Validation
 
-**Simulated validation only.** Test a new network followed by mailbox access by the same tenant and actor. Either an IP match or a client application match can qualify. The two signals carry different confidence.
+A must retain A4 and A6. Only A4 qualifies for the preview. B stays in the hunt at exactly 30 minutes. Compare the variant with the normal run to model late delivery.
 
-## Lab setup
+1. In a lab Logs editor, run all of [replay.kql](replay.kql). The fixed clock is 10 December 2026, 12:00 UTC. [Input](fixtures.json) and [settings](test.json) are local to the query.
+2. Require one PASS for every letter, exactly 3 raw findings and the [expected values](expected.json) below. Replace the scoring block with `ptHits` in a second copy to verify the actual entity and timeline.
+3. Build the [variant run](../../docs/implementation.md) for D02. Only the rows in the second table change inputs. Compare all eight outcomes. Fail any missing, additional or incorrect result.
 
-Use an authorized Azure Monitor Logs or Sentinel Logs editor. The [replay](replay.kql) uses local datatables and a fixed clock of 10 December 2026 at 12:00 UTC. No connector or tenant data is required for this step. Treat every command-like string as inert text. Never schedule a replay.
-
-## Exercise
-
-1. Open `replay.kql`. The file contains 31 sign-ins and eight mail records. It models earlier successes on ASN 64501 and a sign-in at 11:00, normally on ASN 64502. No session or mailbox access is performed.
-2. Run the complete file. A uses the same IP with a port attached to the mail value. B changes IP but keeps the application and places mail access at exactly 30 minutes.
-3. Compare C, D and E. They isolate the time limit, an already familiar network and insufficient user history. F through H break the client, tenant or event order.
-4. Inspect the two raw rows. Confirm the actor, resource owner and OfficeId separately. Capture IPMatch and AppMatch in the exercise record.
-
-Run the entire file once for scores. In a second copy, replace everything from `// SCORING BLOCK` to the end with `ptHits`, retaining its preceding semicolon. The [input dataset](fixtures.json), [test configuration](test.json) and [expected results](expected.json) are provided separately for review.
-
-## Separate network novelty from mail evidence
-
-Each result shows OfficeId, the matching client attribute and the UTC mail time. Case letters come from the Entra user ID. The recent sign-in is at 11:00.
-
-| Case | Synthetic conditions | Rows | Comparison value |
+| Case | Setup | Rows | Expected comparison |
 |---|---|---:|---|
-| A | Mail at +10 min. Same IP after port removal. Different app. | 1 | A5 IP 11:10 |
-| B | Mail at +30 min. Same app. Different IP. | 1 | B5 APP 11:30 |
+| A | A later app-only login must not hide an earlier dual match. Duplicate A4 collapses. | 2 | A5 A4 BOTH single 11:10 / A5 A6 APP shared 11:10 |
+| B | Mail at +30 min. Same app. Different IP. | 1 | B5 B4 APP shared 11:30 |
 | C | Mail at +31 min. Same IP. | 0 | NONE |
 | D | Current ASN already appears in history. | 0 | NONE |
 | E | Only two earlier active days. | 0 | NONE |
@@ -30,16 +17,15 @@ Each result shows OfficeId, the matching client attribute and the UTC mail time.
 | G | Matching user in a different organization. | 0 | NONE |
 | H | Mail occurs one minute before the sign-in. | 0 | NONE |
 
-**Pass.** Exactly eight unique PASS rows A–H, no extra cases and 2 total raw findings. A should have SignInId A4, OfficeId A5, IPMatch=true and AppMatch=false. The normalized MailIP is 192.0.2.10. B should have SignInId B4, IPMatch=false and AppMatch=true. Both use ASN 64502.
+## Adversarial replay
 
-**Fail.** Fail if an app-only match is silently dropped, the 30-minute boundary fails, a cold-start user qualifies or mail from another tenant joins. A parse failure, missing verdict, unexpected finding or wrong field also fails this stage.
+| Case | Change | Expected comparison |
+|---|---|---|
+| A | Delayed mail record is absent in the first snapshot | NONE |
+| B | A formerly unfamiliar ASN appears in historical telemetry | NONE |
 
-**Correction.** Compare login and audit times, tenant normalization, actor UPN and the number of prior days on the same ASN. An app-only match can reflect routine synchronization. Verify the session before escalation.
+## Native evidence
 
-## Native telemetry and handoff
+Run the [source check](preflight.kql) in Microsoft Sentinel Logs and confirm [field coverage](README.md). Use an approved normal example. Group by Org and OfficeId. Review each SignInId, delegate, mailbox owner, client and VPN lease. A newer app-only pair must not erase an earlier dual match.
 
-1. Switch to Microsoft Sentinel Logs. Use the Entra ID connector for [non-interactive sign-ins](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/aadnoninteractiveusersigninlogs) and Microsoft 365 connector for Exchange [OfficeActivity](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/officeactivity). Verify [MailItemsAccessed](https://learn.microsoft.com/en-us/purview/audit-log-investigate-accounts) is collected. Check actor UPN, tenant, ASN, client app, IP, result, mailbox owner and audit ID. For the scheduled rule, scan 14 days hourly. Reserve the most recent two hours for the sequence. Require activity on at least three prior UTC days on one ASN.
-2. Run [preflight.kql](preflight.kql). Run in Sentinel Logs. Compare a historical actor and organization with the Entra fields. Aggregated mail access events do not show whether a person read a particular message. Compare the source with destination fields and event time. An empty sample or insufficient access blocks this test.
-3. Run the native query on approved history. For a prior UTC slice, set the portal range to include all required history and set stopAt to the chosen UTC end. Include this normal control group — VPN changes, carrier reassignment, Outlook synchronization and authorized delegates. Classify matches and document the reviewed denominator.
-4. In a separate replay copy, replace the scoring block with `ptHits | where IPMatch| count`. Expect 1 eligible result rows. In an isolated scheduled pilot, one or more eligible rows cross the configured threshold. Verify grouping and duplicates separately.
-5. If common apps dominate, require IPMatch or a second independent signal. Investigate unmatched formats before relaxing the tenant or actor join. Repeat every case after changes. Use the [scorecard](../../docs/scorecard.csv) privately. Fail wrong ownership, missing expected evidence or unintended actions. Keep unresolved checks blocked. Delete working copies per lab policy.
+[Scheduled preview](rule.yaml) · Medium. IP and app match, usable event IDs, no shared IP. One eligible fixture row. Follow the [separate handoff test](../../docs/implementation.md) and record blocked sources or missing history explicitly.

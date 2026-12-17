@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from compare import verify
-from reference import results, evaluate
+from reference import evaluate
 from replay import gen, expectations, challenges
 
 if not __debug__:
@@ -103,6 +103,7 @@ def validate_rule(folder, k, native, meta):
 
 
 def compare_models():
+    results = evaluate()
     output = io.StringIO(newline="")
     writer = csv.writer(output, lineterminator="\n")
     writer.writerow(["Detection", "Scenario", "ExpectedRows", "PythonRows",

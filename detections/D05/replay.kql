@@ -157,7 +157,7 @@ let ptMeasured = ptHits
 ptExpected
 | join kind=fullouter (ptMeasured) on $left.Test == $right.ActualTest
 | extend Scenario=coalesce(Test,ActualTest), ActualRows=coalesce(ActualRows,long(0)),
-    Observed=coalesce(Observed,"NONE")
+                Observed=coalesce(Observed,"NONE")
 | extend Verdict=iff(isnotempty(Test) and ExpectedRows==ActualRows and Expected==Observed,"PASS","FAIL")
 | project Detection="D05", Scenario, Verdict, ExpectedRows, ActualRows, Expected, Observed
 | order by Scenario asc

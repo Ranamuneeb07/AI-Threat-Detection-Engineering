@@ -1,44 +1,33 @@
-# D08 · New remote logons after discovery
+# D08 · New remote logons following discovery
 
-**P2 · Defender XDR Advanced Hunting · High review severity · Identity and Endpoint**
+Identify new target systems after a D07 window without assuming stable IP ownership.
 
-Run the D07 logic independently, then look for the same domain account reaching new devices from an IP recently observed on the discovery host.
+**Defender XDR Advanced Hunting** · P2 · Medium review · Identity and Endpoint
 
-## Evidence and scope
+## Data sources
 
-[Anthropic · espionage campaign](https://www.anthropic.com/news/disrupting-AI-espionage). Movement after discovery motivates a target-side correlation. Domain logons may reflect legitimate administration. No specific remote protocol is inferred.
+[DeviceProcessEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table), [DeviceNetworkInfo](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkinfo-table), [DeviceLogonEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicelogonevents-table). Use [preflight.kql](preflight.kql) and the [connector guide](../../docs/telemetry.md).
 
-ATT&CK context — [T1021](https://attack.mitre.org/techniques/T1021/), [T1078.002](https://attack.mitre.org/techniques/T1078/002/). These are investigation hypotheses. The query does not attribute AI use.
+## Detection logic
 
-## Run in the native product
+Match each logon to observations from the preceding two hours, across all observed owners. Reject competing owners. Build historical novelty by resolved source device, SID and target. For each qualifying discovery window require two new targets for the same SID and address within 20 minutes.
 
-1. Read the [telemetry requirements](../../docs/telemetry.md) and confirm access. MDE to Defender XDR, [DeviceProcessEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table), [DeviceNetworkInfo](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkinfo-table) on the source and [DeviceLogonEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicelogonevents-table) on each destination. Verify network snapshots and domain SID consistency.
-2. Run [preflight.kql](preflight.kql) in Defender XDR Advanced Hunting. Confirm IPEntries is nonzero and verify the join with a known managed source and destination. Verify all additional inputs against their schema and one authorized example.
-3. Configure a working copy of [query.kql](query.kql). Inspect the IPAddresses array and logon labels. Confirm the site has unique address assignments. Filter to one routing domain if private addresses overlap.
-4. Hunt hourly. Select 15 days. A network snapshot must precede a logon by at most 2 hours. The D07 calculation is embedded in this query. Set the portal range to cover the whole scan. Look for partial results or truncation before triaging.
+[Native query](query.kql) · Lookback / cadence **15d / 1h** · ATT&CK [T1021](https://attack.mitre.org/techniques/T1021/), [T1078.002](https://attack.mitre.org/techniques/T1078/002/).
 
-Tables — [DeviceProcessEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table), [DeviceNetworkInfo](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicenetworkinfo-table), [DeviceLogonEvents](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicelogonevents-table).
+## Deployment status
 
-## Match and triage
+Manual hunt. No scheduled rule or automated containment. No live validation recorded.
 
-**Trigger.** At least 2 distinct new destination devices within 20 min after the discovery burst, for the same source IP and SID. High-priority investigation.
+Select 15 days. Scope to one routing domain. Populate shared with normalized parse_ipv6 values for known brokers, VPN and NAT addresses. Source and destination telemetry are both required.
 
-**Correlation and duplicate handling.** Group by Source, AccountSid, IP and Tree. DeviceId is the latest destination. TargetIDs holds the full set up to 100 devices.
+## Investigation and limitations
 
-**Alert policy.** Run as a manual hunt. No scheduled analytic ships for this package.
+Confirm address ownership against DHCP or VPN history and check target-side actions. Compare jump hosts, support sessions and patch activity.
 
-**Expected legitimate cases.** Patch jobs, jump hosts, help-desk work, reused addresses and shared administrative infrastructure.
+A single observed device can still sit behind NAT. Missing older observations can make a target look new. Lower confidence when network coverage is sparse. Review overlapping bursts once per source and tree.
 
-**Tuning.** Verify address ownership against lease or VPN records. Treat shared-source matches as lower confidence. Tune reviewed maintenance windows by source and account.
+## Test coverage
 
-**Limitations.** Historical novelty is by IP, SID and destination, not a stable source ID. Stale snapshots or brokered connections can misattribute activity.
+[Eight scenarios](validation.md) · [Replay](replay.kql) · 2 expected findings before alert filters.
 
-## Investigation and response
-
-1. Save the UTC interval, query version, source event IDs and link to restricted evidence. Confirm leases and NAT at the event time. Verify target events, account privilege and session type.
-2. Check logon type, target-side operations and source ownership before expanding incident scope.
-3. Record confirmed impact, confidence, alternative explanation and disposition. Escalate to Identity and Endpoint. Follow the [approval and rollback procedure](../../docs/implementation.md) before changing access or devices.
-
-## Reproduce
-
-Use the [step-by-step validation plan](validation.md) and [self-contained simulation](replay.kql). Expect eight verdicts and 2 raw findings. Native execution and alert delivery are unverified.
+E uses a separate historical snapshot. G fails at 121 minutes. The variant places two owners on the same IP and must remove A.

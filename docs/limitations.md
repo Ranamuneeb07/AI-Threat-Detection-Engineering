@@ -1,18 +1,16 @@
-# What the results cannot establish
+# Where these signals fail
 
-| Detection | Known blind spot | Compensating review |
-|---|---|---|
-| D01 | A later token event may omit the original grant type. Empty IDs drop out. | Review the original sign-in and client inventory. Record missing-ID coverage. |
-| D02 | App-only links can be coincidental. Selecting the latest qualifying sign-in per mail event can hide earlier IP evidence. | Inspect all candidate sign-ins in the timeline. Check tenant, delegate, sync client and trusted egress. |
-| D03 | Nested groups, directory aliases and mixed recipient formats can resist extraction. Audit success does not ensure delivery. | Resolve recipients and effective rules in Exchange. Verify with trace. |
-| D04 | Only listed writers, paths and interpreters qualify. Offline devices can sign in after the window. A path in a command line is a proxy. | Inspect actual release files, shortcut targets and process history. |
-| D05 | Exact evidence matching can lose abbreviated commands and ambiguous processes. A new remote URL may be a common rotating endpoint. | Inspect alert details and destination context. No payload or transfer is established. |
-| D06 | Limited npm syntax, one optional shell bridge and incomplete runner retention. | Reconcile against build and registry logs. An endpoint event cannot prove approval. |
-| D07 | Familiar categories can hide abuse. New hosts lack comparable history. High fan-out parents increase join cost. | Compare asset peers, parent prevalence and the assessment register. Time-limit hunts. |
-| D08 | Snapshot reuse, NAT and overlapping networks can misidentify the source. Only the earliest qualifying discovery window is carried forward. | Use site-specific scope and independent leases. Review later bursts manually. |
-| D09 | Four audit property names and an explicit list of textual permissions are covered. GUID-only roles and missing old values complicate interpretation. | Resolve current API role definitions and previous state. Target does not always mean client. |
-| D10 | Returning callers and a single valuable read can be missed. New vaults may lack history. Many candidate reads can make rolling joins expensive. | Monitor critical secrets separately and verify caller claims. Limit scope consistently. |
-| D11 | Missing or duplicated minutes suppress detection, as do sparse or zero histories. UTC matching ignores weekday changes. | Inspect demand and caller records. Standard export may flatten dimensions. |
-| D12 | Unknown success labels are excluded. Unknown machine IDs allow weaker user-only matches. Matched IDs may cover only part of a file set. | Check each file against authorized DLP or destination evidence. Require separate content proof before declaring disclosure. |
-
-Time windows and thresholds are starting points. All queries depend on searchable retention, consistent timestamps and complete data. One successful replay cannot establish tenant coverage or forecast precision. ATT&CK IDs are contextual mappings, with no assertion that the incident employed every listed technique.
+| Detection | Evidence boundary |
+|---|---|
+| [D01](../detections/D01/) | A success does not establish token theft. Adjacent lookbacks overlap. Reconcile record IDs across runs, even if a bucket gains later events. |
+| [D02](../detections/D02/) | Low-volume NAT can look unique. Alias changes, aggregated mailbox events and incomplete IP coverage can break attribution. An ASN change cannot prove session replay. |
+| [D03](../detections/D03/) | The parser handles common SMTP forms. Quoted separators, aliases and nested groups may require manual resolution. A successful configuration change is not delivery evidence. |
+| [D04](../detections/D04/) | A -File argument supports attempted invocation. A process start cannot demonstrate successful script completion. Relative paths, other interpreters and offline logons can be missed. |
+| [D05](../detections/D05/) | The root start is a time proxy. A connection proves neither credential collection nor C2 nor exfiltration. T1041 is only a follow-up hypothesis after independent transfer and channel evidence. |
+| [D06](../detections/D06/) | Limited Windows argv grammar. Environment-based npm settings, other package managers, Linux runners and deeper ancestry are outside scope. A manifest write does not identify its contents. |
+| [D07](../detections/D07/) | Some utilities can perform several actions. Names and selected arguments are an approximation. Deep chains, APIs and incomplete process data are missed. Busy parents increase join cost. |
+| [D08](../detections/D08/) | A single observed device can still sit behind NAT. Missing older observations can make a target look new. Lower confidence when network coverage is sparse. Review overlapping bursts once per source and tree. |
+| [D09](../detections/D09/) | An empty catalog cannot resolve GUIDs. Audit shapes vary. A textual grant may be visible without reliable parties. T1098.003 applies most directly to roles. A delegated scope requires separate interpretation. |
+| [D10](../detections/D10/) | The minute grid trades exact arbitrary-second coverage for bounded expansion. Near-ten-minute bursts crossing grid boundaries can fall between windows. Sets cap at 100. Missing history can inflate novelty. |
+| [D11](../detections/D11/) | Weekday and weekend classes do not model holidays or local time shifts. Sparse services can be invisible. Totals cannot identify prompts, keys or actors. The history exceeds the scheduled-rule limit. |
+| [D12](../detections/D12/) | Missing or inconsistent keys fail closed. Device and timing agreement cannot show that any specific document was uploaded. Co-timed identical gateway observations may collapse. |

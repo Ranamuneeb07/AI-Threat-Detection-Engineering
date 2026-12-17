@@ -1,11 +1,14 @@
-# Contributing a detection change
+# Reviewing a change
 
-Open a pull request with the behavior, owner, ATT&CK rationale, supporting primary source and expected impact on analyst workload. Explain any change to field types, timing, exclusions, entity assignments or license requirements. Keep examples synthetic.
+Describe the observed behavior, the gap it addresses and the primary source for any new telemetry field. Use synthetic evidence only. Report confidential issues through [SECURITY.md](SECURITY.md).
 
-1. Update the native query, applicable Sentinel template, README and validation plan together.
-2. Add or revise a positive, a normal negative and a boundary case. Review the expected values separately from the implementation. Keep the machine-readable files synchronized.
-3. Rebuild with `python -B tools/replay.py`. Review the diff, update the offline model where needed and run `python -B tools/check.py`. Recheck D08 for shared D07 changes.
-4. Run the applicable replay and native preflight in an authorized lab. State exactly which environments were checked, the counts and any blocked steps. Do not commit exported results.
-5. Have a second reviewer check permissions, false-positive cost and rollback. Use the [private reporting process](SECURITY.md) for security issues.
+1. Add a failing input and an independently reasoned expected value. Include an ordinary negative and a boundary. Update the separate Python model only when the intended behavior changes.
+2. Change the native query and matching preview rule together. Review D07 and D08 together. Update the package README, validation notes and catalog.
+3. Rebuild with `python -B tools/replay.py`. Inspect the resulting KQL and compare any new Python output with the reviewed expectation. Regenerate the offline snapshot only after that comparison.
 
-Before public release verify sharing rights and the chosen license, enable private reporting, review dependencies and run a secret scan of all staged files and history. Publish only blank scorecards and synthetic evidence.
+```sh
+python -B -c "import sys; sys.path.insert(0,'tools'); import check; (check.DOCS/'offline-results.csv').write_text(check.compare_models(),encoding='utf-8',newline=chr(10))"
+python -B tools/check.py
+```
+
+4. Run the [binding and lab checks](docs/implementation.md). Include affected IDs, changes in counts, analyst cost, deployment impact and rollback. Record untested or blocked checks explicitly. Keep exported results out of Git.

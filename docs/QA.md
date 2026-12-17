@@ -1,30 +1,21 @@
-# Quality record · 18 December 2026
+# Validation record · 18 December 2026
 
-**Release candidate for review.** All production statuses remain unverified. The source files contain no deployment credentials. Hosted results are recorded separately on the repository’s Actions page.
-
-| Check | Outcome | Boundary |
+| Check | Result | What was measured |
 |---|---|---|
-| Package inventory | 12 complete packages, five preview YAML rules, 36 standalone KQL files | Native query, preflight and self-contained replay per ID. |
-| Synthetic reference calculation | 96/96 expected strings and counts matched the offline Python models. 42 raw findings. | These small independent calculations cover the supplied inputs only. They do not interpret KQL. |
-| Regeneration | Replays match their native KQL after local source, settings, final binding and clock substitutions. | D11 expands eight resource plans into 3,570 minute rows. Kusto evaluation remains pending. |
-| Static KQL review | Delimiter, statement, source and output checks plus manual review of time, joins and projection | No Kusto compiler was available. Schema existence cannot confirm tenant ingestion or populated values. |
-| Source and ATT&CK review | Selected fields and types checked against Microsoft Learn for 14 tables. Technique links checked against MITRE. | Dynamic property paths, tenant values, current entitlements and actual attack attribution require independent confirmation. |
-| YAML and workflow | Local restricted-grammar parsing, schedule, threshold, query parity and safety checks | General YAML parsing with Ruby Psych is included in CI. Hosted workflow, Sentinel content validation and portal deployment remain pending. |
-| Documentation and hygiene | Local links, synthetic identifiers, archive integrity, DOCX metadata and common secret patterns reviewed | Limited checks cannot guarantee absence of sensitive content. A maintainer should review staged files before publication. |
+| Original snapshot 950cc5f | 96 comparisons, 42 findings | Python reference outputs only |
+| Updated fixtures | 96 comparisons, 47 findings | Exact row counts and selected values against reviewed expectations |
+| Adversarial pass | 12 reordered suites, 20 targeted edits | Repeat of A–H with separate overrides. No increase in the primary scenario count |
+| Query binding | 53 analyzed, zero errors | 12 native queries, 12 source probes, 12 base replays, 12 altered replays and five scheduled variants |
+| YAML | Passed | Five template files and the Actions workflow parsed with Ruby Psych. No Azure deployment |
+| Lab runner | Response contract checks only | Mock Graph and Log Analytics responses, malformed data and bad workspace checks |
+| Live services | Not run | No Microsoft tenant queried. Ingestion, telemetry coverage, service support, precision, cost and incident delivery remain unmeasured |
 
-## Reproduce and extend the evidence
+[Hosted parser and regression run](https://github.com/Ranamuneeb07/AI-Threat-Detection-Engineering/actions/runs/50162297678) · [Current runs](https://github.com/Ranamuneeb07/AI-Threat-Detection-Engineering/actions) · [Raw offline comparisons](offline-results.csv) · [Change log](../CHANGELOG.md)
 
-Run `python -B tools/check.py` from the repository root. The calculation compares actual Python results with each expected case. See [offline results](offline-results.csv). The separate [blank scorecard](scorecard.csv) tracks Microsoft lab outcomes. The [coverage matrix](coverage.md) gives per-package totals.
+## What changed during review
 
-Run each replay in lab Logs. Export only its synthetic score table as UTF-8 comma-separated CSV, with the original column names. Keep it outside the project. Check using `python -B tools/compare.py D01 "/path/to/export.csv"` and the corresponding ID. The comparator rejects missing, duplicate and extra cases, changed expectations, incorrect counts or verdicts. Compare the raw fields separately. This cannot authenticate the origin of an export.
+The original checks accepted a local schema missing AuditLogs.Category. Microsoft Kusto.Language flagged it in the first binding run. The snapshot now includes the documented column. Both D12 custom string slots are documented CEF fields. Their label values are a local mapping requirement, with no assumed vendor default.
 
-## Changes from the earlier packages
+The Python models cover the supplied inputs. They do not emulate Kusto generally. They provide a second way to calculate expected values and can disagree with service behavior. The replay score checks selected output fields rather than every possible column. Review raw evidence and verify scheduled filters separately.
 
-- D02 uses a bounded day set and D03 treats an empty domain inventory as unconfigured. The hourly preview templates narrow the results to IP-linked mail access or a new external route respectively.
-- D07 and D08 retain the earliest qualifying start. D09 compares whole scope tokens with an explicit list to reduce partial matches.
-- D10 uses two hours of candidates for hourly overlap. The synthetic prior read is now at 10:00 UTC. D12 requires explicit successful download status.
-- Recheck the lookup values, schedule and query costs in the target environment. Use the packaged versions together.
-
-## Release decision
-
-Do not represent these as field-tested alerts. Run the hosted checks, review the proposed MIT licensing and sharing rights, confirm owners and use the [pilot gates](implementation.md). A repository may be shared for lab review once authorized. Production rollout requires independent tenant evidence and approval.
+The inventory and limited secret-pattern checks cover repository files and Word XML. They are not a guarantee against sensitive content. Review local configuration and staged changes before any wider release. No cloud secrets are needed by the hosted workflow.

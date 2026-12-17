@@ -1,36 +1,46 @@
-# Implementation and investigation
+# Running and evaluating a detection
 
-## Pilot the smallest useful scope
+## Local checks
 
-1. **Days 1–30.** Inventory duplicate alerts, licenses, table retention, connector delay and analyst capacity. Select a single organization and controlled cohort. Keep local mappings and incident evidence outside the repository. Assign an owner and expiry to each exception.
-2. **Days 31–60.** Run all [simulations](../README.md) in a lab. Run each source probe separately with read-only access. For historical evaluation set the time picker to include the entire lookback and replace only `let stopAt = now();` in a scratch copy with a fixed UTC datetime. Compare busy and quiet windows, release days, remote workers and approved support work. Keep the sample and outcome counts.
-3. **Days 61–90.** Pilot D01–D05 where ready. Test D06–D10 with the owners in the [matrix](coverage.md). Keep D11 and D12 as hunts. Reassess after any material connector, identity or release change.
+Use Python 3.10+ from the repository root. The offline models, generators and comparison tools use the standard library. No Microsoft credentials are used in CI.
 
-## Scheduled analytics
+```sh
+python -B tools/check.py
+python -B tools/lab.py all --variant
+ruby tools/yaml_check.rb
+dotnet run --project tools/kusto/Check.csproj
+```
 
-Use the Microsoft [template authoring guidance](https://learn.microsoft.com/en-us/azure/sentinel/sentinel-analytic-rules-creation), [entity reference](https://learn.microsoft.com/en-us/azure/sentinel/entities-reference), [scheduling limits](https://learn.microsoft.com/en-us/azure/sentinel/scheduled-rules-overview) and [ingestion delay guidance](https://learn.microsoft.com/en-us/azure/sentinel/ingestion-delay). These are InPreview content templates, without deployment credentials or an automatic publisher. InPreview describes maturity. It does not disable a deployed rule.
+The first command checks the packaged inputs, projections, committed replays and expected results. The second builds 12 additional replay queries under ignored local/variants. The last two commands mirror the hosted YAML and semantic checks. Use Ruby 3 with Psych and .NET 8 SDK. The first build restores [Microsoft.Azure.Kusto.Language 12.4.1](https://www.nuget.org/packages/Microsoft.Azure.Kusto.Language/12.4.1) from NuGet. It supplies the official parser. [ParseAndAnalyze](https://learn.microsoft.com/en-us/kusto/api/netfx/kusto-language-parse-queries?view=microsoft-fabric) checks names and types against the local schema snapshot. It cannot check service limits, real data shapes or authorization.
 
-| Rule | Review before deployment | Eligible fixture rows |
-|---|---|---:|
-| D01 | 15m / 30m. Medium. Bind tenant and account. Review all non-exempt triples. | 4 |
-| D02 | 1h / 14d. High for matches that also share an IP. The base hunt retains app-only matches. Shared egress still weakens attribution. | 1 |
-| D03 | 1h / 7d. High for a new external route only. Replace example.invalid with the complete accepted domain inventory. Use actual tenant and target exceptions. | 2 |
-| D09 | 15m / 1h. Medium. Keep grants under manual ownership until resource and grantee are resolved. | 5 |
-| D10 | 1h / 14d. High. The latest two hours overlap consecutive runs. History excludes those two hours. Confirm resource-specific auditing. | 3 |
+To revise inputs, update fixtures.json and test.json. Review expected.json independently. Run `python -B tools/replay.py` and inspect the diff. The expected file never comes from the query result. Update docs/offline-results.csv only after reviewing the observed difference. See [contribution notes](../CONTRIBUTING.md).
 
-Use the reviewed YAML query block, including its final filter, in a new **disabled** scheduled rule. Configure documented cadence, greater than zero threshold, severity and available entity mappings. Copy local settings to the pilot only. Keep D03 actor and D09 target IDs in evidence until a trustworthy mapping exists. For D10 an empty connector list means resource diagnostics must be set up independently. The portal’s [template import](https://learn.microsoft.com/en-us/azure/sentinel/import-export-analytics-rules) takes ARM JSON. The YAML is source for review or conversion.
+## Synthetic run
 
-In an isolated lab with external response actions detached, use authorized pre-existing test telemetry. Enable the lab copy for two overlap cycles. Validate rule health, entity mapping, workspace incident links and queue ownership. A replay does not feed the scheduled rule. If the source has no safe representative event, mark routing blocked. Overlap can rediscover events. Use package keys to reconcile existing cases and update supporting evidence. Verify actual incident grouping in the portal. A query row is not a guaranteed distinct alert.
+1. Copy an entire replay.kql into an authorized Azure Monitor Logs or Sentinel Logs editor. For D04–D08 also check Defender Advanced Hunting compatibility. No live table is needed. Do not run the text inside a fixture as a command.
+2. Require all eight cases exactly once. Compare expected and observed fields, then replace everything from `// SCORING BLOCK` onward with `ptHits`. Verify raw identity, time, negative controls and counts in the selected package.
+3. For the second pass, use the locally generated variant. It reverses input order and changes specific rows per [challenges.json](challenges.json). For D02 and D10 compare the missing-event snapshot first, then the complete base input. This models delayed availability without asserting a live ingestion SLA.
+4. Export only the synthetic scores, if needed. Check an unmodified UTF-8 CSV with `python -B tools/compare.py D02 /path/to/scores.csv`. Add `--variant` for a changed replay. Keep all exports in restricted storage outside Git.
 
-Keep D04–D08 in [Advanced Hunting](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview). Check [custom detection requirements](https://learn.microsoft.com/en-us/defender-xdr/custom-detection-rules) separately before any conversion. D11 exceeds the scheduled window. D12 depends on a specific gateway and identity mapping. No template silently changes either into a production signal.
+## Optional API runner
 
-## Analyst and automation boundaries
+Only use an approved lab account and review the generated query before submission. The runner defaults to writing a file. It submits one synthetic query only with `--execute`. No native query, deployment or remediation is submitted. Use an existing Azure CLI session for the intended tenant. Verify the active account with `az account show`. Use query access to the specified lab workspace or Microsoft Graph delegated ThreatHunting.Read.All plus product permissions. If that client has no authorized scope, use the portal route. No extra permission is granted by this tool.
 
-- **Automatic enrichment.** A [Sentinel automation rule](https://learn.microsoft.com/en-us/azure/sentinel/automate-incident-handling-with-automation-rules) can call an authorized Logic App to collect related case IDs, scoped sign-in metadata, device owner, approved changes and internal IP context. Use a read-only identity, idempotency key and bounded retries. Redact URLs and identifiers in notifications. Link to restricted evidence. Treat all incident text as untrusted input.
-- **Analyst approval.** Verify intent out of band. Have Messaging use Defender for Office 365, when licensed, to scope related recipients and inspect message trace. Confirm unauthorized changes before removing rules, revoking grants or [revoking sessions](https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access). Review residual application sessions.
-- **Incident lead approval.** For confirmed compromise, coordinate any account suspension, Defender endpoint isolation, release hold or secret rotation with the owner. Check business dependencies, record authorization, test recovery and verify the outcome. Never trigger these actions from a speed, volume or AI attribution score.
-- **Rollback.** Disable the pilot, restore the last reviewed configuration, preserve evidence and reconcile in-flight cases. Re-enable only after replay, telemetry and ownership pass. For payment diversion route to Treasury immediately through a known channel.
+```sh
+python -B tools/lab.py D02 --execute --workspace "$LAB_WORKSPACE_ID"
+python -B tools/lab.py D06 --execute --surface defender --variant
+```
 
-## Decision measures
+Use a workspace GUID, not a subscription or directory ID. In PowerShell the environment variable syntax is `$env:LAB_WORKSPACE_ID`. Public cloud endpoints only. See [Log Analytics authentication](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/api/access-api) and [Graph runHuntingQuery](https://learn.microsoft.com/en-us/graph/api/security-security-runhuntingquery?view=graph-rest-1.0). An access error or unsupported operator means blocked or failed. Never count it as a pass.
 
-Track adjudicated actionable cases / reviewed cases, benign findings / reviewed findings, valid positive tests detected / valid positive tests, blocked cases, duplicates, event-to-triage time and analyst minutes. A benign share is not a population false-positive rate. Report denominators, incomplete history and sample selection. Agree on an alert budget before the pilot. Review missed known incidents and exceptions quarterly.
+## Native evidence and handoff
+
+Run preflight.kql under read-only access, then verify every additional table with one approved example. Compare source event time and arrival, populated identifiers and retention. Missing prerequisites are blocked. Use a private copy of [the scorecard](scorecard.csv).
+
+For a historical review set stopAt to a fixed UTC datetime and widen the portal selector to include the entire lookback. Compare known incidents, approved activity and busy periods. Review both matched and missed examples. Report sample size, benign matches per reviewed finding, median event-to-triage delay and duplicate incidents. Agree on the review budget before tuning.
+
+Use the [Sentinel content authoring guide](https://learn.microsoft.com/en-us/azure/sentinel/sentinel-analytic-rules-creation). Copy the YAML query including its final filter into a **disabled** lab rule with the supplied threshold, period and frequency. YAML is source format. The [portal import](https://learn.microsoft.com/en-us/azure/sentinel/import-export-analytics-rules) expects ARM JSON. InPreview is a maturity label. It does not turn off a rule.
+
+Detach outbound actions. In an isolated pilot check two overlapping runs using approved telemetry. Verify account or resource mapping, evidence IDs and routing, and reconcile repeated results before counting incidents. A synthetic replay creates no native alert. For manual hunts ask a second analyst to reproduce a sample. Fail unintended response, missing evidence or wrong attribution. Restore the last reviewed version after a failed pilot.
+
+Automate read-only enrichment. Validate exposure and require approval for access, mail or device changes. Keep deployment settings, business exceptions and incident records outside this project.
