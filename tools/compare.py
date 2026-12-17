@@ -1,17 +1,16 @@
 """Check the synthetic score table exported by the lab analyst."""
 import argparse
 import csv
-import json
+from replay import expectations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def verify(detector, rows):
+def verify(detector, rows, variant=False):
     if detector not in {f"D{n:02d}" for n in range(1, 13)}:
         raise ValueError("Choose D01 through D12.")
-    path = ROOT / "detections" / detector / "expected.json"
-    expected = {x["case"]: x for x in json.loads(path.read_text(encoding="utf-8"))}
+    expected = {x["case"]: x for x in expectations(int(detector[1:]), variant)}
     seen = set()
     for row in rows:
         k = row["Scenario"]
@@ -33,7 +32,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("detector")
     parser.add_argument("csv_file", type=Path)
+    parser.add_argument("--variant", action="store_true")
     options = parser.parse_args()
     with options.csv_file.open(encoding="utf-8-sig", newline="") as stream:
-        verify(options.detector, csv.DictReader(stream))
-
+        verify(options.detector, csv.DictReader(stream), options.variant)

@@ -19,7 +19,7 @@
   },
   {
     "case": "D",
-    "condition": "Exact target, operation and permission exception.",
+    "condition": "Bound client and resource match an approved operation and permission.",
     "rows": 0,
     "value": "NONE"
   },

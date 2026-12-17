@@ -13,11 +13,49 @@ def literal(v):
 def dataset(name,fields,rows):
  return ('let '+name+' = datatable(\n    '+',\n    '.join(k+':'+v for k,v in fields.items())+'\n)[\n'+',\n'.join('    '+', '.join(literal(r[k]) for k in fields) for r in rows)+'\n];')
 
-def gen(i):
+def challenges(i):
+    return loadfile(root/"docs/challenges.json")[f"D{i:02}"]
+
+
+def fixtures(i, variant=False):
+    rows = loadfile(root/f"detections/D{i:02}/fixtures.json")
+    if not variant:
+        return rows
+    for edit in challenges(i).values():
+        table = rows[edit["table"]]
+        matches = [r for r in table if all(r[k] == v for k, v in edit["where"].items())]
+        if len(matches) != 1:
+            raise ValueError(edit["reason"])
+        row = matches[0]
+        if not set(edit["fields"]) <= set(row):
+            raise ValueError("Unknown field")
+        if edit["action"] == "drop":
+            table.remove(row)
+        elif edit["action"] == "copy":
+            table.append({**row, **edit["fields"]})
+        elif edit["action"] == "set":
+            row.update(edit["fields"])
+        else:
+            raise ValueError("Unexpected edit")
+    # Reordering must not change event-time logic.
+    return {table: list(reversed(values)) for table, values in rows.items()}
+
+
+def expectations(i, variant=False):
+    rows = loadfile(root/f"detections/D{i:02}/expected.json")
+    overrides = challenges(i) if variant else {}
+    for row in rows:
+        if row["case"] in overrides:
+            v = overrides[row["case"]]["expected"]
+            row.update(value=v, rows=count(v))
+    return rows
+
+
+def gen(i, variant=False):
  folder=root / f"detections/D{i:02}"
  params=loadfile(folder/"test.json")
- expected={i:{r["case"]:r["value"] for r in loadfile(folder/"expected.json")}}
- D={i:loadfile(folder/"fixtures.json")}
+ expected={i:{r["case"]:r["value"] for r in expectations(i, variant)}}
+ D={i:fixtures(i, variant)}
  T=datetime.fromisoformat(params["clock"].rstrip("Z"))
  S=params["fields"]
  for name,rows in D[i].items():

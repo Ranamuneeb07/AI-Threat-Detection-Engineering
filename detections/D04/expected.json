@@ -31,7 +31,7 @@
   },
   {
     "case": "F",
-    "condition": "Execution exactly 24 hours after the previous day’s write.",
+    "condition": "Process creation exactly 24 hours after the previous day’s write.",
     "rows": 1,
     "value": "File argument 11:30 406"
   },
@@ -43,7 +43,7 @@
   },
   {
     "case": "H",
-    "condition": "Execution is 24 hours and one minute after an old write.",
+    "condition": "Process creation is 24 hours and one minute after an old write.",
     "rows": 0,
     "value": "NONE"
   }

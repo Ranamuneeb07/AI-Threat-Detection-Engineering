@@ -1,0 +1,265 @@
+{
+  "D01": {
+    "F": {
+      "reason": "Upper boundary belongs to the next run",
+      "table": "SigninLogs",
+      "where": {
+        "UserId": "F"
+      },
+      "action": "set",
+      "fields": {
+        "TimeGenerated": "2026-12-10T12:00:00Z"
+      },
+      "expected": "NONE"
+    },
+    "B": {
+      "reason": "A user and app approved in another tenant",
+      "table": "SigninLogs",
+      "where": {
+        "UserId": "B"
+      },
+      "action": "set",
+      "fields": {
+        "AADTenantId": "other"
+      },
+      "expected": "11:45 app-a 1 Outside inventory"
+    }
+  },
+  "D02": {
+    "A": {
+      "reason": "Delayed mail record is absent in the first snapshot",
+      "table": "OfficeActivity",
+      "where": {
+        "OfficeId": "A5"
+      },
+      "action": "drop",
+      "fields": {},
+      "expected": "NONE"
+    },
+    "B": {
+      "reason": "A formerly unfamiliar ASN appears in historical telemetry",
+      "table": "AADNonInteractiveUserSignInLogs",
+      "where": {
+        "Id": "B2"
+      },
+      "action": "copy",
+      "fields": {
+        "Id": "B0",
+        "AutonomousSystemNumber": "64502"
+      },
+      "expected": "NONE"
+    }
+  },
+  "D03": {
+    "H": {
+      "reason": "Mixed alias and SMTP destination",
+      "table": "OfficeActivity",
+      "where": {
+        "OfficeId": "H"
+      },
+      "action": "set",
+      "fields": {
+        "Parameters": "[{\"Name\": \"RedirectTo\", \"Value\": \"Alias; SMTP:red@outside.invalid\"}]"
+      },
+      "expected": "New external route red@outside.invalid / Resolve manually unresolved"
+    }
+  },
+  "D04": {
+    "A": {
+      "reason": "A longer filename contains the original path",
+      "table": "DeviceProcessEvents",
+      "where": {
+        "DeviceId": "A"
+      },
+      "action": "set",
+      "fields": {
+        "ProcessCommandLine": "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-A.ps1.bak\""
+      },
+      "expected": "Write only - 401"
+    }
+  },
+  "D05": {
+    "A": {
+      "reason": "A recorded network event precedes child creation",
+      "table": "DeviceProcessEvents",
+      "where": {
+        "ProcessUniqueId": "child-A"
+      },
+      "action": "set",
+      "fields": {
+        "Timestamp": "2026-12-10T11:29:00Z"
+      },
+      "expected": "NONE"
+    }
+  },
+  "D06": {
+    "B": {
+      "reason": "Intermediate process starts after its child",
+      "table": "DeviceProcessEvents",
+      "where": {
+        "ProcessUniqueId": "bridge-B"
+      },
+      "action": "set",
+      "fields": {
+        "Timestamp": "2026-12-10T11:31:00Z"
+      },
+      "expected": "NONE"
+    },
+    "F": {
+      "reason": "A second package cannot borrow an approved pair",
+      "table": "DeviceProcessEvents",
+      "where": {
+        "ProcessUniqueId": "tool-F"
+      },
+      "action": "set",
+      "fields": {
+        "ProcessCommandLine": "[fixture] npm-cli.js install -g pt-ok@2.0.0 another@1.0.0"
+      },
+      "expected": "11:25 11:26 unresolved"
+    }
+  },
+  "D07": {
+    "A": {
+      "reason": "Configuration change is not a network discovery query",
+      "table": "DeviceProcessEvents",
+      "where": {
+        "ProcessUniqueId": "A-2"
+      },
+      "action": "set",
+      "fields": {
+        "ProcessCommandLine": "[fixture] /renew"
+      },
+      "expected": "NONE"
+    },
+    "G": {
+      "reason": "Missing shell creation removes the indirect link",
+      "table": "DeviceProcessEvents",
+      "where": {
+        "ProcessUniqueId": "shell-G"
+      },
+      "action": "drop",
+      "fields": {},
+      "expected": "NONE"
+    }
+  },
+  "D08": {
+    "A": {
+      "reason": "Two devices claimed the same address within the lease horizon",
+      "table": "DeviceNetworkInfo",
+      "where": {
+        "DeviceId": "A"
+      },
+      "action": "copy",
+      "fields": {
+        "DeviceId": "other-A"
+      },
+      "expected": "NONE"
+    }
+  },
+  "D09": {
+    "F": {
+      "reason": "Tenant mismatch invalidates the role binding",
+      "table": "AuditLogs",
+      "where": {
+        "Id": "F1"
+      },
+      "action": "set",
+      "fields": {
+        "AADTenantId": "other"
+      },
+      "expected": "unknown 1 Resolve role"
+    }
+  },
+  "D10": {
+    "A": {
+      "reason": "One of the five reads is retried",
+      "table": "AZKVAuditLogs",
+      "where": {
+        "TimeGenerated": "2026-12-10T11:20:00Z",
+        "RequestUri": "https://vault.invalid/secrets/item0/version-0?lab=1",
+        "Identity": {
+          "claim": {
+            "http://schemas.microsoft.com/identity/claims/objectidentifier": "lab-a"
+          }
+        }
+      },
+      "action": "copy",
+      "fields": {},
+      "expected": "11:20 11:28 5 new 5"
+    },
+    "B": {
+      "reason": "Late fifth read is absent at first evaluation",
+      "table": "AZKVAuditLogs",
+      "where": {
+        "TimeGenerated": "2026-12-10T11:30:00Z"
+      },
+      "action": "drop",
+      "fields": {},
+      "expected": "NONE"
+    }
+  },
+  "D11": {
+    "F": {
+      "reason": "Conflicting values at one instant invalidate the slot",
+      "table": "AzureMetrics",
+      "where": {
+        "ScenarioID": "F"
+      },
+      "action": "set",
+      "fields": {
+        "Fault": "conflict"
+      },
+      "expected": "NONE"
+    },
+    "A": {
+      "reason": "Weekend peaks do not affect Thursday",
+      "table": "AzureMetrics",
+      "where": {
+        "ScenarioID": "A"
+      },
+      "action": "set",
+      "fields": {
+        "WeekendSum": 9000
+      },
+      "expected": "120 120 10 0"
+    }
+  },
+  "D12": {
+    "A": {
+      "reason": "Same UPN and machine in another organization",
+      "table": "CommonSecurityLog",
+      "where": {
+        "SourceUserName": "a@lab.invalid"
+      },
+      "action": "set",
+      "fields": {
+        "DeviceCustomString2": "foreign"
+      },
+      "expected": "NONE"
+    },
+    "B": {
+      "reason": "Only two downloads have matching machine evidence",
+      "table": "OfficeActivity",
+      "where": {
+        "OfficeObjectId": "https://docs.invalid/B/1"
+      },
+      "action": "set",
+      "fields": {
+        "MachineId": ""
+      },
+      "expected": "NONE"
+    },
+    "H": {
+      "reason": "Gateway machine mapping arrives on a later snapshot",
+      "table": "CommonSecurityLog",
+      "where": {
+        "SourceUserName": "h@lab.invalid"
+      },
+      "action": "set",
+      "fields": {
+        "DeviceCustomString1": "device-H"
+      },
+      "expected": "11:20 3 device-h"
+    }
+  }
+}

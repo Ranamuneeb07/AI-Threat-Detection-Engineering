@@ -26,5 +26,7 @@ foreach (var path in Directory.EnumerateFiles("detections", "rule.yaml", SearchO
     var body = File.ReadAllLines(path).SkipWhile(x => x != "query: |").Skip(1);
     Analyze(path, string.Join("\n", body.Select(l => l[2..])), false);
 }
+foreach (var file in Directory.EnumerateFiles("local/variants", "D??-replay.kql"))
+    Analyze(file, File.ReadAllText(file), true);
 Console.WriteLine($"{total} queries analyzed. {errors} errors. No queries executed.");
-return errors == 0 && total == 41 ? 0 : 1;
+return errors == 0 && total == 53 ? 0 : 1;

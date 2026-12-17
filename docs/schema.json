@@ -174,7 +174,9 @@
       "TimeGrain": "string",
       "_ResourceId": "string",
       "ResourceId": "string",
-      "Total": "real"
+      "Total": "real",
+      "Fault": "string",
+      "WeekendSum": "long"
     }
   },
   "CommonSecurityLog": {

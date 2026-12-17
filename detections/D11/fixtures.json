@@ -5,56 +5,72 @@
       "HistoryDays": 14,
       "TypicalSum": 30,
       "FirstSum": 120,
-      "SecondSum": 120
+      "SecondSum": 120,
+      "Fault": "normal",
+      "WeekendSum": 30
     },
     {
       "ScenarioID": "B",
       "HistoryDays": 14,
       "TypicalSum": 30,
       "FirstSum": 100,
-      "SecondSum": 100
+      "SecondSum": 100,
+      "Fault": "normal",
+      "WeekendSum": 30
     },
     {
       "ScenarioID": "C",
       "HistoryDays": 14,
       "TypicalSum": 45,
       "FirstSum": 135,
-      "SecondSum": 150
+      "SecondSum": 150,
+      "Fault": "normal",
+      "WeekendSum": 45
     },
     {
       "ScenarioID": "D",
       "HistoryDays": 14,
       "TypicalSum": 30,
       "FirstSum": 99,
-      "SecondSum": 120
+      "SecondSum": 120,
+      "Fault": "normal",
+      "WeekendSum": 30
     },
     {
       "ScenarioID": "E",
       "HistoryDays": 14,
       "TypicalSum": 30,
       "FirstSum": 120,
-      "SecondSum": 120
+      "SecondSum": 120,
+      "Fault": "missing",
+      "WeekendSum": 30
     },
     {
       "ScenarioID": "F",
       "HistoryDays": 14,
       "TypicalSum": 30,
       "FirstSum": 120,
-      "SecondSum": 120
+      "SecondSum": 120,
+      "Fault": "repeat",
+      "WeekendSum": 30
     },
     {
       "ScenarioID": "G",
       "HistoryDays": 13,
       "TypicalSum": 30,
       "FirstSum": 120,
-      "SecondSum": 120
+      "SecondSum": 120,
+      "Fault": "normal",
+      "WeekendSum": 30
     },
     {
       "ScenarioID": "H",
       "HistoryDays": 14,
       "TypicalSum": 0,
       "FirstSum": 120,
-      "SecondSum": 120
+      "SecondSum": 120,
+      "Fault": "normal",
+      "WeekendSum": 0
     }
   ]
 }

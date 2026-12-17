@@ -13,5 +13,7 @@ jobs:
         run: "python3 -B tools/check.py"
       - name: "Parse workflow and rule templates with Ruby Psych"
         run: "ruby tools/yaml_check.rb"
+      - name: "Build adversarial replays without cloud access"
+        run: "python3 -B tools/lab.py all --variant"
       - name: "Bind KQL against Microsoft table contracts"
         run: "dotnet run --project tools/kusto/Check.csproj"

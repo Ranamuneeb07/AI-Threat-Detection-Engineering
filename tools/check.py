@@ -10,8 +10,8 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from compare import verify
-from reference import results
-from replay import gen
+from reference import results, evaluate
+from replay import gen, expectations, challenges
 
 if not __debug__:
     sys.exit("Run checks with Python assertions enabled.")
@@ -130,12 +130,27 @@ def compare_models():
     return output.getvalue()
 
 
+def challenge_checks():
+    observed = evaluate(True)
+    count = 0
+    for i, k in enumerate(IDS, 1):
+        edits = challenges(i)
+        assert set(edits) <= set("ABCDEFGH")
+        assert set(observed[i]) <= set("ABCDEFGH")
+        count += len(edits)
+        static_kql(gen(i, True))
+        for case in expectations(i, True):
+            vals = sorted(observed[i].get(case["case"], []))
+            assert (case["rows"], case["value"]) == (len(vals), " / ".join(vals) or "NONE"), (k, case, vals)
+    print(f"Reordered-input pass matched. {count} independent edits across 12 suites.")
+
+
 def hygiene():
     risk = re.compile(r"gh[pors]_[A-Za-z0-9]{20,}|github_pat_[a-z0-9_]{15,}|AKIA[A-Z0-9]{16}|"
                       r"-----BEGIN [A-Z ]*PRIVATE KEY|[A-Z]:\\Users\\|file:[/]{3}|"
                       r"Bearer\s+[a-z0-9._-]{20,}|eyJ[\w-]{16,}\.|(?:client_secret|password)\s*=\s*[\w-]{12,}", re.I)
     for p in ROOT.rglob("*"):
-        if not p.is_file() or any(x in p.parts for x in (".git", "__pycache__", ".venv")):
+        if not p.is_file() or any(x in p.parts for x in (".git", "__pycache__", ".venv", "local", "bin", "obj")):
             continue
         assert not p.name.startswith("~$") and not p.is_symlink()
         if p.suffix == ".docx":
@@ -157,7 +172,50 @@ def hygiene():
                         assert target.is_relative_to(ROOT) and target.exists(), (p, link)
 
 
+def contracts():
+    from datetime import datetime
+    from lab import destination, rows
+    sample = {"Detection":"D01", "ExpectedRows":0}
+    assert rows("defender", {"results":[sample]}) == [sample]
+    assert rows("sentinel", {"tables":[{"columns":[{"name":k} for k in sample],
+                                        "rows":[list(sample.values())]}]}) == [sample]
+    for bad in ({"error": {"code":"PartialError"}}, {"tables":[]}, {"tables":[{"columns":[],"rows":[[1]]}]}):
+        try:
+            rows("sentinel",bad)
+        except ValueError:
+            continue
+        raise AssertionError("Invalid service response accepted")
+    try:
+        destination("sentinel","invalid")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Invalid workspace accepted")
+    for k in IDS:
+        folder = PACK / k
+        spec = data(folder / "test.json")
+        samples = data(folder / "fixtures.json")
+        for tab, fields in spec["fields"].items():
+            for r in samples[tab]:
+                assert set(r)==set(fields), (k,tab,"columns")
+                for col, kind in fields.items():
+                    val = r[col]
+                    if kind=="datetime":
+                        assert val.endswith("Z")
+                        datetime.fromisoformat(val[:-1])
+                    elif kind=="dynamic":
+                        assert isinstance(val,(list,dict))
+                    elif kind in ("int","long"):
+                        assert type(val) is int
+                    else:
+                        assert kind=="string" and isinstance(val,str), (k,tab,col,kind)
+        for row in data(folder / "expected.json"):
+            assert type(row["rows"]) is int and row["condition"].strip()
+            assert row["rows"] == (0 if row["value"]=="NONE" else len(row["value"].split(" / ")))
+
+
 def main():
+    contracts()
     catalog = data(DOCS / "catalog.json")
     schema = data(DOCS / "schema.json")
     assert list(catalog) == IDS and len(schema) == 14
@@ -195,9 +253,10 @@ def main():
     assert re.fullmatch(r"actions/checkout@[0-9a-f]{40}", steps[0]["uses"])
     assert steps[0]["with"]["persist-credentials"] is False
     assert [x["run"] for x in steps[1:]] == ["python3 -B tools/check.py", "ruby tools/yaml_check.rb",
-                                              "dotnet run --project tools/kusto/Check.csproj"]
+                                              "python3 -B tools/lab.py all --variant", "dotnet run --project tools/kusto/Check.csproj"]
     total = sum(x["rows"] for x in catalog.values())
     assert compare_models() == read(DOCS/"offline-results.csv")
+    challenge_checks()
     hygiene()
     print("12 packages, 14 schema contracts, 5 rules and 1 workflow checked.")
     print(f"Python fixture models: 96 cases matched, {total} findings. KQL was not executed.")
