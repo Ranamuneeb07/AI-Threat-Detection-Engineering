@@ -42,19 +42,20 @@ let ptDeviceProcessEvents = datatable(
     datetime(2026-12-07T12:02:00Z), "F", "station-F", "sid-F", "ProcessCreated", "ipconfig.exe", "[fixture]", "h3-2", "old-tree", "pt-parent.exe", 1026,
     datetime(2026-12-10T11:00:00Z), "G", "station-G", "sid-G", "ProcessCreated", "whoami.exe", "[fixture]", "G-0", "tree-G", "pt-parent.exe", 1027,
     datetime(2026-12-10T11:02:00Z), "G", "station-G", "sid-G", "ProcessCreated", "hostname.exe", "[fixture]", "G-1", "tree-G", "pt-parent.exe", 1028,
-    datetime(2026-12-10T11:04:00Z), "G", "station-G", "sid-G", "ProcessCreated", "ipconfig.exe", "[fixture]", "G-2", "tree-G", "pt-parent.exe", 1029,
+    datetime(2026-12-10T11:04:00Z), "G", "station-G", "sid-G", "ProcessCreated", "ipconfig.exe", "[fixture]", "G-2", "shell-G", "cmd.exe", 1029,
     datetime(2026-12-09T12:00:00Z), "G", "station-G", "sid-G", "ProcessCreated", "whoami.exe", "[fixture]", "h1-0", "old-tree", "pt-parent.exe", 1030,
     datetime(2026-12-09T12:01:00Z), "G", "station-G", "sid-G", "ProcessCreated", "hostname.exe", "[fixture]", "h1-1", "old-tree", "pt-parent.exe", 1031,
-    datetime(2026-12-09T12:02:00Z), "G", "station-G", "sid-G", "ProcessCreated", "ipconfig.exe", "[fixture]", "h1-2", "old-tree", "pt-parent.exe", 1032,
+    datetime(2026-12-09T12:02:00Z), "G", "station-G", "sid-G", "ProcessCreated", "ipconfig.exe", "[fixture]", "h1-2", "old-tree", "cmd.exe", 1032,
     datetime(2026-12-08T12:00:00Z), "G", "station-G", "sid-G", "ProcessCreated", "whoami.exe", "[fixture]", "h2-0", "old-tree", "pt-parent.exe", 1033,
     datetime(2026-12-08T12:01:00Z), "G", "station-G", "sid-G", "ProcessCreated", "hostname.exe", "[fixture]", "h2-1", "old-tree", "pt-parent.exe", 1034,
-    datetime(2026-12-08T12:02:00Z), "G", "station-G", "sid-G", "ProcessCreated", "ipconfig.exe", "[fixture]", "h2-2", "old-tree", "pt-parent.exe", 1035,
+    datetime(2026-12-08T12:02:00Z), "G", "station-G", "sid-G", "ProcessCreated", "ipconfig.exe", "[fixture]", "h2-2", "old-tree", "cmd.exe", 1035,
     datetime(2026-12-07T12:00:00Z), "G", "station-G", "sid-G", "ProcessCreated", "whoami.exe", "[fixture]", "h3-0", "old-tree", "pt-parent.exe", 1036,
     datetime(2026-12-07T12:01:00Z), "G", "station-G", "sid-G", "ProcessCreated", "hostname.exe", "[fixture]", "h3-1", "old-tree", "pt-parent.exe", 1037,
     datetime(2026-12-10T11:00:00Z), "H", "station-H", "sid-H", "ProcessCreated", "whoami.exe", "[fixture]", "H-0", "tree-H", "pt-parent.exe", 1038,
     datetime(2026-12-10T11:02:00Z), "H", "station-H", "sid-H", "ProcessCreated", "hostname.exe", "[fixture]", "H-1", "tree-H", "pt-parent.exe", 1039,
     datetime(2026-12-10T11:04:00Z), "H", "station-H", "sid-H", "ProcessCreated", "ipconfig.exe", "[fixture]", "H-2", "tree-H", "pt-parent.exe", 1040,
-    datetime(2026-12-10T11:05:00Z), "H", "station-H", "sid-H", "ProcessCreated", "whoami.exe", "[fixture] groups", "H-3", "tree-H", "pt-parent.exe", 1041
+    datetime(2026-12-10T11:05:00Z), "H", "station-H", "sid-H", "ProcessCreated", "whoami.exe", "[fixture] /groups", "H-3", "tree-H", "pt-parent.exe", 1041,
+    datetime(2026-12-10T11:02:00Z), "G", "station-G", "sid-G", "ProcessCreated", "cmd.exe", "[fixture]", "shell-G", "tree-G", "pt-parent.exe", 2001
 ];
 // DETECTION UNDER TEST
 let stopAt = datetime(2026-12-10T12:00:00Z);
@@ -66,18 +67,29 @@ let discovery = ptDeviceProcessEvents
     "systeminfo.exe","ipconfig.exe","route.exe","arp.exe","nltest.exe")
 | where isnotempty(AccountSid) and isnotempty(InitiatingProcessUniqueId)
 | extend Exe=tolower(FileName), Cmd=tolower(ProcessCommandLine)
+| extend Sub=extract(@"^\s*(?:""[^""]+""|\S+)\s+(\S+)",1,Cmd)
 | extend Kind=case(
-    Exe=="whoami.exe" and Cmd has "groups","groups",
+    Exe=="whoami.exe" and Sub=="/groups","groups",
     Exe=="whoami.exe","users",
-    Exe in ("net.exe","net1.exe") and Cmd has_any ("user","users"),"users",
-    Exe in ("net.exe","net1.exe") and Cmd has_any ("group","localgroup"),
-        "groups",
-    Exe in ("hostname.exe","systeminfo.exe","nltest.exe"),"hosts",
-    Exe in ("ipconfig.exe","route.exe","arp.exe"),"network","")
+    Exe in ("net.exe","net1.exe") and Sub in ("user","users") and not(Cmd has_any ("add","delete")),"users",
+    Exe in ("net.exe","net1.exe") and Sub in ("group","localgroup") and not(Cmd has_any ("add","delete")),"groups",
+    Exe in ("hostname.exe","systeminfo.exe"),"hosts",
+    Exe=="nltest.exe" and Sub startswith "/dclist:","hosts",
+    (Exe=="ipconfig.exe" and (isempty(Sub) or Sub in ("/all","/displaydns")))
+        or (Exe=="route.exe" and Sub=="print") or (Exe=="arp.exe" and Sub in ("-a","-g")),"network","")
 | where isnotempty(Kind)
 | project DeviceId, AccountSid, Parent=tolower(InitiatingProcessFileName),
     Tree=InitiatingProcessUniqueId, Kind, Timestamp, ReportId, DeviceName;
-let recent = materialize(discovery | where Timestamp > cutoff);
+let wrappers = ptDeviceProcessEvents
+| where Timestamp > cutoff - 5m and Timestamp <= stopAt and ActionType=="ProcessCreated"
+| where FileName in~ ("cmd.exe","powershell.exe","pwsh.exe")
+| where isnotempty(ProcessUniqueId) and isnotempty(InitiatingProcessUniqueId)
+| project DeviceId, AccountSid, Tree=ProcessUniqueId, Grand=InitiatingProcessUniqueId, WrapTime=Timestamp;
+let live = discovery | where Timestamp > cutoff;
+let recent = materialize(union live, (live
+| join kind=inner (wrappers) on DeviceId, AccountSid, Tree
+| where Timestamp between (WrapTime .. WrapTime + 5m) and Grand != Tree
+| project DeviceId, AccountSid, Tree=Grand, Parent, Kind, Timestamp, ReportId, DeviceName));
 let history = discovery
 | where Timestamp <= cutoff and DeviceId in (recent | project DeviceId)
 | summarize Days=make_set(startofday(Timestamp),3)
@@ -92,9 +104,9 @@ let bursts = recent
 | summarize Kinds=make_set(Kind,4), Rare=make_set_if(Kind,Unusual,4),
     arg_max(Timestamp, ReportId, DeviceName, Parent)
     by DeviceId, AccountSid, Tree, Anchor
-| where array_length(Kinds)>=3 and array_length(Rare)>0
-| summarize arg_min(Anchor, *) by DeviceId, AccountSid, Tree;
+| where array_length(Kinds)>=3 and array_length(Rare)>0;
 let ptHits = bursts
+| summarize arg_min(Anchor, *) by DeviceId, AccountSid, Tree
 | project Timestamp, ReportId, DeviceId, DeviceName, AccountSid, Parent,
     Tree, Anchor, Kinds, Rare;
 // SCORING BLOCK

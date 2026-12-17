@@ -3,13 +3,13 @@
     "case": "A",
     "condition": "Direct child at +5 min. Its write follows one minute later.",
     "rows": 1,
-    "value": "11:25 11:26"
+    "value": "11:25 11:26 pt-tool@2.0.0"
   },
   {
     "case": "B",
     "condition": "One shell. Child at +10 min and write ten minutes after the child.",
     "rows": 1,
-    "value": "11:30 11:40"
+    "value": "11:30 11:40 @scope/pt-tool@2.0.0"
   },
   {
     "case": "C",
@@ -39,12 +39,12 @@
     "case": "G",
     "condition": "Global child with no manifest write.",
     "rows": 1,
-    "value": "11:25 -"
+    "value": "11:25 - pt-tool@2.0.0"
   },
   {
     "case": "H",
     "condition": "The manifest write is 11 minutes after the child.",
     "rows": 1,
-    "value": "11:25 -"
+    "value": "11:25 - pt-tool@2.0.0"
   }
 ]

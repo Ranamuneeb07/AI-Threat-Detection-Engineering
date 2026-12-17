@@ -88,9 +88,9 @@ for w in a['DeviceFileEvents']:
    if any(p[k]!=s[k] for k in ['DeviceId','LogonId','AccountSid']):continue
    if not w['Timestamp']<=s['Timestamp']<=p['Timestamp']<=w['Timestamp']+timedelta(hours=24):continue
    if p['Timestamp']>s['Timestamp']+timedelta(minutes=10):continue
-   if w['FolderPath']+'\\'+w['FileName'] in p['ProcessCommandLine']:found=p['Timestamp']
+   if w['FolderPath']+'\\'+w['FileName'] in p['ProcessCommandLine']:found=p['Timestamp']; kind='File argument' if ' -File ' in p['ProcessCommandLine'] else 'Path argument'
  if w['Timestamp']<=tm(-60) and not found:continue
- tag='Path seen at logon '+minutes(found) if found else 'Resolve shortcut -' if w['FileName'].endswith('.lnk') else 'Write only -'
+ tag=kind+' '+minutes(found) if found else 'Resolve shortcut -' if w['FileName'].endswith('.lnk') else 'Write only -'
  computed[4][c].append(tag+' '+str(w['ReportId']))
 a=allinputs[5]
 for e in a['AlertEvidence']:
@@ -105,7 +105,7 @@ for e in a['AlertEvidence']:
  for r in sorted(networks,key=lambda r:r['Timestamp']):
   if r['RemoteUrl'] in seen or r['InitiatingProcessUniqueId'] not in tree or not t<=r['Timestamp']<=t+timedelta(minutes=15):continue
   seen.add(r['RemoteUrl'])
-  computed[5][c].append(r['InitiatingProcessUniqueId']+' '+minutes(r['Timestamp'])+' '+str(r['ReportId']))
+  computed[5][c].append(r['InitiatingProcessUniqueId']+' '+minutes(r['Timestamp'])+' '+str(r['ReportId'])+(' Root' if r['InitiatingProcessUniqueId']==key else ' Child'))
 
 Q = range(6,13)
 hits={i:defaultdict(list) for i in Q}
@@ -114,16 +114,24 @@ for c in cases:
  p=[r for r in D[6]['DeviceProcessEvents'] if r['DeviceId']==c]
  ix={r['ProcessUniqueId']:r for r in p}
  for child in p:
-  cmd=child['ProcessCommandLine'].split()
-  if '-g' not in cmd:continue
+  import shlex
+  cmd=shlex.split(child["ProcessCommandLine"])
+  if not {'-g','--global'}.intersection(cmd):continue
+  tool=next(x for x in cmd[2:] if '@' in x)
   par=ix.get(child['InitiatingProcessUniqueId'])
   if par and par['FileName']=='cmd.exe':par=ix.get(par['InitiatingProcessUniqueId'])
   if not par or not 0<=mins(child['Timestamp'],par['Timestamp'])<=10:continue
-  if par['ProcessCommandLine'].split()[-1]+'|'+cmd[-1]=='pt-root@1.0.0|pt-ok@2.0.0':continue
+  if par['ProcessCommandLine'].split()[-1]+'|'+tool=='pt-root@1.0.0|pt-ok@2.0.0':continue
   writes=[f['Timestamp'] for f in D[6]['DeviceFileEvents'] if f['InitiatingProcessUniqueId']==child['ProcessUniqueId'] and f['DeviceId']==c and 0<=mins(f['Timestamp'],child['Timestamp'])<=10]
-  hits[6][c].append(fmt(child['Timestamp'])+' '+(fmt(min(writes)) if writes else '-'))
+  hits[6][c].append(fmt(child['Timestamp'])+' '+(fmt(min(writes)) if writes else '-')+' '+tool)
 def burst(i,c):
  rows=[r for r in D[i]['DeviceProcessEvents'] if r['DeviceId']==c]
+ links={r["ProcessUniqueId"]:r for r in rows if r["FileName"]=="cmd.exe"}
+ rows=[r for r in rows if r["FileName"]!="cmd.exe"]
+ for r in rows:
+  parent=links.get(r["InitiatingProcessUniqueId"])
+  if parent and r["AccountSid"]==parent["AccountSid"] and 0<=mins(r["Timestamp"],parent["Timestamp"])<=5:
+   r["InitiatingProcessUniqueId"]=parent["InitiatingProcessUniqueId"]
  def kind(r):
   if 'groups' in r['ProcessCommandLine']:return 'groups'
   return {'whoami.exe':'users','hostname.exe':'hosts','ipconfig.exe':'network'}[r['FileName']]
@@ -138,11 +146,14 @@ for c in cases:
  if b:hits[7][c].append(f'{fmt(b[0])} {b[1]} {b[2]}')
  b=burst(8,c)
  if not b:continue
- snap=next(r for r in D[8]['DeviceNetworkInfo'] if r['DeviceId']==c)
- ip=json.loads(snap['IPAddresses'])[0]['IPAddress']
- rows=[r for r in D[8]['DeviceLogonEvents'] if ip==r['RemoteIP'] and b[3]==r['AccountSid']]
- prev={r['DeviceId'] for r in rows if r['Timestamp']<=tm(-90)}
- curr=[r for r in rows if r['DeviceId'] not in prev and 0<=mins(r['Timestamp'],b[0])<=20 and 0<=mins(r['Timestamp'],snap['Timestamp'])<=120]
+ def owner(row):
+  candidates={x["DeviceId"] for x in D[8]["DeviceNetworkInfo"]
+              if 0<=mins(row["Timestamp"],x["Timestamp"])<=120
+              and any(a["IPAddress"]==row["RemoteIP"] for a in json.loads(x["IPAddresses"]))}
+  return next(iter(candidates)) if len(candidates)==1 else None
+ rows=[r for r in D[8]["DeviceLogonEvents"] if b[3]==r["AccountSid"] and owner(r)==c]
+ prev={r["DeviceId"] for r in rows if r["Timestamp"]<=tm(-90)}
+ curr=[r for r in rows if r["DeviceId"] not in prev and 0<=mins(r["Timestamp"],b[0])<=20]
  n=len({r['DeviceId'] for r in curr})
  if n>=2:
   r=max(curr,key=lambda r:r['Timestamp'])

@@ -54,13 +54,13 @@ let ptDeviceProcessEvents = datatable(
     InitiatingProcessUniqueId:string,
     SHA1:string
 )[
-    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "A", "powershell.exe", "sid-A", 88, 501, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-A.ps1", "proc-A", "", "",
-    datetime(2026-12-10T11:35:00Z), "ProcessCreated", "B", "powershell.exe", "sid-B", 88, 502, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-B.ps1", "proc-B", "", "",
-    datetime(2026-12-10T11:36:00Z), "ProcessCreated", "C", "powershell.exe", "sid-C", 88, 503, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-C.ps1", "proc-C", "", "",
-    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "D", "powershell.exe", "sid-D", 89, 504, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-D.ps1", "proc-D", "", "",
-    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "F", "powershell.exe", "sid-F", 88, 506, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-F.ps1", "proc-F", "", "",
-    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "G", "powershell.exe", "sid-G", 88, 507, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-G.ps1", "proc-G", "", "",
-    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "H", "powershell.exe", "sid-H", 88, 508, "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-H.ps1", "proc-H", "", ""
+    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "A", "powershell.exe", "sid-A", 88, 501, "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-A.ps1\"", "proc-A", "", "",
+    datetime(2026-12-10T11:35:00Z), "ProcessCreated", "B", "powershell.exe", "sid-B", 88, 502, "[fixture] \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-B.ps1\"", "proc-B", "", "",
+    datetime(2026-12-10T11:36:00Z), "ProcessCreated", "C", "powershell.exe", "sid-C", 88, 503, "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-C.ps1\"", "proc-C", "", "",
+    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "D", "powershell.exe", "sid-D", 89, 504, "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-D.ps1\"", "proc-D", "", "",
+    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "F", "powershell.exe", "sid-F", 88, 506, "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-F.ps1\"", "proc-F", "", "",
+    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "G", "powershell.exe", "sid-G", 88, 507, "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-G.ps1\"", "proc-G", "", "",
+    datetime(2026-12-10T11:30:00Z), "ProcessCreated", "H", "powershell.exe", "sid-H", 88, 508, "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-H.ps1\"", "proc-H", "", ""
 ];
 // DETECTION UNDER TEST
 let stopAt = datetime(2026-12-10T12:00:00Z);
@@ -110,12 +110,18 @@ let matched = recent
 | join kind=inner (runs) on DeviceId
 | where SignedIn between (WriteTime .. WriteTime + 24h)
 | where RunTime <= WriteTime + 24h and Cmd contains ScriptPath
-| summarize arg_min(RunTime, RunReport, AccountSid, HostExe, SignedIn)
+| extend Args=parse_command_line(Cmd,"windows")
+| extend At=array_index_of(Args,ScriptPath)
+| where At>0
+| extend Evidence=case(HostExe in~ ("powershell.exe","pwsh.exe") and At==2
+    and tostring(Args[1]) in ("-file","-f"),"File argument",
+    HostExe in~ ("wscript.exe","cscript.exe") and At==1,"Script argument","Path argument")
+| summarize arg_min(RunTime, RunReport, AccountSid, HostExe, SignedIn, Evidence)
     by DeviceId, WriteTime, WriteReport, PathKey;
 let ptHits = recent
 | join kind=leftouter (matched) on DeviceId, WriteTime, WriteReport, PathKey
 | where WriteTime > stopAt - 1h or RunTime > stopAt - 1h
-| extend Finding=case(isnotnull(RunTime),"Path seen at logon",
+| extend Finding=case(isnotnull(RunTime),Evidence,
     isempty(ScriptPath),"Resolve shortcut","Write only")
 | project Timestamp=WriteTime, ReportId=WriteReport, DeviceId, DeviceName,
     Finding, Writer, PathKey, SignedIn, RunTime, AccountSid, HostExe, RunReport;
@@ -125,12 +131,12 @@ let ptExpected = datatable(
     ExpectedRows:long,
     Expected:string
 )[
-    "A", 1, "Path seen at logon 11:30 401",
-    "B", 1, "Path seen at logon 11:35 402",
+    "A", 1, "File argument 11:30 401",
+    "B", 1, "Path argument 11:35 402",
     "C", 1, "Write only - 403",
     "D", 1, "Write only - 404",
     "E", 1, "Resolve shortcut - 405",
-    "F", 1, "Path seen at logon 11:30 406",
+    "F", 1, "File argument 11:30 406",
     "G", 0, "NONE",
     "H", 0, "NONE"
 ];

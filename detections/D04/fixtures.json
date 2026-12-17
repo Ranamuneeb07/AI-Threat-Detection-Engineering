@@ -206,7 +206,7 @@
       "AccountSid": "sid-A",
       "LogonId": 88,
       "ReportId": 501,
-      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-A.ps1",
+      "ProcessCommandLine": "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-A.ps1\"",
       "ProcessUniqueId": "proc-A",
       "InitiatingProcessUniqueId": "",
       "SHA1": ""
@@ -219,7 +219,7 @@
       "AccountSid": "sid-B",
       "LogonId": 88,
       "ReportId": 502,
-      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-B.ps1",
+      "ProcessCommandLine": "[fixture] \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-B.ps1\"",
       "ProcessUniqueId": "proc-B",
       "InitiatingProcessUniqueId": "",
       "SHA1": ""
@@ -232,7 +232,7 @@
       "AccountSid": "sid-C",
       "LogonId": 88,
       "ReportId": 503,
-      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-C.ps1",
+      "ProcessCommandLine": "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-C.ps1\"",
       "ProcessUniqueId": "proc-C",
       "InitiatingProcessUniqueId": "",
       "SHA1": ""
@@ -245,7 +245,7 @@
       "AccountSid": "sid-D",
       "LogonId": 89,
       "ReportId": 504,
-      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-D.ps1",
+      "ProcessCommandLine": "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-D.ps1\"",
       "ProcessUniqueId": "proc-D",
       "InitiatingProcessUniqueId": "",
       "SHA1": ""
@@ -258,7 +258,7 @@
       "AccountSid": "sid-F",
       "LogonId": 88,
       "ReportId": 506,
-      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-F.ps1",
+      "ProcessCommandLine": "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-F.ps1\"",
       "ProcessUniqueId": "proc-F",
       "InitiatingProcessUniqueId": "",
       "SHA1": ""
@@ -271,7 +271,7 @@
       "AccountSid": "sid-G",
       "LogonId": 88,
       "ReportId": 507,
-      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-G.ps1",
+      "ProcessCommandLine": "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-G.ps1\"",
       "ProcessUniqueId": "proc-G",
       "InitiatingProcessUniqueId": "",
       "SHA1": ""
@@ -284,7 +284,7 @@
       "AccountSid": "sid-H",
       "LogonId": 88,
       "ReportId": 508,
-      "ProcessCommandLine": "PT-LABEL C:\\PT\\Start Menu\\Programs\\Startup\\sample-H.ps1",
+      "ProcessCommandLine": "[fixture] -File \"C:\\PT\\Start Menu\\Programs\\Startup\\sample-H.ps1\"",
       "ProcessUniqueId": "proc-H",
       "InitiatingProcessUniqueId": "",
       "SHA1": ""

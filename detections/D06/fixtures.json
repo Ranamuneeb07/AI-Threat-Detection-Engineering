@@ -59,7 +59,7 @@
       "AccountSid": "sid-B",
       "ActionType": "ProcessCreated",
       "FileName": "node.exe",
-      "ProcessCommandLine": "[fixture] npm-cli.js install -g pt-tool@2.0.0",
+      "ProcessCommandLine": "[fixture] \"C:\\Program Files\\npm-cli.js\" --no-audit install \"@scope/pt-tool@2.0.0\" --global",
       "ProcessUniqueId": "tool-B",
       "InitiatingProcessUniqueId": "bridge-B",
       "InitiatingProcessFileName": "cmd.exe",

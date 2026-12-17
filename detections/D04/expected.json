@@ -3,13 +3,13 @@
     "case": "A",
     "condition": "Process five minutes after a matching logon.",
     "rows": 1,
-    "value": "Path seen at logon 11:30 401"
+    "value": "File argument 11:30 401"
   },
   {
     "case": "B",
     "condition": "Process exactly ten minutes later. Two prior devices.",
     "rows": 1,
-    "value": "Path seen at logon 11:35 402"
+    "value": "Path argument 11:35 402"
   },
   {
     "case": "C",
@@ -33,7 +33,7 @@
     "case": "F",
     "condition": "Execution exactly 24 hours after the previous day’s write.",
     "rows": 1,
-    "value": "Path seen at logon 11:30 406"
+    "value": "File argument 11:30 406"
   },
   {
     "case": "G",

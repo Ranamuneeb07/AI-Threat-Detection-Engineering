@@ -45,12 +45,18 @@ let matched = recent
 | join kind=inner (runs) on DeviceId
 | where SignedIn between (WriteTime .. WriteTime + 24h)
 | where RunTime <= WriteTime + 24h and Cmd contains ScriptPath
-| summarize arg_min(RunTime, RunReport, AccountSid, HostExe, SignedIn)
+| extend Args=parse_command_line(Cmd,"windows")
+| extend At=array_index_of(Args,ScriptPath)
+| where At>0
+| extend Evidence=case(HostExe in~ ("powershell.exe","pwsh.exe") and At==2
+    and tostring(Args[1]) in ("-file","-f"),"File argument",
+    HostExe in~ ("wscript.exe","cscript.exe") and At==1,"Script argument","Path argument")
+| summarize arg_min(RunTime, RunReport, AccountSid, HostExe, SignedIn, Evidence)
     by DeviceId, WriteTime, WriteReport, PathKey;
 recent
 | join kind=leftouter (matched) on DeviceId, WriteTime, WriteReport, PathKey
 | where WriteTime > stopAt - 1h or RunTime > stopAt - 1h
-| extend Finding=case(isnotnull(RunTime),"Path seen at logon",
+| extend Finding=case(isnotnull(RunTime),Evidence,
     isempty(ScriptPath),"Resolve shortcut","Write only")
 | project Timestamp=WriteTime, ReportId=WriteReport, DeviceId, DeviceName,
     Finding, Writer, PathKey, SignedIn, RunTime, AccountSid, HostExe, RunReport

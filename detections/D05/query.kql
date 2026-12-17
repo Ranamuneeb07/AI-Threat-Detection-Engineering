@@ -13,7 +13,7 @@ let evidence = AlertEvidence
 | distinct AlertId, AlertTime, Title, DeviceId, Cmd, Hash;
 let proc = DeviceProcessEvents
 | where Timestamp > cutoff - 2h and Timestamp <= stopAt
-| where ActionType == "ProcessCreated" and isnotempty(ProcessUniqueId)
+| where ActionType == "ProcessCreated" and isnotempty(ProcessUniqueId) and isnotempty(DeviceId)
 | project DeviceId, Cmd=ProcessCommandLine, Image=FileName,
     Started=Timestamp, RootKey=ProcessUniqueId, LocalHash=tolower(SHA1),
     ParentKey=InitiatingProcessUniqueId;
@@ -21,17 +21,17 @@ let roots = materialize(evidence
 | join kind=inner (proc) on DeviceId, Cmd
 | where Started between (AlertTime - 2h .. AlertTime)
 | where isempty(Hash) or Hash == LocalHash
-| summarize Keys=make_set(RootKey,2), arg_max(Started, RootKey, Image)
+| summarize Keys=make_set(RootKey,2), arg_max(Started, RootKey, Image, LocalHash)
     by AlertId, AlertTime, Title, DeviceId, Cmd
 | where array_length(Keys)==1
-| project AlertId, AlertTime, Title, DeviceId, Started, RootKey, Image);
+| project AlertId, AlertTime, Title, DeviceId, Started, RootKey, Image, LocalHash);
 let children = roots
 | join kind=inner (proc
     | project DeviceId, ParentKey, NetKey=RootKey, ChildTime=Started)
     on DeviceId, $left.RootKey == $right.ParentKey
 | where ChildTime between (Started .. Started + 15m)
-| project-away ChildTime, ParentKey;
-let tree = union (roots | extend NetKey=RootKey), children;
+| project-away ParentKey;
+let tree = union (roots | extend NetKey=RootKey, ChildTime=Started), children;
 let net = DeviceNetworkEvents
 | where Timestamp > cutoff - 2h - 14d and Timestamp <= stopAt
 | where DeviceId in (roots | project DeviceId)
@@ -42,7 +42,7 @@ let net = DeviceNetworkEvents
     NetKey=InitiatingProcessUniqueId;
 let candidates = tree
 | join kind=inner (net | where Timestamp > cutoff - 2h) on DeviceId, NetKey
-| where Timestamp between (Started .. Started + 15m);
+| where Timestamp between (ChildTime .. Started + 15m);
 let earlier = candidates
 | distinct DeviceId, Started, Dest
 | join kind=inner (net | project DeviceId, Dest, Seen=Timestamp)
@@ -51,5 +51,6 @@ let earlier = candidates
 | distinct DeviceId, Started, Dest;
 candidates
 | join kind=leftanti (earlier) on DeviceId, Started, Dest
-| summarize arg_min(Timestamp, ReportId, RemoteIP, RemotePort, NetKey)
-    by DeviceId, AlertId, Title, AlertTime, Started, RootKey, Image, Dest
+| summarize arg_min(Timestamp, ReportId, RemoteIP, RemotePort, NetKey, ChildTime)
+    by DeviceId, AlertId, Title, AlertTime, Started, RootKey, Image, LocalHash, Dest
+| extend Link=iff(NetKey==RootKey,"Root","Child"), EvidenceType="Connection only"

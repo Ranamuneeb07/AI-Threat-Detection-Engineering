@@ -340,6 +340,11 @@
       "Timestamp": "2026-12-10T10:55:00Z",
       "DeviceId": "H",
       "IPAddresses": "[{\"IPAddress\": \"192.0.2.8\"}]"
+    },
+    {
+      "Timestamp": "2026-12-10T10:20:00Z",
+      "DeviceId": "E",
+      "IPAddresses": "[{\"IPAddress\": \"192.0.2.5\"}]"
     }
   ],
   "DeviceLogonEvents": [

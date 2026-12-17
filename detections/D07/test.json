@@ -16,7 +16,7 @@
     }
   },
   "settings": {},
-  "final": "bursts\n| project Timestamp",
+  "final": "bursts\n| summarize arg_min",
   "caseKey": "DeviceId",
   "detail": "strcat(format_datetime(Timestamp,\"HH:mm\"),\" \",array_length(Kinds),\" \",array_length(Rare))"
 }

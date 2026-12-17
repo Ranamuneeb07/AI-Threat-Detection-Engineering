@@ -7,28 +7,39 @@ let procs = DeviceProcessEvents
 | project DeviceId, DeviceName, AccountSid, Cmd=tolower(ProcessCommandLine),
     PidKey=ProcessUniqueId, ParentKey=InitiatingProcessUniqueId,
     EventAt=Timestamp, EventID=ReportId, Exe=tolower(FileName);
-let npmRE = strcat(@"\s(?:i|install|add)\s+(?:(?:-g|--global)\s+)?",
-    @"([@a-z0-9_./~-]+(?:@[\w.^~-]+)?)");
+// Bound to Windows argv. Unsupported switches and multiple specs never grant an exception.
 let installs = procs
-| where Exe in ("node.exe","node") and Cmd contains "npm-cli.js"
-| where Cmd matches regex @"\s(i|install|add|ci)(\s|$)"
-| extend GlobalFlag=Cmd matches regex @"\s(-g|--global)(\s|$)"
-| extend Spec=extract(npmRE,1,Cmd);
+| where Exe=="node.exe" and Cmd contains "npm-cli.js"
+| extend Argv=parse_command_line(Cmd,"windows")
+| where tostring(Argv[1]) matches regex @"(?:^|[\\/])npm-cli\.js$"
+| extend Args=array_slice(Argv,2,-1)
+| mv-apply with_itemindex=Pos Arg=Args to typeof(string) on (
+    summarize Verb=minif(Pos,Arg in ("i","install","add","ci")),
+        Stop=minif(Pos,Arg=="--"), Flag=minif(Pos,Arg in ("-g","--global","--global=true","--location=global")),
+        Raw=make_list_if(Arg,not(Arg startswith "-") and Arg !in ("i","install","add","ci"),3),
+        Unknown=countif(Arg startswith "-" and Arg !in ("-g","--global","--global=true","--location=global",
+            "--no-audit","--no-fund","--save-dev","--ignore-scripts"))
+)
+| where isnotnull(Verb) and (isnull(Stop) or Verb<Stop)
+| extend GlobalFlag=isnotnull(Flag) and (isnull(Stop) or Flag<Stop)
+| extend Spec=iff(Unknown==0 and array_length(Raw)==1 and tostring(Raw[0]) matches regex
+    @"^(?:@[a-z0-9._-]+/)?[a-z0-9_-][a-z0-9._-]*(?:@[a-z0-9.^~_-]+)?$",tostring(Raw[0]),"unresolved");
 let roots = installs
 | project DeviceId, Root=PidKey, BeginAt=EventAt,
-    Package=coalesce(Spec,"unknown");
+    Package=Spec, RootSid=AccountSid;
 let shells = roots
 | join kind=inner (procs
     | where Exe in ("cmd.exe","sh","bash","powershell.exe")
-    | project DeviceId, Root=ParentKey, Bridge=PidKey, ShellTime=EventAt)
+    | project DeviceId, Root=ParentKey, Bridge=PidKey, ShellTime=EventAt, ShellSid=AccountSid)
     on DeviceId, Root
 | where ShellTime between (BeginAt .. BeginAt + 10m)
-| project DeviceId, Root, BeginAt, Package, Bridge;
-let parents = union (roots | extend Bridge=Root), shells;
+| where ShellSid==RootSid
+| project DeviceId, Root, BeginAt, Package, RootSid, Bridge, Ready=ShellTime;
+let parents = union (roots | extend Bridge=Root, Ready=BeginAt), shells;
 let children = installs
 | where GlobalFlag
 | project DeviceId, DeviceName, AccountSid, Bridge=ParentKey, ToolKey=PidKey,
-    Tool=coalesce(Spec,"unknown"), Timestamp=EventAt, ReportId=EventID;
+    Tool=Spec, Timestamp=EventAt, ReportId=EventID;
 let files = DeviceFileEvents
 | where Timestamp > stopAt - 2h and Timestamp <= stopAt
 | where ActionType in ("FileCreated","FileModified")
@@ -36,9 +47,11 @@ let files = DeviceFileEvents
 | project DeviceId, ToolKey=InitiatingProcessUniqueId, Written=Timestamp;
 let pairs = parents
 | join kind=inner (children) on DeviceId, Bridge
-| where Timestamp between (BeginAt .. BeginAt + 10m)
+| where Timestamp between (Ready .. BeginAt + 10m) and Root != ToolKey
+| where isnotempty(AccountSid) and AccountSid==RootSid
 | extend Pair=strcat(Package,"|",Tool)
-| where not(set_has_element(approved, Pair));
+| extend Pinned=Package matches regex @"@\d+\.\d+\.\d+$" and Tool matches regex @"@\d+\.\d+\.\d+$"
+| where not(Pinned and set_has_element(approved,Pair));
 let confirmed = pairs
 | join kind=inner (files) on DeviceId, ToolKey
 | where Written between (Timestamp .. Timestamp + 10m)
@@ -46,4 +59,4 @@ let confirmed = pairs
 pairs
 | join kind=leftouter (confirmed) on DeviceId, ToolKey
 | project Timestamp, ReportId, DeviceId, DeviceName, AccountSid, BeginAt,
-    Package, Tool, Pair, Root, ToolKey, FirstWrite
+    Package, Tool, Pair, Root, Bridge, ToolKey, FirstWrite

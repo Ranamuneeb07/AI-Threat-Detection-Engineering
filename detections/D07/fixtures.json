@@ -386,8 +386,8 @@
       "FileName": "ipconfig.exe",
       "ProcessCommandLine": "[fixture]",
       "ProcessUniqueId": "G-2",
-      "InitiatingProcessUniqueId": "tree-G",
-      "InitiatingProcessFileName": "pt-parent.exe",
+      "InitiatingProcessUniqueId": "shell-G",
+      "InitiatingProcessFileName": "cmd.exe",
       "ReportId": 1029
     },
     {
@@ -426,7 +426,7 @@
       "ProcessCommandLine": "[fixture]",
       "ProcessUniqueId": "h1-2",
       "InitiatingProcessUniqueId": "old-tree",
-      "InitiatingProcessFileName": "pt-parent.exe",
+      "InitiatingProcessFileName": "cmd.exe",
       "ReportId": 1032
     },
     {
@@ -465,7 +465,7 @@
       "ProcessCommandLine": "[fixture]",
       "ProcessUniqueId": "h2-2",
       "InitiatingProcessUniqueId": "old-tree",
-      "InitiatingProcessFileName": "pt-parent.exe",
+      "InitiatingProcessFileName": "cmd.exe",
       "ReportId": 1035
     },
     {
@@ -540,11 +540,24 @@
       "AccountSid": "sid-H",
       "ActionType": "ProcessCreated",
       "FileName": "whoami.exe",
-      "ProcessCommandLine": "[fixture] groups",
+      "ProcessCommandLine": "[fixture] /groups",
       "ProcessUniqueId": "H-3",
       "InitiatingProcessUniqueId": "tree-H",
       "InitiatingProcessFileName": "pt-parent.exe",
       "ReportId": 1041
+    },
+    {
+      "Timestamp": "2026-12-10T11:02:00Z",
+      "DeviceId": "G",
+      "DeviceName": "station-G",
+      "AccountSid": "sid-G",
+      "ActionType": "ProcessCreated",
+      "FileName": "cmd.exe",
+      "ProcessCommandLine": "[fixture]",
+      "ProcessUniqueId": "shell-G",
+      "InitiatingProcessUniqueId": "tree-G",
+      "InitiatingProcessFileName": "pt-parent.exe",
+      "ReportId": 2001
     }
   ]
 }

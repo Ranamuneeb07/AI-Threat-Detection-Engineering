@@ -17,7 +17,7 @@ let ptDeviceProcessEvents = datatable(
     datetime(2026-12-10T11:25:00Z), "A", "station-A", "sid-A", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install -g pt-tool@2.0.0", "tool-A", "root-A", "node.exe", 1001,
     datetime(2026-12-10T11:20:00Z), "B", "station-B", "sid-B", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install pt-root@1.0.0", "root-B", "top", "pt-parent.exe", 1002,
     datetime(2026-12-10T11:21:00Z), "B", "station-B", "sid-B", "ProcessCreated", "cmd.exe", "[fixture] shell", "bridge-B", "root-B", "pt-parent.exe", 1003,
-    datetime(2026-12-10T11:30:00Z), "B", "station-B", "sid-B", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install -g pt-tool@2.0.0", "tool-B", "bridge-B", "cmd.exe", 1004,
+    datetime(2026-12-10T11:30:00Z), "B", "station-B", "sid-B", "ProcessCreated", "node.exe", "[fixture] \"C:\\Program Files\\npm-cli.js\" --no-audit install \"@scope/pt-tool@2.0.0\" --global", "tool-B", "bridge-B", "cmd.exe", 1004,
     datetime(2026-12-10T11:20:00Z), "C", "station-C", "sid-C", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install pt-root@1.0.0", "root-C", "top", "pt-parent.exe", 1005,
     datetime(2026-12-10T11:31:00Z), "C", "station-C", "sid-C", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install -g pt-tool@2.0.0", "tool-C", "root-C", "node.exe", 1006,
     datetime(2026-12-10T11:20:00Z), "D", "station-D", "sid-D", "ProcessCreated", "node.exe", "[fixture] npm-cli.js install pt-root@1.0.0", "root-D", "top", "pt-parent.exe", 1007,
@@ -56,28 +56,39 @@ let procs = ptDeviceProcessEvents
 | project DeviceId, DeviceName, AccountSid, Cmd=tolower(ProcessCommandLine),
     PidKey=ProcessUniqueId, ParentKey=InitiatingProcessUniqueId,
     EventAt=Timestamp, EventID=ReportId, Exe=tolower(FileName);
-let npmRE = strcat(@"\s(?:i|install|add)\s+(?:(?:-g|--global)\s+)?",
-    @"([@a-z0-9_./~-]+(?:@[\w.^~-]+)?)");
+// Bound to Windows argv. Unsupported switches and multiple specs never grant an exception.
 let installs = procs
-| where Exe in ("node.exe","node") and Cmd contains "npm-cli.js"
-| where Cmd matches regex @"\s(i|install|add|ci)(\s|$)"
-| extend GlobalFlag=Cmd matches regex @"\s(-g|--global)(\s|$)"
-| extend Spec=extract(npmRE,1,Cmd);
+| where Exe=="node.exe" and Cmd contains "npm-cli.js"
+| extend Argv=parse_command_line(Cmd,"windows")
+| where tostring(Argv[1]) matches regex @"(?:^|[\\/])npm-cli\.js$"
+| extend Args=array_slice(Argv,2,-1)
+| mv-apply with_itemindex=Pos Arg=Args to typeof(string) on (
+    summarize Verb=minif(Pos,Arg in ("i","install","add","ci")),
+        Stop=minif(Pos,Arg=="--"), Flag=minif(Pos,Arg in ("-g","--global","--global=true","--location=global")),
+        Raw=make_list_if(Arg,not(Arg startswith "-") and Arg !in ("i","install","add","ci"),3),
+        Unknown=countif(Arg startswith "-" and Arg !in ("-g","--global","--global=true","--location=global",
+            "--no-audit","--no-fund","--save-dev","--ignore-scripts"))
+)
+| where isnotnull(Verb) and (isnull(Stop) or Verb<Stop)
+| extend GlobalFlag=isnotnull(Flag) and (isnull(Stop) or Flag<Stop)
+| extend Spec=iff(Unknown==0 and array_length(Raw)==1 and tostring(Raw[0]) matches regex
+    @"^(?:@[a-z0-9._-]+/)?[a-z0-9_-][a-z0-9._-]*(?:@[a-z0-9.^~_-]+)?$",tostring(Raw[0]),"unresolved");
 let roots = installs
 | project DeviceId, Root=PidKey, BeginAt=EventAt,
-    Package=coalesce(Spec,"unknown");
+    Package=Spec, RootSid=AccountSid;
 let shells = roots
 | join kind=inner (procs
     | where Exe in ("cmd.exe","sh","bash","powershell.exe")
-    | project DeviceId, Root=ParentKey, Bridge=PidKey, ShellTime=EventAt)
+    | project DeviceId, Root=ParentKey, Bridge=PidKey, ShellTime=EventAt, ShellSid=AccountSid)
     on DeviceId, Root
 | where ShellTime between (BeginAt .. BeginAt + 10m)
-| project DeviceId, Root, BeginAt, Package, Bridge;
-let parents = union (roots | extend Bridge=Root), shells;
+| where ShellSid==RootSid
+| project DeviceId, Root, BeginAt, Package, RootSid, Bridge, Ready=ShellTime;
+let parents = union (roots | extend Bridge=Root, Ready=BeginAt), shells;
 let children = installs
 | where GlobalFlag
 | project DeviceId, DeviceName, AccountSid, Bridge=ParentKey, ToolKey=PidKey,
-    Tool=coalesce(Spec,"unknown"), Timestamp=EventAt, ReportId=EventID;
+    Tool=Spec, Timestamp=EventAt, ReportId=EventID;
 let files = ptDeviceFileEvents
 | where Timestamp > stopAt - 2h and Timestamp <= stopAt
 | where ActionType in ("FileCreated","FileModified")
@@ -85,9 +96,11 @@ let files = ptDeviceFileEvents
 | project DeviceId, ToolKey=InitiatingProcessUniqueId, Written=Timestamp;
 let pairs = parents
 | join kind=inner (children) on DeviceId, Bridge
-| where Timestamp between (BeginAt .. BeginAt + 10m)
+| where Timestamp between (Ready .. BeginAt + 10m) and Root != ToolKey
+| where isnotempty(AccountSid) and AccountSid==RootSid
 | extend Pair=strcat(Package,"|",Tool)
-| where not(set_has_element(approved, Pair));
+| extend Pinned=Package matches regex @"@\d+\.\d+\.\d+$" and Tool matches regex @"@\d+\.\d+\.\d+$"
+| where not(Pinned and set_has_element(approved,Pair));
 let confirmed = pairs
 | join kind=inner (files) on DeviceId, ToolKey
 | where Written between (Timestamp .. Timestamp + 10m)
@@ -95,24 +108,24 @@ let confirmed = pairs
 let ptHits = pairs
 | join kind=leftouter (confirmed) on DeviceId, ToolKey
 | project Timestamp, ReportId, DeviceId, DeviceName, AccountSid, BeginAt,
-    Package, Tool, Pair, Root, ToolKey, FirstWrite;
+    Package, Tool, Pair, Root, Bridge, ToolKey, FirstWrite;
 // SCORING BLOCK
 let ptExpected = datatable(
     Test:string,
     ExpectedRows:long,
     Expected:string
 )[
-    "A", 1, "11:25 11:26",
-    "B", 1, "11:30 11:40",
+    "A", 1, "11:25 11:26 pt-tool@2.0.0",
+    "B", 1, "11:30 11:40 @scope/pt-tool@2.0.0",
     "C", 0, "NONE",
     "D", 0, "NONE",
     "E", 0, "NONE",
     "F", 0, "NONE",
-    "G", 1, "11:25 -",
-    "H", 1, "11:25 -"
+    "G", 1, "11:25 - pt-tool@2.0.0",
+    "H", 1, "11:25 - pt-tool@2.0.0"
 ];
 let ptMeasured = ptHits
-| project ActualTest=DeviceId, Detail=strcat(format_datetime(Timestamp,"HH:mm")," ",iff(isnull(FirstWrite),"-",format_datetime(FirstWrite,"HH:mm")))
+| project ActualTest=DeviceId, Detail=strcat(format_datetime(Timestamp,"HH:mm")," ",iff(isnull(FirstWrite),"-",format_datetime(FirstWrite,"HH:mm"))," ",Tool)
 | summarize ActualRows=count(), ValuesSeen=make_set(Detail,32) by ActualTest
 | extend Observed=strcat_array(array_sort_asc(ValuesSeen)," / ");
 ptExpected

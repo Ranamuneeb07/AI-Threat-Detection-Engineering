@@ -7,18 +7,29 @@ let discovery = DeviceProcessEvents
     "systeminfo.exe","ipconfig.exe","route.exe","arp.exe","nltest.exe")
 | where isnotempty(AccountSid) and isnotempty(InitiatingProcessUniqueId)
 | extend Exe=tolower(FileName), Cmd=tolower(ProcessCommandLine)
+| extend Sub=extract(@"^\s*(?:""[^""]+""|\S+)\s+(\S+)",1,Cmd)
 | extend Kind=case(
-    Exe=="whoami.exe" and Cmd has "groups","groups",
+    Exe=="whoami.exe" and Sub=="/groups","groups",
     Exe=="whoami.exe","users",
-    Exe in ("net.exe","net1.exe") and Cmd has_any ("user","users"),"users",
-    Exe in ("net.exe","net1.exe") and Cmd has_any ("group","localgroup"),
-        "groups",
-    Exe in ("hostname.exe","systeminfo.exe","nltest.exe"),"hosts",
-    Exe in ("ipconfig.exe","route.exe","arp.exe"),"network","")
+    Exe in ("net.exe","net1.exe") and Sub in ("user","users") and not(Cmd has_any ("add","delete")),"users",
+    Exe in ("net.exe","net1.exe") and Sub in ("group","localgroup") and not(Cmd has_any ("add","delete")),"groups",
+    Exe in ("hostname.exe","systeminfo.exe"),"hosts",
+    Exe=="nltest.exe" and Sub startswith "/dclist:","hosts",
+    (Exe=="ipconfig.exe" and (isempty(Sub) or Sub in ("/all","/displaydns")))
+        or (Exe=="route.exe" and Sub=="print") or (Exe=="arp.exe" and Sub in ("-a","-g")),"network","")
 | where isnotempty(Kind)
 | project DeviceId, AccountSid, Parent=tolower(InitiatingProcessFileName),
     Tree=InitiatingProcessUniqueId, Kind, Timestamp, ReportId, DeviceName;
-let recent = materialize(discovery | where Timestamp > cutoff);
+let wrappers = DeviceProcessEvents
+| where Timestamp > cutoff - 5m and Timestamp <= stopAt and ActionType=="ProcessCreated"
+| where FileName in~ ("cmd.exe","powershell.exe","pwsh.exe")
+| where isnotempty(ProcessUniqueId) and isnotempty(InitiatingProcessUniqueId)
+| project DeviceId, AccountSid, Tree=ProcessUniqueId, Grand=InitiatingProcessUniqueId, WrapTime=Timestamp;
+let live = discovery | where Timestamp > cutoff;
+let recent = materialize(union live, (live
+| join kind=inner (wrappers) on DeviceId, AccountSid, Tree
+| where Timestamp between (WrapTime .. WrapTime + 5m) and Grand != Tree
+| project DeviceId, AccountSid, Tree=Grand, Parent, Kind, Timestamp, ReportId, DeviceName));
 let history = discovery
 | where Timestamp <= cutoff and DeviceId in (recent | project DeviceId)
 | summarize Days=make_set(startofday(Timestamp),3)
@@ -33,37 +44,42 @@ let bursts = recent
 | summarize Kinds=make_set(Kind,4), Rare=make_set_if(Kind,Unusual,4),
     arg_max(Timestamp, ReportId, DeviceName, Parent)
     by DeviceId, AccountSid, Tree, Anchor
-| where array_length(Kinds)>=3 and array_length(Rare)>0
-| summarize arg_min(Anchor, *) by DeviceId, AccountSid, Tree;
+| where array_length(Kinds)>=3 and array_length(Rare)>0;
+let shared = dynamic([]); // inventory of normalized NAT, VPN and proxy addresses
 let sources = bursts
-| project Source=DeviceId, Origin=DeviceName, AccountSid, Tree,
-    BurstAt=Timestamp, Kinds;
-let leases = DeviceNetworkInfo
-| where Timestamp > cutoff - 2h and Timestamp <= stopAt
-| where DeviceId in (sources | project Source)
-| mv-expand Addr=parse_json(IPAddresses)
-| project Source=DeviceId, Observed=Timestamp,
-    IP=tolower(tostring(Addr.IPAddress))
-| where isnotempty(IP) and IP !in ("127.0.0.1","::1","0.0.0.0");
+| project Source=DeviceId, Origin=DeviceName, AccountSid, Tree, BurstAt=Timestamp;
 let logons = DeviceLogonEvents
-| where Timestamp > cutoff - 14d and Timestamp <= stopAt
-| where ActionType == "LogonSuccess"
-| where LogonType in~ ("Network","RemoteInteractive")
-| where AccountSid in (sources | project AccountSid) and isnotempty(RemoteIP)
-| project IP=tolower(RemoteIP), AccountSid, Target=DeviceId,
-    HostName=DeviceName, LoginAt=Timestamp, EventID=ReportId;
-let prior = logons
-| where LoginAt <= cutoff
-| distinct IP, AccountSid, Target;
-sources
-| join kind=inner (leases) on Source
-| join kind=inner (logons | where LoginAt > cutoff) on IP, AccountSid
-| where Source != Target and LoginAt between (BurstAt .. BurstAt + 20m)
+| where Timestamp > cutoff - 14d and Timestamp <= stopAt and ActionType=="LogonSuccess"
+| where LogonType in~ ("Network","RemoteInteractive") and isnotempty(RemoteIP) and RemoteIP !contains "/"
+| where AccountSid in (sources | project AccountSid)
+| project IP=parse_ipv6(RemoteIP), AccountSid, Target=DeviceId, HostName=DeviceName,
+    LoginAt=Timestamp, EventID=ReportId, Bucket=bin(Timestamp,2h)
+| where isnotempty(IP) and not(set_has_element(shared,IP));
+let leases = DeviceNetworkInfo
+| where Timestamp > cutoff - 14d - 2h and Timestamp <= stopAt and isnotempty(DeviceId)
+| mv-expand Addr=parse_json(IPAddresses)
+| extend Raw=tostring(Addr.IPAddress)
+| where Raw !in ("127.0.0.1","::1","0.0.0.0","::") and Raw !contains "/"
+| project Observed=Timestamp, Owner=DeviceId, IP=parse_ipv6(Raw)
+| where IP in (logons | project IP)
+| mv-expand Bucket=range(bin(Observed,2h),bin(Observed,2h)+2h,2h) to typeof(datetime);
+let resolved = materialize(logons
+| join kind=inner (leases) on IP, Bucket
 | where Observed between (LoginAt - 2h .. LoginAt)
-| join kind=leftanti (prior) on IP, AccountSid, Target
+| summarize Owners=make_set(Owner,2), Snapshot=max(Observed)
+    by IP, AccountSid, Target, HostName, LoginAt, EventID
+| where array_length(Owners)==1
+| extend Source=tostring(Owners[0])
+| where Source != Target);
+let prior = resolved | where LoginAt <= cutoff | distinct Source, AccountSid, Target;
+sources
+| join kind=inner (resolved | where LoginAt > cutoff) on Source, AccountSid
+| where LoginAt between (BurstAt .. BurstAt + 20m)
+| join kind=leftanti (prior) on Source, AccountSid, Target
 | summarize TargetIDs=make_set(Target,100), Hosts=make_set(HostName,100),
-    arg_max(LoginAt, EventID, Target)
+    arg_max(LoginAt, EventID, Target, Snapshot)
     by Source, Origin, AccountSid, Tree, IP, BurstAt
 | where array_length(TargetIDs)>=2
+| summarize arg_min(BurstAt, *) by Source, AccountSid, Tree, IP
 | project Timestamp=LoginAt, DeviceId=Target, ReportId=EventID,
-    Source, Origin, AccountSid, Tree, IP, BurstAt, TargetIDs, Hosts
+    Source, Origin, AccountSid, Tree, IP, BurstAt, TargetIDs, Hosts, Snapshot

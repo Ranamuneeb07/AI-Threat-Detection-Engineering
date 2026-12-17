@@ -188,7 +188,7 @@ def main():
         if k in SCHEDULES:
             rules.add(validate_rule(folder, k, q, meta))
     assert len(rules) == 5
-    assert read(PACK/"D07/query.kql").split("\nbursts\n")[0] == read(PACK/"D08/query.kql").split("\nlet sources")[0]
+    assert read(PACK/"D07/query.kql").split("\nbursts\n")[0] == read(PACK/"D08/query.kql").split("\nlet shared")[0]
     ci = parse_subset(read(ROOT/".github/workflows/checks.yml"))
     assert ci["permissions"] == {"contents": "read"}
     steps = ci["jobs"]["verify"]["steps"]

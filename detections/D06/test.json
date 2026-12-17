@@ -27,5 +27,5 @@
   },
   "final": "pairs\n| join kind=leftouter",
   "caseKey": "DeviceId",
-  "detail": "strcat(format_datetime(Timestamp,\"HH:mm\"),\" \",iff(isnull(FirstWrite),\"-\",format_datetime(FirstWrite,\"HH:mm\")))"
+  "detail": "strcat(format_datetime(Timestamp,\"HH:mm\"),\" \",iff(isnull(FirstWrite),\"-\",format_datetime(FirstWrite,\"HH:mm\")),\" \",Tool)"
 }

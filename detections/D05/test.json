@@ -43,5 +43,5 @@
   "settings": {},
   "final": "candidates\n| join kind=leftanti",
   "caseKey": "AlertId",
-  "detail": "strcat(NetKey,\" \",format_datetime(Timestamp,\"HH:mm\"),\" \",ReportId)"
+  "detail": "strcat(NetKey,\" \",format_datetime(Timestamp,\"HH:mm\"),\" \",ReportId,\" \",Link)"
 }

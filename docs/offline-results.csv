@@ -23,30 +23,30 @@ D03,E,0,0,NONE,NONE,PASS
 D03,F,0,0,NONE,NONE,PASS
 D03,G,0,0,NONE,NONE,PASS
 D03,H,1,1,New external route red@outside.invalid,New external route red@outside.invalid,PASS
-D04,A,1,1,Path seen at logon 11:30 401,Path seen at logon 11:30 401,PASS
-D04,B,1,1,Path seen at logon 11:35 402,Path seen at logon 11:35 402,PASS
+D04,A,1,1,File argument 11:30 401,File argument 11:30 401,PASS
+D04,B,1,1,Path argument 11:35 402,Path argument 11:35 402,PASS
 D04,C,1,1,Write only - 403,Write only - 403,PASS
 D04,D,1,1,Write only - 404,Write only - 404,PASS
 D04,E,1,1,Resolve shortcut - 405,Resolve shortcut - 405,PASS
-D04,F,1,1,Path seen at logon 11:30 406,Path seen at logon 11:30 406,PASS
+D04,F,1,1,File argument 11:30 406,File argument 11:30 406,PASS
 D04,G,0,0,NONE,NONE,PASS
 D04,H,0,0,NONE,NONE,PASS
-D05,A,1,1,child-A 11:28 601,child-A 11:28 601,PASS
-D05,B,1,1,root-B 11:35 602,root-B 11:35 602,PASS
+D05,A,1,1,child-A 11:28 601 Child,child-A 11:28 601 Child,PASS
+D05,B,1,1,root-B 11:35 602 Root,root-B 11:35 602 Root,PASS
 D05,C,0,0,NONE,NONE,PASS
 D05,D,0,0,NONE,NONE,PASS
 D05,E,0,0,NONE,NONE,PASS
 D05,F,0,0,NONE,NONE,PASS
 D05,G,0,0,NONE,NONE,PASS
-D05,H,1,1,root-H 11:28 608,root-H 11:28 608,PASS
-D06,A,1,1,11:25 11:26,11:25 11:26,PASS
-D06,B,1,1,11:30 11:40,11:30 11:40,PASS
+D05,H,1,1,root-H 11:28 608 Root,root-H 11:28 608 Root,PASS
+D06,A,1,1,11:25 11:26 pt-tool@2.0.0,11:25 11:26 pt-tool@2.0.0,PASS
+D06,B,1,1,11:30 11:40 @scope/pt-tool@2.0.0,11:30 11:40 @scope/pt-tool@2.0.0,PASS
 D06,C,0,0,NONE,NONE,PASS
 D06,D,0,0,NONE,NONE,PASS
 D06,E,0,0,NONE,NONE,PASS
 D06,F,0,0,NONE,NONE,PASS
-D06,G,1,1,11:25 -,11:25 -,PASS
-D06,H,1,1,11:25 -,11:25 -,PASS
+D06,G,1,1,11:25 - pt-tool@2.0.0,11:25 - pt-tool@2.0.0,PASS
+D06,H,1,1,11:25 - pt-tool@2.0.0,11:25 - pt-tool@2.0.0,PASS
 D07,A,1,1,11:04 3 3,11:04 3 3,PASS
 D07,B,1,1,11:05 3 3,11:05 3 3,PASS
 D07,C,0,0,NONE,NONE,PASS
